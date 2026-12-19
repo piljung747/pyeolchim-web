@@ -36,7 +36,13 @@
 
 | 엔드포인트 | 제공자 | 우리가 읽는 필드 | 비고 |
 |---|---|---|---|
-| *(없음)* | - | - | - |
+| `/v1/auth/email-verifications` | pyeolchim-server `auth-service` | `data.expiresInSeconds`, `data.resendAvailableInSeconds`, 실패 `code`, `errors[].field`, 100005 실패의 `data.resendAvailableInSeconds` | POST. 단건 객체 봉투. 공개 경로. 소비 화면 `/signup`. 스펙 0001 |
+| `/v1/auth/email-verifications/confirm` | pyeolchim-server `auth-service` | 실패 `code`, `errors[].field` | POST. 성공 `data` 는 `null`. 공개 경로. 소비 화면 `/signup` |
+| `/v1/auth/signup` | pyeolchim-server `auth-service` | `data.accessToken`, 실패 `code`, `errors[].field` | POST. 단건 객체 봉투(`LoginResponse`). 리프레시·마커 쿠키를 굽는다. `accessExpiresInSeconds` 는 앱 코드가 아니라 e2e 만 읽는다 |
+| `/v1/auth/login` | pyeolchim-server `auth-service` | `data.accessToken`, 실패 `code` | POST. 단건 객체 봉투(`LoginResponse`). 실패 100007 은 401 이므로 리프레시 트리거에서 뺀다. `accessExpiresInSeconds` 는 e2e 만 읽는다 |
+| `/v1/auth/refresh` | pyeolchim-server `auth-service` | `data.accessToken` | POST. 단건 객체 봉투(`LoginResponse`). 전송 계층이 401 + `900003` 일 때 1회 호출한다. 401 응답이 두 쿠키를 지운다 |
+| `/v1/auth/logout` | pyeolchim-server `auth-service` | 없음 (성공 `code` 만) | POST, Bearer 필요. 성공 `data` 는 `null`. 소비 화면 `/` 헤더 |
+| `/v1/session/me` | pyeolchim-server `auth-service` | `data.nickname` | GET, Bearer 필요. 단건 객체 봉투(`SessionResponse`). `/contract-check` 대상 |
 
 `fe-check` 는 이 표 행의 **첫 칸(엔드포인트)** 만 소비 계약으로 센다. 비고·표 밖 각주의 경로와 취소선(`~~…~~`)으로 남긴 삭제 행은 세지 않는다.
 

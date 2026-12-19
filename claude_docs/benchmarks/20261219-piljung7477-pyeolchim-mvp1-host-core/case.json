@@ -1,0 +1,8 @@
+{
+  "_형식": "벤치마크 케이스 메타 (ADR 0023·0059). 케이스 하나 = 장부 디렉토리 <케이스id>/ 하나이고, 이 파일은 그 안의 case.json 이다. Run 은 이 파일에 넣지 않고 같은 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 에 하나씩 둔다(형식은 benchmark-run.template.json). 직접 복사하지 말고 benchmark-ledger.sh new 로 만든다 — id·created 를 채워 준다. 케이스 id 는 <YYYYMMDD>-<작성자>-<작업슬러그> 다(일련번호를 쓰지 않는다 — 팀원끼리 겹치지 않게). 모르는 값은 null 로 둔다 — 렌더러가 '–' 로 표시한다. 지어내지 않는다.",
+  "id": "20261219-piljung7477-pyeolchim-mvp1-host-core",
+  "example": false,
+  "request": "펼침 1차 첫 슬라이스: 모임장 핵심 흐름(REQ-031·028·004·005/051·007·009/010). auth-service 데모 로그인을 이메일·비밀번호로 교체, 모임·회차·참석은 club-service. 스펙 0001~0005 로 분해",
+  "created": "2026-12-19",
+  "notes": "슬라이스 0001 완료 Run 이 첫 Run. 트랙별 Run 은 FE 20261219-piljung7477-0001-fe-email-signup-login, BE(페어 저장소) 20261219-piljung7477-0001-email-signup-login-be 에 따로 있다. 기획서 v0.3→v0.4 갱신과 Figma 연결 지연으로 Phase 2 가 길었다"
+}

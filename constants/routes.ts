@@ -2,4 +2,10 @@
 export const ROUTES = {
   HOME: '/',
   DASHBOARD: '/dashboard',
+  LOGIN: '/login',
+  SIGNUP: '/signup',
 } as const;
+
+export const RETURN_TO_PARAM = 'returnTo';
+
+export const GUEST_ROUTES: readonly string[] = [ROUTES.LOGIN, ROUTES.SIGNUP];

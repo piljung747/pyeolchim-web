@@ -1,0 +1,8 @@
+{
+  "_형식": "벤치마크 케이스 메타 (ADR 0023·0059). 케이스 하나 = 장부 디렉토리 <케이스id>/ 하나이고, 이 파일은 그 안의 case.json 이다. Run 은 이 파일에 넣지 않고 같은 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 에 하나씩 둔다(형식은 benchmark-run.template.json). 직접 복사하지 말고 benchmark-ledger.sh new 로 만든다 — id·created 를 채워 준다. 케이스 id 는 <YYYYMMDD>-<작성자>-<작업슬러그> 다(일련번호를 쓰지 않는다 — 팀원끼리 겹치지 않게). 모르는 값은 null 로 둔다 — 렌더러가 '–' 로 표시한다. 지어내지 않는다.",
+  "id": "20261219-piljung7477-0001-fe-email-signup-login",
+  "example": false,
+  "request": "풀스택 오케스트레이터가 위임한 FE 트랙: 스펙 0001(이메일 회원가입·로그인)의 프론트 구현 — 계약 _workspace/10_fullstack_contract.md ## 스펙 0001, 디자인 규격 _workspace/12_design_spec.md, e2e/auth.spec.ts 작성, fe-build-check 마감, render-shot·design-comparer 대조, _workspace/03_impl_report.md 보고",
+  "created": "2026-12-19",
+  "notes": "게이트 대응: build=build-check(tsc=0 build=0), test=e2e-check exit 0(시나리오 5 통과·11 BE 부재 skip — skip 은 통과 아님), convention_check=fe-check 16/0, machine_gate=design-check exit 0 + security-check WARN 1(실패 0), contract_check=contract-check 미실행(BE 미기동, Phase 5 몫), regression_check=기존 회귀 묶음 없음. spec-check 는 graph-run 경유 exit 2 로 직접 호출(exit 0). human_interventions 0 은 이 하위 트랙 안에서 요청자에게 올려 답받은 횟수다. tokens 는 수집 통로가 없어 null."
+}
