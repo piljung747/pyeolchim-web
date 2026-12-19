@@ -1,0 +1,78 @@
+{
+  "type": "object",
+  "required": ["reviewed", "truncated", "excluded", "findings", "no_rule"],
+  "additionalProperties": false,
+  "properties": {
+    "reviewed": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "실제로 열어서 읽은 파일 경로. 대조하느라 함께 연 상대편 파일도 포함한다."
+    },
+    "truncated": {
+      "type": "boolean",
+      "description": "범위 전부를 보지 못하고 끊었으면 true. 이때 excluded 에 무엇을 못 봤는지 적는다."
+    },
+    "excluded": {
+      "type": "string",
+      "description": "범위에서 뺀 것과 그 사유. 뺀 것이 없으면 빈 문자열. 침묵한 축소는 '전부 봤다'로 읽힌다."
+    },
+    "findings": {
+      "type": "array",
+      "description": "규약 위반. 근거 문서 경로를 댈 수 없는 것은 여기 적지 않는다.",
+      "items": {
+        "type": "object",
+        "required": ["severity", "file", "title", "detail", "basis"],
+        "additionalProperties": false,
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["치명", "경고", "참고"],
+            "description": "치명은 동작이 틀렸거나 되돌릴 수 없는 것, 경고는 지금은 도는데 다음에 깨질 때 아무도 못 잡는 것, 참고는 병합을 막지 않는 것."
+          },
+          "file": {
+            "type": "string",
+            "description": "위반이 있는 파일의 저장소 상대 경로."
+          },
+          "line": {
+            "type": "integer",
+            "description": "해당 줄 번호. 특정할 수 없으면 이 필드를 넣지 않는다."
+          },
+          "title": {
+            "type": "string",
+            "description": "한 줄 요약."
+          },
+          "detail": {
+            "type": "string",
+            "description": "무엇이 어긋났는지와 그대로 두면 무엇이 깨지는지. 깨지는 것을 적지 못하면 취향이다."
+          },
+          "basis": {
+            "type": "string",
+            "description": "판정 근거 문서의 경로와 절. 예: claude_docs/conventions/review.md ### 1. 되돌릴 수 없는 것. 이 값 없이는 지적이 성립하지 않는다."
+          },
+          "cross_check": {
+            "type": "string",
+            "description": "경계면 교차 비교표의 항목 번호. 그 표에서 온 지적일 때만 적는다. 예: BE 7, FE F2."
+          },
+          "counterpart": {
+            "type": "string",
+            "description": "교차 대조한 상대편 파일 경로. 두 곳을 같이 읽어야 성립하는 지적일 때 적는다."
+          }
+        }
+      }
+    },
+    "no_rule": {
+      "type": "array",
+      "description": "규칙 부재. 어긋나 보이지만 claude_docs 에 정한 문서가 없어 위반으로 판정할 수 없는 것. 위반 목록과 섞지 않는다.",
+      "items": {
+        "type": "object",
+        "required": ["file", "topic", "detail"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string" },
+          "topic": { "type": "string", "description": "무엇에 대한 규칙이 없는가." },
+          "detail": { "type": "string", "description": "왜 규칙이 필요해 보이는가. ADR 대상으로 올린다." }
+        }
+      }
+    }
+  }
+}

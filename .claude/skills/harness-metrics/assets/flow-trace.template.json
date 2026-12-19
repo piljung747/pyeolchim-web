@@ -1,0 +1,22 @@
+{
+  "_형식": "실행 흐름 trace (ADR 0024·h0180). 오케스트레이터가 Phase 3(종합)에서 harness flow-trace 로 세션 기록에서 만들어 _workspace/metrics/flows/<id>.json 에 남긴다. 손으로 쓰는 것은 세션 기록이 없는 Cursor 뿐이다. Retry 는 같은 name 의 attempt 증가다: 에이전트는 SendMessage 로 이어 부른 재작업·재판정 차례마다, 게이트는 앞선 같은 게이트가 fail 일 때만 오른다. status 는 success·fail·unrun(종료 코드 2)·unknown(명령 하나가 게이트 여럿을 부름, 끝나지 않은 에이전트)이다. 게이트의 by 는 그 명령을 돌린 쪽(오케스트레이터 또는 에이전트 이름)이고, source 는 읽은 세션 기록이다. 모르는 값(시간·토큰)은 null — 지어내지 않는다.",
+  "id": "20260101-0000-작업슬러그",
+  "example": false,
+  "task": "실행한 작업 한 줄 — 사용자의 요청 요약",
+  "orchestrator": "backend-dev-team | front-dev-team | fullstack-dev-team | mobile-dev-team",
+  "ts": "2026-01-01T00:00:00+0900",
+  "final": "success",
+  "steps": [
+    { "seq": 1, "type": "orchestrator", "name": "backend-dev-team", "status": "success", "attempt": 1,
+      "duration_ms": null, "tokens": { "input": null, "output": null }, "fail_reason": "" },
+    { "seq": 2, "type": "agent", "name": "spring-implementer", "status": "success", "attempt": 1,
+      "duration_ms": null, "tokens": { "input": null, "output": null }, "fail_reason": "" },
+    { "seq": 3, "type": "gate", "name": "check", "status": "fail", "attempt": 1,
+      "duration_ms": null, "tokens": { "input": null, "output": null },
+      "fail_reason": "Gate Failure 원인 — 판정기 출력에서 옮겨 적는다" },
+    { "seq": 4, "type": "agent", "name": "spring-implementer", "status": "success", "attempt": 2,
+      "duration_ms": null, "tokens": { "input": null, "output": null }, "fail_reason": "" },
+    { "seq": 5, "type": "gate", "name": "check", "status": "success", "attempt": 2,
+      "duration_ms": null, "tokens": { "input": null, "output": null }, "fail_reason": "" }
+  ]
+}

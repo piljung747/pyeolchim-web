@@ -1,0 +1,31 @@
+# 하네스의 릴리스 워크플로이며, 시멘틱 릴리즈를 수행한다.
+#
+# release-please 가 Conventional Commits 를 읽어 **릴리스 PR** 을 만들고 유지한다
+# (feat 은 MINOR, fix 는 PATCH, BREAKING 또는 ! 는 MAJOR 로 올린다). 사람이 그 PR 을
+# 머지해야 태그와 GitHub Release 가 생기며, 이 자리가 릴리스 확정 앞의 승인 지점이다.
+#
+# 컴포넌트와 태그 형식은 release-please-config.json 이 담으므로, 이 파일에 버전
+# 로직을 적지 않는다. BE 는 서비스별로 {서비스}-v{semver} 를 쓰고, FE 는 v{semver} 를 쓴다.
+#
+# 알려진 제약이 하나 있다. GITHUB_TOKEN 이 만든 릴리스 PR 위에서는 다른 워크플로(게이트)가
+# 돌지 않는다. 게이트를 돌리려면 PAT 나 GitHub App 토큰을 secrets 로 두고
+# 아래 액션의 token: 입력으로 넘긴다 (시크릿 운영이 걸린 팀 결정이다).
+name: harness-release
+
+on:
+  push:
+    branches: ['@@BRANCH@@']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      # 액션 버전 갱신 시점은 팀이 정한다
+      - uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

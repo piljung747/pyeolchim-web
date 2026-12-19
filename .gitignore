@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+playwright-report/
+test-results/
+_workspace/
+_workspace_prev/
+settings.local.json
+.project.md.bak
+__pycache__/

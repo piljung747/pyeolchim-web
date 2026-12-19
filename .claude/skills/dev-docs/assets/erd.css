@@ -1,0 +1,99 @@
+/* ERD 캔버스 (스펙 0079) — docs.css 변수 위에 얹는다 */
+.erd-full { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+.erd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 16px; border-bottom: 1px solid var(--line);
+  background: var(--surface); font-size: 12.5px; }
+.erd-bar .grp { display: inline-flex; align-items: center; gap: 6px; }
+.erd-bar .grp > span.lbl { color: var(--muted); }
+.erd-bar input[type=search] { width: 220px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--text); font: inherit; }
+.erd-bar button, .seg button { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px;
+  padding: 4px 10px; font: inherit; cursor: pointer; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; margin-left: -1px; }
+.seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+.seg button:last-child { border-radius: 0 6px 6px 0; }
+.seg button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); font-weight: 600; border-color: var(--accent); position: relative; }
+.erd-bar label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.sw { display: inline-block; width: 22px; height: 0; border-top: 2px solid var(--fk); vertical-align: middle; }
+/* 관계선은 종류와 관계없이 같은 실선이다 (2026-11-18 사용자 결정) */
+
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; }
+
+.erd-main { flex: 1; display: flex; min-height: 0; }
+.erd-canvas { flex: 1; position: relative; overflow: hidden; background:
+  radial-gradient(circle, var(--line) 1px, transparent 1px) 0 0 / 22px 22px, var(--bg); }
+.erd-canvas svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
+.erd-canvas svg.panning { cursor: grabbing; }
+.erd-side { width: 380px; flex: none; background: var(--surface); overflow: auto; padding: 14px 16px; font-size: 13px; position: relative; }
+.erd-split { flex: none; width: 6px; margin: 0 -3px; position: relative; z-index: 2; cursor: col-resize; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
+.erd-split:hover, .erd-split.on { background: linear-gradient(var(--accent), var(--accent)) center / 3px 100% no-repeat; }
+.erd-split[hidden] { display: none; }
+.side-close { position: sticky; top: 0; float: right; margin: -4px -6px 0 8px; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; z-index: 1; }
+.side-close:hover { color: var(--text); border-color: var(--accent); }
+.erd-side[hidden] { display: none; }
+.erd-side h2 { margin: 0 0 2px; font-size: 16px; }
+.erd-side h3 { margin: 16px 0 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.erd-side .phys { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+.erd-side ul { margin: 0; padding-left: 16px; }
+.erd-side li { margin: 3px 0; }
+.erd-side .notes li { color: var(--muted); }
+.ctable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ctable td, .ctable th { padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+.ctable th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+.ctable .mono { font-size: 11.5px; }
+.ctable .cmt { color: var(--muted); font-size: 11.5px; }
+a.jump { cursor: pointer; font-family: var(--mono); }
+.zoom-ind { position: absolute; right: 12px; bottom: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 2px 8px; font-size: 11.5px; color: var(--muted); }
+.hint { position: absolute; left: 12px; bottom: 10px; font-size: 11.5px; color: var(--muted); background: var(--surface);
+  border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+
+/* SVG 요소 */
+.t-box { fill: var(--surface); stroke: var(--line); }
+.t-head-txt { fill: #fff; font-weight: 700; font-size: 12.5px; }
+.t-head-sub { fill: rgba(255,255,255,.82); font-family: var(--mono); font-size: 10.5px; }
+.t-col { font-family: var(--mono); font-size: 11.5px; fill: var(--text); }
+.t-col.lg { font-family: var(--sans); }
+.t-type { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+.t-key { font-size: 9.5px; font-weight: 700; }
+.t-key.pk { fill: var(--pk); }
+.t-key.fk { fill: var(--fk); }
+.t-key.lfk { fill: var(--fk); }
+.t-row-sep { stroke: var(--line); }
+.t-more { font-size: 10.5px; fill: var(--muted); font-style: italic; }
+g.tbl { cursor: pointer; }
+g.tbl .t-headbar { cursor: move; }
+/* 머리 글자가 포인터를 가로채면 제목 위를 잡았을 때 끌리지 않는다 — 끌기는 머리 막대가 받는다 */
+g.tbl .t-head-txt, g.tbl .t-head-sub { pointer-events: none; }
+g.tbl.ghost .t-box { stroke-dasharray: 4 3; fill: var(--surface-2); }
+g.tbl.sel .t-box { stroke: var(--accent); stroke-width: 2.5; }
+g.tbl.match .t-box { stroke: var(--warn); stroke-width: 2.5; }
+.edge { fill: none; stroke-width: 1.4; }
+.edge.fk { stroke: var(--fk); }
+.edge.cross { stroke: var(--fk); }
+.edge.logical { stroke: var(--fk); }
+.edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: help; }
+.mark { fill: none; stroke-width: 1.4; }
+.mark.fk, .mark.cross { stroke: var(--fk); }
+.mark.logical { stroke: var(--fk); }
+.mark-o { fill: var(--surface); }
+.frame { fill: none; stroke-width: 1.5; stroke-dasharray: 2 0; opacity: .55; }
+.frame-bg { opacity: .04; }
+.frame-lbl { font-weight: 700; font-size: 18px; }
+svg.focus g.tbl:not(.sel):not(.hl), svg.focus .edge-g:not(.hl) { opacity: .14; }
+.edge-g.hl .edge { stroke-width: 2.4; }
+.edge-g.off { display: none; }
+g.tbl.off { display: none; }
+.erd-full .dd-header .nav-erd { font-size: 13px; }
+.erd-full .dd-header .nav-erd a { margin-left: 8px; }
+.side-route { color: var(--muted); font-size: 11.5px; }
+/* 배치 내보내기 — 가이드 erd-guides.json 의 layout 에 붙여 넣는다 */
+.erd-dialog { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(0,0,0,.35); }
+.erd-dialog[hidden] { display: none; }
+.erd-dialog .box { width: min(720px, 92vw); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px 16px; display: grid; gap: 8px; font-size: 13px; }
+.erd-dialog textarea { width: 100%; height: 50vh; font: 12px/1.45 var(--mono); background: var(--bg); color: var(--text);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+.erd-dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
+.erd-dialog button { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; font: inherit; cursor: pointer; }

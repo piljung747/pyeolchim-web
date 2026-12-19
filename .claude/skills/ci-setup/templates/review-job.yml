@@ -1,0 +1,97 @@
+
+  # ── 컨벤션 리뷰 (조언) ────────────────────────────────────────────
+  # 컨벤션 감사 축을 LLM 으로 돌려 붙박이 코멘트를 남긴다.
+  # **병합을 막지 않는다** — 비결정적 판정을 필수 상태 검사로 세우면
+  # 같은 코드가 통과했다 막혔다 하고, 그 게이트는 곧 우회된다.
+  #
+  # 켜는 조건은 자격증명 하나다. `ANTHROPIC_API_KEY` 시크릿이 없는 저장소에서는 스크립트가
+  # 미실행(exit 2)으로 끝나므로, 이 잡이 있다는 것만으로 리뷰가 돌지는 않는다.
+  # 조직 시크릿에 한 번 등록하면 대상 저장소들이 상속받는다.
+  review:
+    runs-on: ubuntu-latest
+    # 조언이 빨간불을 만들면 사람이 그것을 게이트로 읽는다.
+    continue-on-error: true
+    timeout-minutes: 20
+    # 건너뛸 PR: 드래프트 · 봇·릴리스 · base 가 master/stage 가 아닌 것.
+    # 드래프트를 해제한 순간(ready_for_review)에는 돈다 — 워크플로 `on:` 이 그 이벤트를
+    # 받고, 아래 첫 줄의 드래프트 제외가 그 순간에 풀린다. base 를 바꾼 순간은 이 파일이
+    # 아니라 harness-gate-base-change.yml 이 받는다.
+    # 문서·이미지만 바뀐 PR 은 스크립트가 스스로 판정해 미실행으로 끝낸다.
+    if: >-
+      github.event.pull_request.draft == false
+      && contains(fromJSON('["master", "stage"]'), github.base_ref)
+      && github.event.pull_request.user.type != 'Bot'
+      && !startsWith(github.head_ref, 'release-please--')
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 리뷰 범위는 base...HEAD 다. 얕은 체크아웃이면 기준 커밋이 없어 미실행으로 끝난다.
+          fetch-depth: 0
+
+      # 판정 캐시 — 키에 규약 해시가 들어간다. 규약이 바뀌면 이전 판정이 전부 무효가 되고,
+      # 안 바뀌면 같은 변경 내용을 두 번 태우지 않는다.
+      - uses: actions/cache@v4
+        with:
+          path: .pr-review-cache
+          key: pr-review-${{ hashFiles('claude_docs/conventions/**', '.claude/skills/convention-audit/**') }}-${{ github.event.pull_request.head.sha }}
+          restore-keys: |
+            pr-review-${{ hashFiles('claude_docs/conventions/**', '.claude/skills/convention-audit/**') }}-
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: claude CLI 설치
+        run: npm install -g @anthropic-ai/claude-code@latest
+
+      # 종료 코드 2 는 설정에 따른 미실행이다 — 자격증명이 없거나, 감사할 코드 변경이
+      # 없거나, 정책 파일이 없다. 이 노드는 판정하지 않으므로 실패라는 상태가 없고,
+      # 여기서 접지 않으면 `continue-on-error` 를 걸어도 그 잡의 체크 런은
+      # `failure` 로 남아 PR 화면에 빨간 X 가 뜬다 — 사람은 그것을 게이트 실패로 읽는다.
+      # 3 은 켜 두었는데 모델에 닿지 못한 것(연결 실패·크레딧 부족·시간 상한·스키마
+      # 이탈)이라 접지 않는다. 사람이 볼 수 있어야 조치가 일어난다.
+      - name: 리뷰
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          mkdir -p _workspace
+          rc=0
+          bash .claude/skills/convention-audit/scripts/pr-review.sh . \
+            --base="origin/${{ github.base_ref }}" \
+            --out=_workspace/pr-review.md \
+            --json=_workspace/pr-review.json \
+            --cache-dir=.pr-review-cache \
+            --timeout=900 || rc=$?
+          [ "$rc" = 2 ] && exit 0
+          exit "$rc"
+
+      # 실행 요약에도 남긴다 — 포크에서 올라온 PR 은 토큰에 쓰기 권한이 없어
+      # 아래 코멘트 단계가 실패한다. 그때 결과가 어디에도 남지 않으면 안 된다.
+      - name: 실행 요약
+        if: always()
+        run: cat _workspace/pr-review.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+      - name: 붙박이 코멘트 갱신
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const file = '_workspace/pr-review.md';
+            if (!fs.existsSync(file)) return;
+            const body = fs.readFileSync(file, 'utf8');
+            const marker = '<!-- harness-pr-review -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            // 붙박이 하나만 쓴다 — 푸시할 때마다 새 코멘트를 달면 알림이 쌓인다.
+            const all = await github.paginate(github.rest.issues.listComments,
+              { owner, repo, issue_number, per_page: 100 });
+            const mine = all.find(c => c.body && c.body.includes(marker));
+            if (mine) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
