@@ -1,0 +1,28 @@
+{
+  "tool": "security-check",
+  "verdict": "PASS",
+  "exit": 0,
+  "generated_at": "2026-12-21T01:45:02+09:00",
+  "revision": "df8f009",
+  "modes": [
+    "changed",
+    "dependency"
+  ],
+  "counts": {
+    "fail": 0,
+    "warn": 0,
+    "not_run": 0,
+    "resolved": 0,
+    "remaining": 0
+  },
+  "by_target": {
+    ".": {
+      "stack": "nextjs",
+      "fail": 0,
+      "warn": 0,
+      "verdict": "PASS"
+    }
+  },
+  "not_run": [],
+  "unsupported": []
+}

@@ -1,0 +1,8 @@
+{
+  "_형식": "벤치마크 케이스 메타 (ADR 0023·0059). 케이스 하나 = 장부 디렉토리 <케이스id>/ 하나이고, 이 파일은 그 안의 case.json 이다. Run 은 이 파일에 넣지 않고 같은 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 에 하나씩 둔다(형식은 benchmark-run.template.json). 직접 복사하지 말고 benchmark-ledger.sh new 로 만든다 — id·created 를 채워 준다. 케이스 id 는 <YYYYMMDD>-<작성자>-<작업슬러그> 다(일련번호를 쓰지 않는다 — 팀원끼리 겹치지 않게). 모르는 값은 null 로 둔다 — 렌더러가 '–' 로 표시한다. 지어내지 않는다.",
+  "id": "20261220-piljung7477-mvp1-restart-fullstack",
+  "example": false,
+  "request": "기획서 변경으로 펼침 1차를 처음부터 다시 개발한다(기획 저장소 pyeolchim-plan, Figma 기획·디자인 페이지). 27개 슬라이스(스펙 0006~0032)로 다시 쪼개 /fullstack 으로 하나씩 완주한다.",
+  "created": "2026-12-20",
+  "notes": "풀스택 오케스트레이터 케이스. 이 Run 은 슬라이스 0006(이메일 가입·로그인과 공통 틀). FE 트랙은 별도 케이스 20261220-piljung7477-0006-fe-email-signup-login, BE 트랙은 BE 저장소 benchmarks 에 기록. 토큰은 수집 통로가 없어 null."
+}

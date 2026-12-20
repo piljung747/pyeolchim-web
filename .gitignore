@@ -12,3 +12,8 @@ _workspace_prev/
 settings.local.json
 .project.md.bak
 __pycache__/
+
+# 개인 도구 설정 (2026-12-21 요청자 결정: 검사와 커밋 대상에서 뺀다)
+.agents/
+.codex/
+.claude/bongocat-hooks.json

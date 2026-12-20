@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "tool": "security-check",
+  "generated_at": "2026-12-21T01:45:02+09:00",
+  "revision": "df8f009",
+  "modes": [
+    "changed",
+    "dependency"
+  ],
+  "base": "",
+  "verdict": "PASS",
+  "exit": 0,
+  "targets": [
+    {
+      "stack": "nextjs",
+      "dir": "."
+    }
+  ],
+  "unsupported": [],
+  "steps": [
+    {
+      "stack": "nextjs",
+      "target": ".",
+      "tool": "harness",
+      "status": "ok",
+      "detail": "XSS 싱크·postMessage·토큰 저장 (core/fe_rules.py)"
+    },
+    {
+      "stack": "nextjs",
+      "target": ".",
+      "tool": "semgrep",
+      "status": "ok",
+      "detail": "64파일 · 규칙 nextjs · 해석 못 한 파일 2 (부분 검사)"
+    },
+    {
+      "stack": "nextjs",
+      "target": ".",
+      "tool": "gitleaks",
+      "status": "ok",
+      "detail": "66파일 범위 · --redact"
+    },
+    {
+      "stack": "nextjs",
+      "target": ".",
+      "tool": "trivy",
+      "status": "ok",
+      "detail": "fs · 취약점 0건"
+    }
+  ],
+  "errors": [],
+  "tools": {
+    "semgrep": "1.187.0",
+    "gitleaks": "8.30.1",
+    "trivy": "Version: 0.76.2"
+  },
+  "triage_file": "docs/development-docs/security/triage.json",
+  "counts": {
+    "fail": 0,
+    "warn": 0,
+    "total": 0,
+    "by_severity": {},
+    "by_status": {}
+  },
+  "by_target": {
+    ".": {
+      "stack": "nextjs",
+      "fail": 0,
+      "warn": 0,
+      "verdict": "PASS"
+    }
+  },
+  "findings": [],
+  "verification": [],
+  "changes": {
+    "previous_at": "2026-12-21T01:23:54+09:00",
+    "new": [],
+    "resolved": [],
+    "status_changed": []
+  }
+}

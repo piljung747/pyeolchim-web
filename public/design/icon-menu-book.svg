@@ -1,0 +1,15 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon-menu-book" clip-path="url(#clip0_icon_menu_book)">
+<g id="lines">
+<path id="Vector" d="M4 6H20M4 12H13.5M4 18H20" stroke-width="1.6" stroke-linecap="round" stroke="#1C1C1F"/>
+</g>
+<g id="bookmark">
+<path id="Vector_2" d="M16 6V13.6L17.75 12.1L19.5 13.6V6" fill="#C65D3B" stroke-width="1.2" stroke-linejoin="round" stroke="#C65D3B"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_icon_menu_book">
+<rect width="24" height="24" fill="white"/>
+</clipPath>
+</defs>
+</svg>

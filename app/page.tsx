@@ -1,3 +1,11 @@
+import { SessionGuard } from '@/features/auth';
+
+import { HomeContent } from './_components/home-content';
+
 export default function HomePage() {
-  return <main>pyeolchim-web</main>;
+  return (
+    <SessionGuard>
+      <HomeContent />
+    </SessionGuard>
+  );
 }
