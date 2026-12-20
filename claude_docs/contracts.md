@@ -49,8 +49,15 @@
 | `/v1/auth/password-resets/email-verifications` | pyeolchim-server `auth-service` | `data.expiresInSeconds`, `data.resendAvailableInSeconds`, 실패 `code`, 100005 `data.resendAvailableInSeconds`, 100015 `data.signupMethod` | POST. 공개 경로. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
 | `/v1/auth/password-resets/email-verifications/confirm` | pyeolchim-server `auth-service` | 실패 `code` (성공 `data` 는 `null`) | POST. 공개 경로. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
 | `/v1/auth/password-resets` | pyeolchim-server `auth-service` | 실패 `code`·`errors[].field` (성공 `data` 는 `null`) | POST. 공개 경로. 성공 응답이 두 인증 쿠키를 지운다. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/clubs` | pyeolchim-server `club-service` | `data.clubId`, 실패 `code`·`errors[].field` | POST. 본문에 `clubRegisterReqId`. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/clubs/{clubId}` | pyeolchim-server `club-service` | `data.clubName`, `data.visibility`, `data.memberCount`, `data.representativeImage`, `data.coverImage` | GET. `/contract-check` 대상. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/clubs/me/participation` | pyeolchim-server `club-service` | `data.participatingClubCount`, `data.maxParticipatingClubCount` | GET. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/clubs/regions` | pyeolchim-server `club-service` | `data[].sidoName`, `data[].sigunguNameList` | GET. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/clubs/regular-schedules/next-dts` | pyeolchim-server `club-service` | `data.nextDtList` | GET. 질의 `repeatType`·`dayOfWeek`·`weekOfMonth`. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/files/tus` | pyeolchim-server `file-service` | 응답 헤더 `Location`, 실패 봉투 `code` | TUS 1.0(POST·HEAD·PATCH). 성공 응답은 봉투가 아니다. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/files/public/{fileId}` | pyeolchim-server `file-service` | 이미지 바이트 | GET, 공개 경로. FE 코드가 파일 ID 로 주소를 직접 만든다. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
 
-슬라이스 0006 근거는 페어 백엔드의 스펙 `0006-email-signup-login` 이다. 현재 코드는 `accessExpiresInSeconds` 를 아직 읽지 않지만 e2e 가 읽을 예정이라 표에 둔다. 소셜 로그인 세 행의 근거는 슬라이스 0007 이다. 비밀번호 재설정 세 행의 근거는 슬라이스 0008(페어 백엔드 스펙 `0008-password-reset`, BE ADR 0111·0112)이다.
+슬라이스 0006 근거는 페어 백엔드의 스펙 `0006-email-signup-login` 이다. 현재 코드는 `accessExpiresInSeconds` 를 아직 읽지 않지만 e2e 가 읽을 예정이라 표에 둔다. 소셜 로그인 세 행의 근거는 슬라이스 0007 이다. 비밀번호 재설정 세 행의 근거는 슬라이스 0008(페어 백엔드 스펙 `0008-password-reset`, BE ADR 0111·0112)이다. 모임 만들기 일곱 행의 근거는 슬라이스 0009(페어 백엔드 스펙 `0009-club-create`)이다.
 
 `fe-check` 는 이 표 행의 **첫 칸(엔드포인트)** 만 소비 계약으로 센다. 비고·표 밖 각주의 경로와 취소선(`~~…~~`)으로 남긴 삭제 행은 세지 않는다.
 

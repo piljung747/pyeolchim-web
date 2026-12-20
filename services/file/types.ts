@@ -1,0 +1,1 @@
+export type FilePurpose = 'CLUB_REPRESENTATIVE_IMAGE' | 'CLUB_COVER_IMAGE';

@@ -13,9 +13,9 @@
 | 수정 | 변경 | `update` | - | - |
 | 삭제 | - | `delete` | - | - |
 | 조회 | - | `select` | - | Mapper 전용. Controller/Service는 `get` |
-| 목록 | 리스트 | `list` | - | 접미어 |
+| 목록 | 리스트 | `list` | - | 접미어. 서버 DTO 를 미러한 `types.ts` 의 배열 필드는 `{대상}List`(`sigunguNameList`, `nextDtList`)이고 복수형 `-s` 필드를 쓰지 않는다. 경로의 리소스 복수형(`/v1/clubs`)과 서비스 목록 함수(`getRegions`)는 대상 밖이다 |
 | 상세 | - | `detail` | - | 접두어 |
-| 식별자 | 아이디, ID | `identifier` | `id` | 접미어 |
+| 식별자 | 아이디, ID | `identifier` | `id` | 접미어. 업무 번호(요청 번호, 기본 이미지 번호)도 `id` 다(`signupReqId`, `defaultImageId`). `no`·`num`·`number` 를 이 뜻으로 쓰지 않는다 |
 | 정보 | - | `information` | `info` | 접미어 |
 | 유형 | 종류 | `type` | - | 접미어 |
 | 현황 | 상태 | `state` | `stat` | 접미어 |
@@ -34,7 +34,7 @@
 | 공통 | 앱 전역 | `common` | - | 접두어. 도메인에 속하지 않는 앱 전역 상수·컴포넌트(`COMMON_MESSAGE`, `COMMON_ERROR_CODE`, `components/common`). `GLOBAL_` 접두 금지. `APP_HEADER_TEXT` 의 `APP_` 은 컴포넌트 이름 `AppHeader` 에서 온 것이다. `shared/` 는 계층 이름이라 이 뜻으로 쓰지 않는다 |
 | 에러 코드 | 오류 코드 | `errorCode` | - | 응답 봉투 `code` 의 실패 값(6자리 문자열). 상수 객체 `{범위}_ERROR_CODE`(`AUTH_ERROR_CODE`, `COMMON_ERROR_CODE`), 키는 서버 상수명, 값은 `'100001'` 같은 문자열. `ERR_CODE`·`ERROR_CODES` 금지. 실패에서 code 를 읽는 함수는 범위 접두 없이 `getErrorCode` 다(모든 범위의 값을 돌려준다). 에러 코드 여러 개를 담는 배열은 `{자리}_ERROR_CODE_LIST`(`EMAIL_ERROR_CODE_LIST`). 실패가 그 코드일 때 `data` 를 꺼내는 함수는 `get{서버 상수 camelCase}`(`getSocialSignupRequired`)이고 아니면 `null` 이다 |
 | 안내 문구 | 메시지, 오류 문구 | `message` | - | 접미어. 사용자에게 알리는 오류·안내 문장. 앱 전역은 `COMMON_MESSAGE`, 도메인 것은 `{도메인}_ERROR_MESSAGE`(`AUTH_ERROR_MESSAGE`). `MSG` 약어 금지. `notice`·`guide`·`hint` 를 이 뜻으로 쓰지 않는다(`emailNotice` 대신 `verificationCodeIssuedMessage`). 한 화면·한 컴포넌트의 제목·라벨은 `text` 다 |
-| 화면 문구 | 화면 글 | `text` | - | 접미어. `{화면}_COPY`·`{화면}_LABEL` 객체 이름 금지. 한 화면만 쓰는 제목·라벨·버튼·도움말 글은 라우트 로컬 `{화면}_TEXT`(`LOGIN_TEXT`), 공통 컴포넌트 안의 글은 `{컴포넌트}_TEXT`(`APP_HEADER_TEXT`). 버튼 글은 여러 곳이 써도 `message` 에 두지 않는다 |
+| 화면 문구 | 화면 글 | `text` | - | 접미어. `{화면}_COPY`·`{화면}_LABEL` 객체 이름 금지. 한 화면만 쓰는 제목·라벨·버튼·도움말 글은 라우트 로컬 `{화면}_TEXT`(`LOGIN_TEXT`), 공통 컴포넌트 안의 글은 `{컴포넌트}_TEXT`(`APP_HEADER_TEXT`). 여러 화면이 같이 쓰는 서버 값별 표시 이름은 `services/{도메인}/constants.ts` 의 `{값 타입}_TEXT`(`Record<값 타입, string>`, `CLUB_VISIBILITY_TEXT`)다. 버튼 글은 여러 곳이 써도 `message` 에 두지 않는다 |
 | 가드 | 게이트 | `guard` | - | 접미어. 자식을 감싸 조건이 맞을 때만 그리는 컴포넌트(`SessionGuard`, `PermissionGuard`). `Gate`·`Protector` 접미 금지 |
 | 단계 | 스텝 | `step` | - | 여러 단계로 나뉜 화면의 한 단계. 단계 표시 컴포넌트는 `{화면}StepIndicator`(`SignupStepIndicator`). `phase`·`stage`·`Stepper` 금지. 가입 단계 값은 `'email'`·`'profile'`(타입 `SignupStep`) |
 | 처리기 | 핸들러 | `handler` | - | 접미어. 아래 계층에 주입하는 콜백 묶음(`SessionHandlers`, 등록 함수 `registerSessionHandlers`). `Callbacks`·`Listener` 접미 금지. 묶음 안의 사건 콜백은 `on{사건}`(`onSessionEnd`) |
@@ -43,12 +43,12 @@
 | 표시 | 띄우기 | `show` | - | 잠시 보였다 사라지는 안내를 띄우는 동작. 짝은 `hide`(`showToast`·`hideToast`). `notify`·`display`·`pop` 금지. 열고 닫는 메뉴·대화상자는 radix 의 `open` 을 따른다 |
 | 지속 시간 | 표시 시간 | `duration` | - | 접미어. 밀리초 정수는 `Ms` 를 붙인다(`TOAST_DURATION_MS`). `TIMEOUT`·`DELAY`·`_MILLIS` 금지. 서버가 주는 초 단위 기간은 `inSeconds` 다 |
 | 비활성 | 사용 불가 | `disabled` | - | 접두어. 아직 열지 않은 기능을 누를 수 없게 보이는 표시(`DisabledLink`). 속성은 HTML 과 같은 `disabled`. `inactive`·`locked`·`ComingSoon` 금지. 입력 칸·버튼을 잠시 막는 boolean 도 `is{대상}Disabled`(`isEmailDisabled`)이고 `is{대상}Locked` 로 쓰지 않는다 |
-| 아이콘 | - | `icon` | - | 접미어. 컴포넌트 `{모양}Icon`, 파일 `{모양}-icon.tsx`. 쓰임새가 아니라 모양으로 짓는다(`BellIcon`. `NotificationIcon` 금지). 에셋 `icon-bell.svg` 의 접두 `icon-` 은 접미로 옮긴다 |
+| 아이콘 | - | `icon` | - | 접미어. 컴포넌트 `{모양}Icon`, 파일 `{모양}-icon.tsx`. 쓰임새가 아니라 모양으로 짓는다(`BellIcon`. `NotificationIcon` 금지). 에셋 `icon-bell.svg` 의 접두 `icon-` 은 접미로 옮긴다. 동작 이름도 쓰지 않는다(닫기 X 는 `XMarkIcon`, `CloseIcon` 금지). 같은 모양을 선 굵기·크기만 달리 그린 에셋은 새 이름 없이 그 아이콘의 `variant` 로 고른다(`CheckIcon` `variant: 'chip'`). `ChipCheckIcon`·`SelectChevronIcon` 금지 |
 | 본인 | 나, 현재 사용자 | `my` | - | 접두어. 세션의 주인을 가리킨다. `current`·`self`·`own` 금지. 경로 세그먼트와 쿼리 키 세그먼트는 `me`(`/v1/session/me`, `queryKeys.session.me`). FE `services/session` 은 조회 대상이 본인 세션 하나라 `getSession` 으로 쓴다 |
 | 실패 | 오류 | `failed` | - | 접미어. 동작이 끝내 이루어지지 않은 상태. 문구·상수 키는 `{동작}_FAILED`(`REQ_FAILED`, 서버 상수 `VERIFICATION_MAIL_SEND_FAILED`). `FAIL`·`ERROR` 단독을 이 뜻의 키로 쓰지 않는다. 여러 값을 묶는 명사 자리는 `failure` 다(`GATEWAY_FAILURE_STATUSES`) |
 | 처리 중 | 진행 중 | `pending` | - | `isPending` 으로 쓰는 boolean. 요청을 보내고 응답을 기다리는 동안이다. TanStack Query 의 `isPending` 과 같은 뜻이고 `Button` 속성도 `isPending` 이다. `isLoading`·`loading`·`busy` 금지. 화면 속성은 동작 이름을 써도 된다(`isLoggingOut`, `isSubmitting`). 응답을 받지 못해 처리 여부를 모르는 상태는 `unknownResult` 다 |
 | 폼 값 | 입력값 | `formValues` | - | 접미어. zod 스키마 `{폼}Schema`(`loginSchema`, `emailSchema`)에서 `z.infer` 로 얻은 타입 `{폼}FormValues`(`LoginFormValues`). 폼 이름은 화면 이름이나 대표 입력 칸 이름이다. `{폼}FormData`(웹 API `FormData` 와 겹침)·`{폼}Input` 금지 |
-| 입력 칸 | 필드 | `field` | - | 폼의 입력 칸 하나. 키는 요청 필드명이자 서버 `errors[].field` 값(`email`, `password`)을 그대로 쓴다. 칸별 오류 문구 `{도메인}_FIELD_ERROR_MESSAGE`, 키 타입 `{도메인}FieldErrorKey`, 읽기 함수 `get{도메인}FieldErrorMessages`. `input`·`item` 을 이 뜻으로 쓰지 않는다 |
+| 입력 칸 | 필드 | `field` | - | 폼의 입력 칸 하나. `input`·`item`·`slot` 을 이 뜻으로 쓰지 않는다. 키는 요청 필드명이자 서버 `errors[].field` 값(`email`, `password`)을 그대로 쓴다. 칸별 오류 문구 `{도메인}_FIELD_ERROR_MESSAGE`, 키 타입 `{도메인}FieldErrorKey`, 읽기 함수 `get{도메인}FieldErrorMessages`. 칸 여러 개를 그리는 묶음 컴포넌트는 `{대상}Fields`(`EmailVerificationFields`, `RegularScheduleFields`), 칸 하나의 화면 상태 타입은 `{칸}FieldValue`(`ClubImageFieldValue`)다 |
 | 미인증 | 401 | `unauthorized` | - | 서버가 401 과 `COMMON_ERROR_CODE.UNAUTHORIZED` 를 돌려준 상태. 판정 함수 `isUnauthorizedError`. `unauthenticated`·`notLoggedIn`·`isAuthError` 금지. 권한이 없는 403 은 `forbidden` 이다 |
 | 거부 | 업무 거부 | `rejected` | - | 접미어. 서버가 요청을 판정해 받아들이지 않은 실패(봉투 `code` 가 업무·검증 코드). 판정 함수 `is{업무}RejectedError`(`isSignupRejectedError`), 코드 배열 `{업무}_REJECTED_ERROR_CODE_LIST`. `denied`·`refused`·`declined` 금지. 5xx 와 결과 모름(`unknownResult`)은 거부가 아니다 |
 | 응답 봉투 | 봉투 | `apiResponse` | - | 서버의 `code`·`message`·`data`·`errors` 모양. 타입 `ApiResponse<T>` 는 서버 공통 jar 의 `ApiResponse` 를 미러한 이름이라 `응답` 의 약어 `res` 를 적용하지 않는다. `Envelope`·`ApiEnvelope`·`ResponseWrapper` 금지. 검증 전 모양은 `RawApiResponse`(`toRawApiResponse`). 근거는 `frontend.md` `## 응답 봉투` 다 |
@@ -57,7 +57,7 @@
 | 갈래 | 변형, 모양 | `variant` | - | 한 컴포넌트가 고르는 모양·동작 갈래(`Button` 의 `variant`, 토스트 `variant: 'unknownResult'`, 칸 아래 문구 `variant: 'danger'`). `tone`·`kind`·`mode` 금지. 갈래마다 모양(아이콘·글·클래스)을 담는 상수는 `{컴포넌트}_VARIANT`(`SOCIAL_LOGIN_BUTTON_VARIANT`)이고 `_CONTENT` 는 화면 계층 이름이라 쓰지 않는다 |
 | 시드 계정 | 미리 만든 계정 | `seedAccount` | - | e2e 가 로그인에 쓰는 미리 가입된 계정(`readSeedAccount`, `loginAsSeed`). `fixtureUser`·`testUser` 금지. e2e 가 새로 가입시키는 계정은 `buildTestAccount` 가 만든다 |
 | 구간 | 뒷부분 | `part` | - | e2e 한 테스트 안에서 따로 판정하는 부분(`markPartUnjudged`). 그 부분을 건너뛸 사유를 돌려주는 함수는 `get{구간}PartSkipReason`(`getVerifiedPartSkipReason`). `section`·`phase` 금지 |
-| 주소 | URL, URI | `uri` | - | 접미어. 서버가 준 외부 주소(`authorizationUri`). `url`·`Url` 금지. 서버 설정·OAuth 의 `redirect_uri` 와 같은 낱말이다. 앱 안 이동 경로는 `returnTo`·`ROUTES` 다 |
+| 주소 | URL, URI | `uri` | - | 접미어. 서버가 준 외부 주소(`authorizationUri`). `url`·`Url` 금지. 서버 설정·OAuth 의 `redirect_uri` 와 같은 낱말이다. 앱 안 이동 경로는 `returnTo`·`ROUTES` 다. API 기준 주소 상수는 `API_BASE_URI`(`API_BASE_URL`·`BASE_URL` 금지)이고, 환경변수 `NEXT_PUBLIC_API_BASE_URL` 은 하네스가 정한 이름이라 대상 밖이다. 미리보기 blob 주소도 `previewUri` 다 |
 | 알럿 | 경고 대화상자 | `alert` | - | 접미어. 바깥 클릭·ESC 로 닫히지 않고 버튼으로만 닫는 대화상자(radix `AlertDialog`). 컴포넌트 `{내용}Alert`(`OtherSignupMethodAlert`). `Modal`·`Popup`·`ConfirmDialog` 접미 금지. 잠시 보였다 사라지는 안내는 `toast` 다 |
 | 저장 키 | 스토리지 키 | `storageKey` | - | 접미어. `sessionStorage`·`localStorage` 키 상수 객체는 `{범위}_STORAGE_KEY`(`SOCIAL_LOGIN_STORAGE_KEY`), 그 키는 SCREAMING_SNAKE(`RETURN_TO`). `STORAGE_KEYS`·`SS_KEY` 금지. 키 값은 `'{범위}.{키}'` camelCase(`'socialLogin.returnTo'`). 키 하나를 다루는 함수는 `save{키}`·`read{키}`·`clear{키}`(`saveSocialSignup`)이고 `get`·`set`·`take` 금지(`get` 은 서버 조회, `set` 은 React 상태다). 담는 값의 타입은 `{키}StorageValue`(`SocialSignupStorageValue`)이고, 서버 DTO 와 모양이 같으면 그 DTO 를 쓴다 |
 | 대역 | 가짜 제공자 | `fake` | - | 접두어. 로컬·e2e 에서 외부 제공자를 흉내 내는 서버 화면과 그것을 조작하는 e2e 함수(`submitFakeSocialProvider`, 버튼 값 타입 `FakeSocialProviderAction`, 폼 값 타입 `FakeSocialProviderFormValues`). `mock`·`stub`·`dummy` 금지. 대역의 폼 id 와 버튼 값은 서버 계약 이름 그대로 쓴다 |
@@ -65,6 +65,19 @@
 | 성공 | 완료 | `succeeded` | - | 접미어. 동작이 이루어진 상태. 문구 키는 `{동작}_SUCCEEDED`(`SIGNUP_SUCCEEDED`, `PASSWORD_RESET_SUCCEEDED`). `SUCCESS`·`DONE`·`COMPLETE` 금지. 짝은 `failed` 다 |
 | 요소 id 접두 | id 앞부분 | `idPrefix` | - | 여러 화면이 쓰는 공통 컴포넌트가 요소 id 앞에 붙이도록 받는 화면 이름(`'signup'`, `'password-reset'`). `idBase`·`namespace`·`keyPrefix` 금지. 요소 id 는 `${idPrefix}-{칸 kebab}`(`signup-email`), 화면 상수는 `ID_PREFIX`. 이 `id` 는 HTML 속성이라 공통 `식별자` 의 접미 규칙을 받지 않는다 |
 | 화면 경유 | UI 조작 | `throughScreen` | - | 접미어. e2e 에서 API 를 직접 부르지 않고 화면을 조작해 한 동작을 마치는 함수(`loginThroughScreen`, `logoutThroughScreen`). 앞의 동작 이름은 등록된 낱말을 쓴다(소셜 가입은 `socialSignup…ThroughScreen`, `signupWithKakao…` 금지). `ViaUi`·`ByUi`·`OnScreen` 금지 |
+| 이름 | 명칭 | `name` | - | 접미어. 사람이 읽는 이름 글(`clubName`, `sidoName`). `nm`·`title`·`label` 을 이 뜻으로 쓰지 않는다(화면 제목·라벨은 `text` 다) |
+| 켬 | 사용 여부 | `enabled` | - | 접미어. 기능을 켰는지 담는 서버 boolean 필드 `{기능}Enabled`(`chatEnabled`, `joinApprovalEnabled`). `Yn`·`use{기능}`·`is{기능}On` 금지. 칸·버튼을 잠시 막는 표시는 `is{대상}Disabled` 다(`비활성` 행) |
+| 시간 | 하루 중 시간, 시:분 | `time` | `tm` | 접미어. 서버 `LocalTime` 을 `'HH:mm'` 문자열로 담는 필드(`startTm`, `endTm`). `Time`·`Hour` 접미 금지. 날짜는 `dt`, 날짜와 시각은 `dtm` 이다 |
+| 기본 | 기본값 | `default` | - | 접두어. 따로 고르지 않으면 쓰는 값이나 서비스가 미리 준비한 것(`defaultPlace`, `defaultImageId`). 상태를 되돌릴 처음 값 상수는 `INITIAL_` 이다(`초기화` 행) |
+| 크기 | 용량 | `size` | - | 접미어. 바이트 수. 정수 바이트 상수는 단위 `_BYTES` 를 붙인다(`MAX_UPLOAD_SIZE_BYTES`). `LENGTH` 를 이 뜻으로 쓰지 않는다. 이미지 픽셀 길이는 `긴 변`(`longSide`)이다 |
+| 비율 | 가로세로 비 | `ratio` | - | 접미어. 이미지의 가로:세로 비(대표 1:1, 커버 24:7). `aspect`·`proportion` 금지 |
+| 대화상자 | 팝업 | `dialog` | - | 접미어. 바깥 클릭·ESC 로 닫히는 radix `Dialog` 컴포넌트(`ClubImageDialog`, 글 `CLUB_IMAGE_DIALOG_TEXT`). 기획서의 '팝업'도 이 이름이다. `Modal`·`Popup`·`Picker` 접미 금지. 버튼으로만 닫히면 `alert` 다 |
+| 그림 경로 | 정적 이미지 경로 | `src` | - | 접미어. 같은 출처 정적 그림 파일의 경로로 `<img>`·`next/image` 의 `src` 에 넣는 값(`DEFAULT_IMAGE_SRC`). `path`·`url`·`file` 을 이 뜻으로 쓰지 않는다. 서버가 주는 파일 주소는 `uri`(`toPublicFileUri`)다 |
+| 경로 앞부분 | 라우트 접두 | `routePrefix` | - | 동적 세그먼트가 붙는 라우트 묶음을 가르는 경로 앞부분. 상수 객체 `ROUTE_PREFIX.{묶음}`(`ROUTE_PREFIX.CLUB` = `'/clubs/'`)이고 `constants/routes.ts` 에 `ROUTES` 와 함께 둔다. `ROUTE_PREFIXES`·`PATH_PREFIX`·`ROUTE_BASE` 를 객체 이름으로 쓰지 않는다. 앞부분 값의 배열은 `{대상}_ROUTE_PREFIXES`(`PROTECTED_ROUTE_PREFIXES`)다 |
+| 단위 글 | 단위 표시 | `unit` | - | 입력 칸 값 오른쪽에 붙여 그리는 단위 글(`'명'`). `Input` 의 prop `unit`. `suffix`·`addon`·`endAdornment` 를 이 뜻으로 쓰지 않는다. 상수 이름 끝의 단위 표기(`_BYTES`·`_MS`·`_PX`)와는 다른 말이다 |
+| 선택지 | 보기 | `option` | - | 접미어. 칩·셀렉트·선택 카드에서 고르는 값 하나(`{ value, label }`). 목록 상수는 `{대상}_OPTION_LIST`(`VISIBILITY_OPTION_LIST`). `_OPTIONS`·`_CHOICES`·`_ITEMS` 금지. 컴포넌트 이름의 `ImageOption`(공통 틀 `이미지 옵션`)과는 다른 말이다 |
+| 최대 길이 | 글자 수 상한 | `maxLength` | - | 접미어. 입력 칸 값의 글자 수 상한. 상수 `{칸}_MAX_LENGTH`(`INTRODUCTION_MAX_LENGTH`), 하한은 `{칸}_MIN_LENGTH`. `{칸}_INPUT_MAX_LENGTH`·`MAX_{칸}_LENGTH` 금지. 검증 스키마와 화면 `maxLength` 가 같은 상수를 쓴다. 바이트 수는 `크기`(`_BYTES`)다 |
+| API 직접 호출 | API 로 준비 | `byApi` | - | 접미어. e2e 에서 화면을 거치지 않고 서버 API 를 직접 불러 준비 상태를 만드는 함수(`registerClubsByApi`, `loginByApi`). `ViaApi`·`WithApi`·`Directly` 금지. 화면을 조작하는 함수는 `화면 경유`(`throughScreen`)다 |
 
 ## 업무 도메인 용어
 
@@ -94,12 +107,12 @@
 | 개인정보 수집·이용 | 개인정보 | `privacy` | - | 필수 동의 항목. `privacyAgreed`. `personalInfo` 금지 |
 | 이메일 알림 수신 | 이메일 알림 | `emailNotification` | - | 선택 동의 항목. `emailNotificationAgreed`. `marketing`·`emailNoti` 금지 |
 | 세션 마커 | - | `sessionMarker` | - | middleware 가 유무만 보는 값 없는 쿠키. 쿠키 `session_marker`. FE 는 읽기만 하고 굽거나 지우지 않는다. `loginFlag`·`auth_marker` 금지 |
-| 갱신 | 토큰 갱신, 리프레시 | `refresh` | - | 리프레시 쿠키로 액세스 토큰을 새로 받는 동작. 서버 경로 `/v1/auth/refresh`, 상수 키 `AUTH_API.REFRESH`, 함수 `refreshAccessToken`. `renew`·`reissue` 금지 |
+| 갱신 | 토큰 갱신, 리프레시 | `refresh` | - | 리프레시 쿠키로 액세스 토큰을 새로 받는 동작. 서버 경로 `/v1/auth/refresh`, 상수 키 `AUTH_API.REFRESH`, 함수 `refreshAccessToken`. `renew`·`reissue` 금지. 동시 401 의 갱신을 등록된 세션 처리기로 한 번에 묶는 전송 계층 함수는 `refreshAccessTokenOnce`(`shared/api`)이고 서버 호출 `refreshAccessToken`(`services/auth`)과 다르다 |
 | 액세스 토큰 | - | `accessToken` | - | API 요청에 Bearer 로 싣는 짧은 수명 토큰. 서버 필드 `accessToken` 을 그대로 쓴다. FE 는 메모리에만 두고 `getAccessToken`·`setAccessToken`·`clearAccessToken` 으로 다룬다. `token`·`jwt` 단독 금지 |
 | 돌아갈 화면 | 복귀 경로 | `returnTo` | - | 로그인 뒤 이동할 앱 내부 경로를 담는 쿼리 파라미터(`/login?returnTo=%2F`). `next`·`redirect`·`callbackUrl`·`from` 금지. 이름 상수 `RETURN_TO_PARAM`, 판정 함수 `resolveReturnTo`. 경로에 이 쿼리를 붙이는 함수는 `withReturnTo(route, returnTo)`(홈이면 붙이지 않는다)이고 쿼리를 손으로 조립하지 않는다 |
 | 세션 종료 | 강제 로그아웃 | `sessionEnd` | - | 갱신 401·로그아웃 뒤 토큰과 세션 캐시를 비우고 보호 화면이면 로그인으로 보내는 FE 정리 절차. `terminate`·`signOut`·`SessionExpired` 금지(유효 기간 끝인 `expire` 와 다르다). 함수 `endSession`(`useEndSession`), 처리기 `onSessionEnd`. 전송 계층은 `markSessionEnded` 로 종료 횟수를 올리고 `getSessionEndCount` 로 읽는다. React 쪽 횟수 훅은 `useSessionEndCount` |
 | 비로그인 화면 | 손님 화면 | `guest` | - | 접두어. 세션 마커가 있으면 홈으로 보내는 라우트 묶음 `GUEST_ROUTES`(로그인·가입·비밀번호 재설정). `public`(Next `public/` 과 겹침)·`anonymous` 금지 |
-| 보호 화면 | 로그인 필요 화면 | `protected` | - | 접두어. 세션 마커가 없으면 로그인으로 보내는 라우트 묶음 `PROTECTED_ROUTES`, 판정 함수 `isProtectedRoute`. `private`·`secured`·`authRequired` 금지 |
+| 보호 화면 | 로그인 필요 화면 | `protected` | - | 접두어. 세션 마커가 없으면 로그인으로 보내는 라우트 묶음 `PROTECTED_ROUTES`, 판정 함수 `isProtectedRoute`. `private`·`secured`·`authRequired` 금지. 경로 앞부분으로 판정하는 목록은 `PROTECTED_ROUTE_PREFIXES` 이고 `isProtectedRoute` 가 함께 본다 |
 | 소셜 로그인 | 간편 로그인 | `socialLogin` | - | 카카오·네이버·Google 계정으로 로그인하는 방식. `SnsLogin`·`OAuthButton`·`easyLogin` 금지. 서버 경로 `/v1/auth/social/{provider}/login`, 서비스 `socialLogin`(`useSocialLogin`), `AUTH_API.SOCIAL_LOGIN`. 버튼 컴포넌트 `SocialLoginButton`, 브랜드 심볼 아이콘 `{브랜드}SymbolIcon`(`KakaoSymbolIcon`, `NaverSymbolIcon`, `GoogleSymbolIcon`). CSS 색 변수는 Figma 변수 이름을 따라 `--social-{브랜드}-{부위}`(`--social-kakao-symbol`)이고 색이 여럿이면 색 이름을 뒤에 붙인다(`--social-google-symbol-red`) |
 | 로그인 제공자 | 제공자, 소셜 제공자 | `socialProvider` | - | 카카오·네이버·Google. `LoginProvider`·`OAuthProvider`·`sns` 금지. 타입 `SocialProvider`(`'KAKAO'`·`'NAVER'`·`'GOOGLE'`, 서버 enum 이름). 경로·라우트 세그먼트 값은 소문자(`[provider]` = `kakao`)이고 그 타입은 `SocialProviderSegment`, 변환 상수는 `SOCIAL_PROVIDER_SEGMENT`(`Record<SocialProvider, SocialProviderSegment>`), 세그먼트를 타입으로 확정하는 함수는 `resolveSocialProvider` 다. `slug`·`SocialProviderPath` 금지. 소셜 문맥 안의 필드는 `provider` 단독 |
 | 소셜 인가 | 인가 상태 | `socialAuthorization` | - | 소셜 로그인을 시작해 제공자 인가 주소를 받는 단계. `startSocialLogin`·`getAuthorizeUrl` 금지. 서버 경로 `/v1/auth/social/{provider}/authorization`, 서비스 `issueSocialAuthorization`(`useIssueSocialAuthorization`, 공통 `발급`), 타입 `SocialAuthorizationResponse`(`authorizationUri`), `AUTH_API.SOCIAL_AUTHORIZATION` |
@@ -130,6 +143,58 @@
 | 없는 페이지 | 404 화면 | `notFound` | - | Next 규약 파일 `not-found.tsx` 를 따른 이름. 뷰 `NotFoundView`, 문구 `NOT_FOUND_TEXT`. `Error404`·`PageNotFound` 금지 |
 | 가운데 카드 틀 | 카드 레이아웃 | `centeredCardLayout` | - | 화면 가운데 카드 하나에 본문을 담는 공통 틀. 컴포넌트 `CenteredCardLayout`(`components/common/centered-card-layout`). `AuthLayout`(인증 화면만 쓰지 않는다)·`CardPage`·`FormCard` 금지. Next 의 `layout.tsx` 와 달리 뷰가 직접 감싼다 |
 | 칸 문구 | 도움말, 칸 아래 안내 | `fieldMessage` | - | 입력 칸 아래 한 줄 도움말·오류 문구 컴포넌트 `FieldMessage`. `HelperText`·`FieldHint`·`{화면}FieldMessage` 금지. 위치 `components/common/field-message`, 값 타입 `FieldMessageValue`(`text`·`variant`: `'help'`·`'brand'`·`'danger'`), props `FieldMessageProps`. 칸별 문구 변수는 `{칸}Message`(`emailMessage`). shadcn `FieldDescription`·`FieldError` 를 고르는 래퍼라 `components/ui` 에 두지 않는다 |
+| 선택 카드 | 라디오 카드 | `choiceCard` | - | 제목·설명 두 줄을 담은 카드 가운데 하나만 고르는 묶음(Figma `choice-card`). 컴포넌트 `ChoiceCardGroup`·`ChoiceCard`(`components/common/choice-card-group`). `RadioCard`·`OptionCard` 금지 |
+| 칩 묶음 | 칩 | `chip` | - | 둥근 칩 가운데 하나만 고르는 줄(Figma `chip`). 컴포넌트 `ChipGroup`(`components/common/chip-group`). `TagGroup`·`Pill`·`ToggleChip` 금지 |
+| 설정 카드 | 설정 줄 | `settingCard` | - | 제목·설명과 토글을 한 줄씩 담은 카드(Figma `setting-card`·`setting-row`). 컴포넌트 `SettingCard`·`SettingRow`(`components/common/setting-card`). `SettingsCard`·`ToggleRow` 금지 |
+| 이미지 옵션 | 그림 칸 | `imageOption` | - | 격자에서 고르는 그림 한 칸(Figma `image-option`). 컴포넌트 `ImageOption`(`components/common/image-option`). `ImageTile`·`Thumbnail` 금지 |
+
+### 모임
+
+> 모임 만들기·모임 홈 화면과 `services/club` 의 용어다. 백엔드(`pyeolchim-server`) 용어사전에 같은 물리명으로 등록돼 있다. `types.ts` 의 타입명과 필드명은 서버 DTO 이름을 그대로 쓴다. 근거는 스펙 0009 다. 모임에 들어오는 동작은 `join`, 들어와 있는 상태는 `participation` 으로 가른다.
+
+| 논리명 | 동의어 | 물리명 | 약어 | 비고 |
+|---|---|---|---|---|
+| 모임 | 클럽 | `club` | - | `group`·`community` 금지. 모임 만들기는 공통 `등록` 이고 `create` 금지(경로 세그먼트 `new` 는 라우트 규약이다). 서비스 디렉터리 `services/club`, 상수 `CLUB_API`, 서버 경로 `/v1/clubs`, 쿼리 키 `queryKeys.club`, 에러 코드 `CLUB_ERROR_CODE`. 만들기 라우트 `/clubs/new`(`ROUTES.CLUB_REGISTER`), 화면 `ClubRegisterContent`, 문구 `CLUB_REGISTER_TEXT`, 타입 `ClubRegisterRequest`, 서비스 `registerClub`(`useRegisterClub`). 조회는 `getClub`(`useClub`) |
+| 모임 홈 | - | `clubHome` | - | 모임 하나의 첫 화면 `/clubs/[clubId]`(`ROUTES.CLUB_HOME(clubId)`), 화면 `ClubHomeContent`, 문구 `CLUB_HOME_TEXT`. `ClubDetail`·`CLUB_DETAIL` 금지(공통 `상세` 는 접두어다). 모임 하나의 쿼리 키도 `detail` 이 아니라 `queryKeys.club.byId(clubId)` 다. 없는 모임은 `not-found.tsx` 로 보내고, 그 판정 함수는 `isClubNotFoundError`(서버 상수 `CLUB_NOT_FOUND`)다 |
+| 모임원 | 멤버 | `clubMember` | - | 모임에 들어와 있는 계정. 모임 응답 안에서는 `member` 단독(`memberCount`, `maxMemberCount`)이다. 계정 뜻의 `member` 금지(`계정` 행)와 다르다 |
+| 공개 여부 | 공개·비공개 | `visibility` | - | 값 `'PUBLIC'`·`'PRIVATE'`(타입 `ClubVisibility`). `isPublic`·`openType` 금지. 라우트 묶음 이름 `public` 금지(`비로그인 화면` 행)와 다르다 |
+| 모임 정원 | 최대 인원 | `maxMemberCount` | - | 모임원 수의 상한(2~50, 폼 기본값 20). `capacity`·`memberLimit` 금지 |
+| 소개 | 모임 소개 | `introduction` | - | 모임을 설명하는 글. 필드 `introduction`. `description`·`intro` 금지 |
+| 만나는 방식 | 활동 방식 | `meetingMethod` | - | 값 `'OFFLINE'`·`'ONLINE'`·`'BOTH'`(타입 `MeetingMethod`). `method` 단독·`meetingType` 금지 |
+| 지역 | 행정구역 | `region` | - | 시·도와 시·군·구 이름의 쌍. 서버 경로 `/v1/clubs/regions`, 타입 `RegionResponse`(`sidoName`·`sigunguNameList`), 서비스 `getRegions`(`useRegions`). FE 는 목록을 따로 두지 않는다. `area`·`location` 금지 |
+| 시·도 | 광역자치단체 | `sido` | - | 필드 `sidoName`. `province`·`city` 금지 |
+| 시·군·구 | 기초자치단체 | `sigungu` | - | 필드 `sigunguName`, 목록 필드 `sigunguNameList`. `district`·`gu` 금지 |
+| 정기 일정 | 반복 일정 | `regularSchedule` | - | `recurring`·`routine` 금지. 요청 필드 `regularSchedule`(타입 `RegularScheduleRequest`, 정하지 않으면 null). 다음 날짜 미리보기는 서버 경로 `/v1/clubs/regular-schedules/next-dts`, 타입 `RegularScheduleNextDtResponse`(`nextDtList`), 질의 타입 `RegularScheduleNextDtParams`, 서비스 `getRegularScheduleNextDts`(`useRegularScheduleNextDts`)이고 FE 가 날짜를 계산하지 않는다 |
+| 반복 유형 | 반복 | `repeatType` | - | 값 `'WEEKLY'`·`'BIWEEKLY'`·`'MONTHLY_NTH_WEEKDAY'`(타입 `RepeatType`). `recurrence`·`cycle`·`frequency` 금지 |
+| 요일 | - | `dayOfWeek` | - | 값 `'MONDAY'`~`'SUNDAY'`(서버 `java.time.DayOfWeek` 이름). `weekday`·`dow` 금지. 값 타입은 `DayOfWeek` 다 |
+| 몇째 주 | n번째 요일 | `weekOfMonth` | - | 매월 n번째 그 요일의 n(1~5). 달력의 몇 번째 줄이 아니다. `nthWeek`·`weekNo` 금지 |
+| 장소 기본값 | 기본 장소 | `defaultPlace` | - | 회차에 처음 채우는 장소 글. 공통 `기본`. `location`·`venue` 금지 |
+| 가입 승인 | - | `joinApproval` | - | 모임에 들어오려는 신청을 승인해야 들어오는지. boolean `joinApprovalEnabled`. 계정 `가입`(`signup`)과 다르다. `approvalRequired`·`needApproval` 금지 |
+| 신청 질문 | 가입 질문 | `joinQuestion` | - | 가입 신청 때 묻는 질문 하나. 가입 승인이 켜졌을 때만 칸을 보인다. `question` 단독·`applyQuestion` 금지 |
+| 모임 채팅 | 채팅 | `chat` | - | 모임 안의 채팅. 사용 설정 `chatEnabled`. `talk`·`messenger` 금지 |
+| 오픈채팅 링크 | 카카오 오픈채팅 | `openChatUri` | - | 모임 채팅을 끈 모임의 외부 채팅 주소. 공통 `주소`(`uri`). `openChatUrl`·`kakaoLink` 금지 |
+| 대표 이미지 | 프로필 이미지 | `representativeImage` | - | 모임의 1:1 이미지. 칸 객체 타입 `ClubImage`(`defaultImageId`·`fileId` 중 하나만 값). 바꾸는 대화상자는 `ClubImageDialog` 다. `profileImage`·`thumbnail` 금지 |
+| 커버 이미지 | 배경 이미지 | `coverImage` | - | 모임의 24:7 이미지. 칸 객체 타입 `ClubImage`. `bannerImage`·`backgroundImage` 금지. 서버 상수 `CLUB_IMAGE_FILE_INVALID` 면 파일 ID 칸을 되돌린다 |
+| 기본 이미지 | 기본 그림 | `defaultImage` | - | 서비스가 준비한 그림. 번호(1~8)는 공통 `식별자` 를 따라 `defaultImageId` 다. `defaultImageNo` 금지. 그림은 정적 파일이고 번호와 그림의 대응은 `DEFAULT_IMAGE_SRC`(번호마다 키 `representativeImage`·`coverImage`) 한 곳에 둔다. 수는 `DEFAULT_IMAGE_COUNT` 다. `CLUB_DEFAULT_IMAGE_SRC` 금지 |
+| 모임 만들기 요청 번호 | 요청 번호 | `clubRegisterReqId` | - | `signupReqId` 와 같은 꼴이다. `clubReqId`·`requestId` 금지. 모임 만들기 화면에 들어올 때 `crypto.randomUUID()` 로 만들고 [모임 만들기] 재클릭과 [다시 확인] 에 같은 값을 쓴다 (서버 ADR 0116) |
+| 참여 | 참여 중 | `participation` | - | 계정이 모임원으로 들어와 있는 상태. `membership`·`joinedCount` 금지. 서버 경로 `/v1/clubs/me/participation`, 타입 `ClubParticipationResponse`(`participatingClubCount`·`maxParticipatingClubCount`), 서비스 `getMyClubParticipation`(`useMyClubParticipation`), 쿼리 키 `queryKeys.club.myParticipation()`(세그먼트 `'me'`·`'participation'`). 상한은 응답 값을 쓰고 상수로 두지 않는다 |
+
+### 파일
+
+> 이미지 올리기와 `services/file` 의 용어다. 백엔드 용어사전에 같은 물리명으로 등록돼 있다. 업로드는 `httpClient` 밖의 TUS 클라이언트로 한다. 근거는 스펙 0009 다.
+
+| 논리명 | 동의어 | 물리명 | 약어 | 비고 |
+|---|---|---|---|---|
+| 파일 | 첨부 | `file` | - | 서비스 디렉터리 `services/file`, 상수 `FILE_API`, 서버 경로 `/v1/files`(TUS `/v1/files/tus`). `attachment` 금지. 올리는 서비스 함수는 `uploadFile` 이고 그 자체는 훅이 아니다. 화면은 변경 요청 훅 `useUploadFile`(`hooks/queries/file/use-file-queries.ts`)로 부른다 |
+| 파일 ID | - | `fileId` | - | 업로드 주소(`Location`)의 마지막 마디. 마지막 `PATCH` 가 성공한 값만 칸에 둔다. `uploadId`·`fileKey`·`fileNo` 금지 |
+| 파일 용도 | 용도 | `filePurpose` | - | TUS 메타데이터 키 `filePurpose`, 값 `'CLUB_REPRESENTATIVE_IMAGE'`·`'CLUB_COVER_IMAGE'`(타입 `FilePurpose`). `purpose` 단독·`category` 금지 |
+| 긴 변 | - | `longSide` | - | 이미지의 가로·세로 중 긴 쪽 픽셀 수. 상수 `MAX_{칸}_LONG_SIDE_PX`(`MAX_COVER_IMAGE_LONG_SIDE_PX`). `maxDimension`·`maxWidth` 금지. 작은 사진 경고 기준도 같은 꼴의 `MIN_{칸}_LONG_SIDE_PX`(`MIN_COVER_IMAGE_LONG_SIDE_PX`)이고 막지 않고 경고만 한다. `MIN_{칸}_WIDTH_PX`·`MIN_{칸}_SIDE_PX` 금지. 작은 사진 판정 함수는 `isSmallImage(cropRect, minLongSidePx)` 이고 `isLowResolution`·`isTooSmall` 금지 |
+| 업로드 전송 | TUS 클라이언트 | `uploadClient` | - | `httpClient` 가 다루지 못하는 TUS 업로드를 보내는 전송 계층 객체(`shared/api/upload-client.ts`). `tusClient`·`uploader` 금지(라이브러리 `tus-js-client` 와 겹치고, 전송 방식을 바꾸면 이름이 틀린다). 서비스 함수 `uploadFile` 만 이것을 부른다. 보내는 값 타입은 `UploadRequest` 다 |
+| 받는 형식 | 허용 형식 | `allowed` | - | 접두어. 올릴 수 있는 원본 형식. `accepted`·`supported`·`ext` 금지. MIME 목록 `ALLOWED_IMAGE_TYPE_LIST`(`File.type` 값), 확장자 목록 `ALLOWED_IMAGE_EXTENSION_LIST`, 판정 함수 `isAllowedImageFile`. 서버 상수 `FILE_TYPE_NOT_ALLOWED` 와 같은 낱말이다 |
+| 디코딩 | 풀기 | `decode` | - | 원본 파일을 그릴 수 있는 그림(`ImageBitmap`)으로 푸는 동작. 함수 `decodeImageFile`(`shared/lib/image/decode-image-file.ts`, HEIC 라이브러리를 import 하는 유일한 파일). `convert`·`parse`·`load` 를 이 뜻으로 쓰지 않는다 |
+| 자르기 | 크롭 | `crop` | - | 비율 틀에 맞춰 그림 일부를 잘라 내는 동작. 원본 픽셀 좌표의 자를 사각형은 `cropRect`(계산 함수 `toCropRect`), 끌기·확대 화면은 `ImageCropArea`, 잘라 줄인 뒤 JPEG 로 만드는 함수는 `cropImageToJpeg` 다. `trim`·`clip`·`Cropper` 금지. 사각형 타입은 `CropRect`, 끌기로 옮긴 거리는 `offset`, 그 값을 사진 안으로 되돌리는 함수는 `clampCropOffset` 이다. 화면 좌표의 영역 크기는 `area`(`CROP_AREA`), 비율 틀은 `frame`(`CROP_FRAME`)이고 `CROP_AREA_SIZE` 금지 |
+| 공개 이미지 | 공개 파일 | `public` | - | 접두어. 로그인 없이 여는 파일 주소 `${NEXT_PUBLIC_API_BASE_URL}/v1/files/public/{fileId}`. 만드는 함수는 `toPublicFileUri(fileId)` 이고 공통 `주소`(`uri`)를 따른다. 라우트 묶음 이름 `public` 금지(`비로그인 화면` 행)와 다르다 |
+| 확대 | 줌, 배율 | `zoom` | - | 자르기 화면에서 사진을 키우는 배율. 배수 값은 `zoom`(1 이 영역을 덮는 크기), 백분율 값은 `zoomPercent`, 범위 상수는 `ZOOM_PERCENT`(`MIN`·`MAX`·`STEP`)다. `magnification`·`zoomLevel` 금지. `scale` 을 이 뜻으로 쓰지 않는다(화면에 맞춰 줄이는 비는 `viewScale`) |
 
 ## 등록 규칙
 

@@ -1,4 +1,4 @@
-import { ROUTES } from '@/constants/routes';
+import { ROUTE_PREFIX, ROUTES } from '@/constants/routes';
 
 // 메뉴 ID 는 서버 권한 맵의 키라 지어내지 않는다 — 틀린 번호는 그 화면만 조용히 403 이 되거나 검사를 통과시킨다
 export const ADMIN_MENU_ID = {
@@ -25,3 +25,6 @@ export const SOCIAL_LOGIN_STORAGE_KEY = {
 export const GUEST_ROUTES: readonly string[] = [ROUTES.LOGIN, ROUTES.SIGNUP, ROUTES.PASSWORD_RESET];
 
 export const PROTECTED_ROUTES: readonly string[] = [ROUTES.HOME];
+
+// /clubs/[clubId] 처럼 목록으로 다 적을 수 없는 보호 화면은 경로 앞부분으로 판정한다
+export const PROTECTED_ROUTE_PREFIXES: readonly string[] = [ROUTE_PREFIX.CLUB];

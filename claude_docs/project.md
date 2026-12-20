@@ -33,6 +33,15 @@ pyeolchim-web/
 
 새 앱을 추가하면 여기에 먼저 등록한다. 포트가 겹치면 둘을 같이 띄울 수 없다.
 
+### 로그인이 필요한 라우트
+
+`features/auth` 의 `PROTECTED_ROUTE_PREFIXES` 와 `middleware.ts` 가 판정한다. 비로그인은 `returnTo` 를 달아 `/login` 으로 보낸다.
+
+| 라우트 | 상수 | 화면 | 근거 |
+|---|---|---|---|
+| `/clubs/new` | `ROUTES.CLUB_REGISTER` | 모임 만들기 | 스펙 0009 |
+| `/clubs/[clubId]` | `ROUTES.CLUB_HOME(clubId)` | 최소 모임 홈 | 스펙 0009 |
+
 ## 6. 공유 패키지
 
 | 패키지 | 담는 것 | 쓰는 앱 |
@@ -51,6 +60,8 @@ pyeolchim-web/
 - TanStack Query — 서버 상태. 캐시가 SSOT `^5.90.21`
 - zod `^4.4.3`
 - Tailwind `^4.3.3`
+- `tus-js-client` `4.3.1` (MIT) · 모임 이미지 올리기의 TUS 클라이언트 (ADR 0119)
+- `heic-to` `1.6.7` (LGPL-3.0) · HEIC 디코더. 상용 배포 허용과 고지 위치는 요청자가 정한다 (ADR 0119)
 - 응답 봉투는 제공 측 `@DatauApiResponse` 를 그대로 안다 (`code`/`message`/`data`/`errors`)
 
 ## 페어 백엔드
@@ -88,9 +99,9 @@ pyeolchim-web/
 | `/login` | `2415-19363` | SC-C02-A01 다른 방법으로 가입됨 알럿 · `디자인/SC-C02-A01` · 프레임 1920x1117 · 참조 `login-alert.png` (스펙 0007, 알럿이 열린 상태로 렌더) |
 | `/signup` | `2415-19424` | SC-C06 회원가입 · `디자인/SC-C06` · 프레임 1920x1312 · 참조 `signup.png` |
 | `/password-reset` | `2415-19540` | SC-C07 비밀번호 재설정 · `디자인/SC-C07` · 프레임 1920x1029 · 참조 `password-reset.png` (스펙 0008) |
-| `/clubs/new` | `2428-952` | SC-004 모임 만들기 · `디자인/SC-004` · 프레임 1920x2646 · 참조 `club-create.png` · M `2437-1647` 375x2968 (스펙 0009, 라우트 후보) |
-| `/clubs/new` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 프레임 1920x2468 · 참조 `club-image-picker.png` (스펙 0009, 라우트 후보, 커버 팝업이 열린 상태로 렌더) |
-| `/clubs/new` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 프레임 1920x2468 · 참조 `club-image-crop.png` (스펙 0009, 라우트 후보, 커버 팝업 자르기 상태로 렌더) |
+| `/clubs/new` | `2428-952` | SC-004 모임 만들기 · `디자인/SC-004` · 프레임 1920x2646 · 참조 `club-create.png` · M `2437-1647` 375x2968 (스펙 0009, 라우트 확정 `ROUTES.CLUB_REGISTER`) |
+| `/clubs/new` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 팝업은 화면 세로 가운데, 12_design_spec K34) · 참조 `club-image-picker.png` (스펙 0009, 라우트 확정, 커버 팝업이 열린 상태로 렌더) |
+| `/clubs/new` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, K34) · 참조 `club-image-crop.png` (스펙 0009, 라우트 확정, 커버 팝업 자르기 상태로 렌더) |
 
 ### 공통 요소 ↔ 노드
 
@@ -104,8 +115,20 @@ pyeolchim-web/
 | 모바일 푸터 | `2437:1893` | `디자인/SC-004 · 모바일` 안의 프레임. 375 폭 (슬라이스 0009) |
 
 토스트·연결 끊김 띠·없는 페이지·임시 `/` 화면은 Figma 에 프레임이 없다. 토큰 안에서 임의로 정했다 (슬라이스 0006, 스펙 `0006-email-signup-login`).
-만든 뒤 가는 최소 모임 홈(라우트 후보 `/clubs/{id}`)도 프레임이 없어 `디자인/SC-006 · 처음`(`2461:2776`)의 머리 모양으로 임의로 정했다 (슬라이스 0009, `_workspace/12_design_spec.md` 11-7).
+만든 뒤 가는 최소 모임 홈(`/clubs/[clubId]`, `ROUTES.CLUB_HOME`)도 프레임이 없어 `디자인/SC-006 · 처음`(`2461:2776`)의 머리 모양으로 임의로 정했다 (슬라이스 0009, `_workspace/12_design_spec.md` 11-7).
 
+
+### 공통 컴포넌트 ↔ 노드
+
+`components/common/` 의 Figma 매핑이다. `link-component` 가 행을 더하고 `code-connect-check` 가 이 등록을 본다. 슬라이스 0009 에서 더했다.
+
+| 컴포넌트 | 노드 | 비고 |
+|---|---|---|
+| `ChoiceCard` | `2436-1534` | Code Connect `components/common/choice-card-group/choice-card.figma.ts` |
+| `ChipGroup` | `2423-817` | Code Connect `components/common/chip-group/chip-group.figma.ts` |
+| `SettingCard` | `2653-31267` | Code Connect `components/common/setting-card/setting-card.figma.ts` |
+| `SettingRow` | `2653-31223` | Code Connect `components/common/setting-card/setting-row.figma.ts` |
+| `ImageOption` | `2495-9626` | Code Connect `components/common/image-option/image-option.figma.ts` |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.
 추출은 메인/오케스트레이터 단계에서 하고 **확정 텍스트로 하달한다** (로스터 서브에이전트는

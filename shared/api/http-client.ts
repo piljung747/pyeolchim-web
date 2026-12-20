@@ -34,7 +34,7 @@ interface RawApiResponse {
   data?: unknown;
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+export const API_BASE_URI = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
 const SUCCESS_CODE = '000000';
 
 let sessionHandlers: SessionHandlers | null = null;
@@ -68,6 +68,12 @@ function refreshOnce(handlers: SessionHandlers): Promise<boolean> {
       refreshPromise = null;
     });
   return refreshPromise;
+}
+
+// httpClient 밖에서 나간 요청(TUS 업로드)도 같은 뮤텍스를 거쳐야 동시 갱신이 서로의 리프레시 쿠키를 폐기하지 않는다
+export function refreshAccessTokenOnce(): Promise<boolean> {
+  const handlers = sessionHandlers;
+  return handlers ? refreshOnce(handlers) : Promise.resolve(false);
 }
 
 // rejectedValue 는 비밀번호도 그대로 실려 와 버리고, 모양이 다른 항목은 화면이 칸을 못 찾아 조용히 사라지므로 버린다
@@ -104,6 +110,17 @@ function toRawApiResponse(text: string): RawApiResponse | null {
   }
 }
 
+export function toHttpError(status: number, statusText: string, text: string): HttpError {
+  const apiResponse = toRawApiResponse(text);
+  return new HttpError(
+    status,
+    typeof apiResponse?.code === 'string' ? apiResponse.code : String(status),
+    typeof apiResponse?.message === 'string' ? apiResponse.message : statusText,
+    toFieldErrors(apiResponse?.errors),
+    apiResponse?.data ?? undefined
+  );
+}
+
 function isRefreshTrigger(error: HttpError, config: RequestConfig | undefined): boolean {
   // 로그인 실패(100007)도 401 이라 상태 코드만 보면 로그인 화면이 종료 절차로 튕긴다
   return !config?.skipRefresh && error.status === 401 && error.code === COMMON_ERROR_CODE.UNAUTHORIZED;
@@ -119,7 +136,7 @@ async function request<T>(
 ): Promise<T> {
   const sentToken = getAccessToken();
   const sentSessionEndCount = getSessionEndCount();
-  const res = await fetch(`${BASE_URL}${path}${toQuery(config?.params)}`, {
+  const res = await fetch(`${API_BASE_URI}${path}${toQuery(config?.params)}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -150,14 +167,7 @@ async function request<T>(
     return payload as T;
   }
 
-  const apiResponse = toRawApiResponse(text);
-  const error = new HttpError(
-    res.status,
-    typeof apiResponse?.code === 'string' ? apiResponse.code : String(res.status),
-    typeof apiResponse?.message === 'string' ? apiResponse.message : res.statusText,
-    toFieldErrors(apiResponse?.errors),
-    apiResponse?.data ?? undefined
-  );
+  const error = toHttpError(res.status, res.statusText, text);
 
   const handlers = sessionHandlers;
   const hasSessionEndedSinceSent = getSessionEndCount() !== sentSessionEndCount;

@@ -8,4 +8,11 @@ export const ROUTES = {
   PASSWORD_RESET: '/password-reset',
   DASHBOARD: '/dashboard',
   SOCIAL_LOGIN_CALLBACK: (provider: SocialProviderSegment) => `/login/social/${provider}/callback`,
+  CLUB_REGISTER: '/clubs/new',
+  CLUB_HOME: (clubId: number) => `/clubs/${clubId}`,
+} as const;
+
+// 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다
+export const ROUTE_PREFIX = {
+  CLUB: '/clubs/',
 } as const;

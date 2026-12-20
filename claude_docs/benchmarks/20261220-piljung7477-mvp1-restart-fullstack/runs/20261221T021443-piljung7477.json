@@ -1,0 +1,47 @@
+{
+  "_형식": "벤치마크 Run 한 건 (ADR 0023·0059). 케이스 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 한 파일이 Run 하나다 — benchmark-ledger.sh new 가 ts·author 를 채워 만든다. Run 순번은 파일 이름 순서에서 파생하므로 적지 않는다. 모르는 값은 null 로 둔다. escaped_defects 는 게이트가 못 본 결함의 사후 기록이다(스펙 0016·이슈 #57) — 결함을 **만든 run** 에 소급해 {issue, desc, found} 원소를 붙인다(수집 지점: 오케스트레이터 Phase 3 이슈 초안). Score 에는 반영하지 않는다 — 결정론 파생(ADR 0037)을 지키고 렌더러가 별도 열로 보인다. 필드 부재는 미기록, [] 는 '기록했고 없음' 이다. missed_steps 와 rework_rounds 는 절차 감축의 전후 비교 축이다(스펙 0022) — missed_steps 는 그 실행에서 **실제로 건너뛰어진 필수 단계**를 {step, where, detail} 로 적고, rework_rounds 는 **같은 자리를 다시 고친 회차**를 {what, gate, why} 로 적는다. 둘 다 escaped_defects 와 같은 규율이며 Score 에는 반영하지 않는다. overall_score 와 judged_gates(게이트 6종 중 pass·fail 로 판정된 수)는 채점기가 채운다. unrun 은 분모에서 빠지므로 Score 는 judged_gates 와 함께 읽는다(스펙 0211).",
+  "author": "piljung7477",
+  "ts": "2026-12-21T02:14:43+0900",
+  "mode": "fullstack-dev-team",
+  "model": "claude-opus-5-5",
+  "start_commit": "df8f009",
+  "harness_rev": "1d1c042e",
+  "overall_score": 83,
+  "judged_gates": 6,
+  "duration_ms": null,
+  "tokens": {
+    "input": null,
+    "output": null
+  },
+  "human_interventions": 5,
+  "changed_files": 126,
+  "results": {
+    "build": "pass",
+    "test": "pass",
+    "contract_check": "pass",
+    "convention_check": "pass",
+    "regression_check": "pass",
+    "machine_gate": "fail"
+  },
+  "fail_reason": "슬라이스 0009. fe-check 실패 2건은 미추적 .agents/ 하네스 자산이다(.gitignore 에 넣어도 판정기가 무시 목록을 보지 않는다). BE security-check FAIL 77건은 기존 의존성 CVE 가 대부분이고, 이번 코드의 semgrep 2건(PublicFileController)은 오탐으로 보이며 사람 판정이 남았다. changed_files 는 git status --porcelain 의 BE 66 + FE 60 이다.",
+  "escaped_defects": [],
+  "missed_steps": [
+    {
+      "step": "smoke 의 소셜 복귀 주소 환경변수",
+      "where": "Phase 5 e2e-check",
+      "detail": "KAKAO/NAVER/GOOGLE_REDIRECT_URI 를 빠뜨려 0007 시나리오 12건이 :3000 으로 새어 실패했다. 넣고 다시 돌려 70건 통과"
+    }
+  ],
+  "rework_rounds": [
+    {
+      "what": "contract-check 가 E15 단건을 판정하지 않음 — API 키 CLUB 을 DETAIL 로 이름 변경",
+      "gate": "contract-check",
+      "why": "단건 판정은 DETAIL 키만 본다"
+    },
+    {
+      "what": "팝업 참조 PNG 를 1920x1068 로 잘라 다시 대조",
+      "gate": "design-comparer",
+      "why": "팝업 세로 중앙 정렬 결정(K34)으로 프레임 높이가 달라짐"
+    }
+  ]
+}

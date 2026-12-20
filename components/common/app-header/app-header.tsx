@@ -6,12 +6,14 @@ import { usePathname } from 'next/navigation';
 import { DisabledLink } from '@/components/common/disabled-link/disabled-link';
 import { BellIcon } from '@/components/common/icons/bell-icon';
 import { LogoWordmarkIcon } from '@/components/common/icons/logo-wordmark-icon';
+import { MenuBookIcon } from '@/components/common/icons/menu-book-icon';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
-import { ROUTES } from '@/constants/routes';
+import { ROUTE_PREFIX, ROUTES } from '@/constants/routes';
 import { isProtectedRoute, useEndSession } from '@/features/auth';
 import { useLogout } from '@/hooks/queries/auth/use-auth-queries';
 import { useSession } from '@/hooks/queries/session/use-session-queries';
+import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
 
 import { ProfileMenu } from './profile-menu';
@@ -23,20 +25,27 @@ const APP_HEADER_TEXT = {
   CLUB: '모임',
   MY_RECORD: '내 기록',
   NOTIFICATION: '알림',
+  MENU: '메뉴',
   LOGIN: '로그인',
 } as const;
 
+// 종·메뉴는 그림 24 를 그대로 두고 누르는 영역만 세로 44, 가로는 두 아이콘의 피치 36 의 절반씩까지 넓힌다
+// 768 미만은 모바일 헤더다. 서버 HTML 과 첫 렌더가 같도록 화면 폭을 JS 로 재지 않고 CSS 중단점으로만 가른다
 const styles = {
-  root: 'h-18 border-b border-border-default bg-bg-page',
-  inner: 'mx-auto flex h-full w-full max-w-360 items-center justify-between',
-  left: 'flex h-full items-center gap-7.5',
+  root: 'h-14.25 border-b border-border-default bg-bg-page md:h-18',
+  inner: 'mx-auto flex h-full w-full items-center gap-3 px-5 md:max-w-360 md:justify-between md:gap-0 md:px-0',
+  left: 'flex h-full flex-1 items-center gap-7.5 md:flex-none',
   logo: 'flex items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
-  nav: 'flex h-full items-center gap-4',
-  menuItem: 'flex h-full items-start px-4 pt-6 text-label-16-medium text-text-secondary',
+  nav: 'hidden h-full items-center gap-4 md:flex',
+  menuItem: 'relative flex h-full items-start px-4 pt-6 text-label-16-medium text-text-secondary',
+  activeMenuItem:
+    'text-label-16-bold text-text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-icon-primary',
   guestRight: 'flex items-center gap-4',
   loginLink: 'text-label-15-medium text-text-primary',
-  memberRight: 'flex items-center gap-5',
-  bell: 'flex cursor-default items-center text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+  memberRight: 'flex items-center gap-3 md:gap-5',
+  bell: 'relative flex cursor-default items-center before:absolute before:-inset-x-1.5 before:-inset-y-2.5 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+  profile: 'hidden md:block',
+  menu: 'relative flex cursor-default items-center before:absolute before:-inset-x-1.5 before:-inset-y-2.5 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus md:hidden',
 };
 
 // middleware 가 마커 유무로 보내는 곳이 갈리는 목적지는 받은 리다이렉트가 라우터 캐시에 남지 않게 미리 받지 않고, 비로그인 로고는 문서 이동으로 보낸다
@@ -49,6 +58,8 @@ export function AppHeader() {
   const { showToast } = useToast();
   const nickname = session.data?.nickname;
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
+  // 모임 화면에서는 '모임' 을 활성 모양으로 그리되, 내 모임 화면이 없어 링크는 그대로 막아 둔다
+  const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
 
   const handleLogout = () =>
     logoutMutation.mutate(undefined, {
@@ -80,7 +91,9 @@ export function AppHeader() {
               <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.SEARCH}</DisabledLink>
               {nickname !== undefined && (
                 <>
-                  <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.CLUB}</DisabledLink>
+                  <DisabledLink className={cn(styles.menuItem, isClubMenuActive && styles.activeMenuItem)}>
+                    {APP_HEADER_TEXT.CLUB}
+                  </DisabledLink>
                   <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.MY_RECORD}</DisabledLink>
                 </>
               )}
@@ -92,7 +105,12 @@ export function AppHeader() {
             <button type="button" aria-disabled="true" aria-label={APP_HEADER_TEXT.NOTIFICATION} className={styles.bell}>
               <BellIcon />
             </button>
-            <ProfileMenu nickname={nickname} isLoggingOut={logoutMutation.isPending} onLogout={handleLogout} />
+            <div className={styles.profile}>
+              <ProfileMenu nickname={nickname} isLoggingOut={logoutMutation.isPending} onLogout={handleLogout} />
+            </div>
+            <button type="button" aria-disabled="true" aria-label={APP_HEADER_TEXT.MENU} className={styles.menu}>
+              <MenuBookIcon />
+            </button>
           </div>
         ) : (
           !isSessionLoading && (

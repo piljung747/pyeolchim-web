@@ -1,14 +1,14 @@
 {
   "version": 1,
   "tool": "security-check",
-  "generated_at": "2026-12-20T21:46:52+09:00",
-  "revision": "d734971",
+  "generated_at": "2026-12-21T01:45:02+09:00",
+  "revision": "df8f009",
   "modes": [
     "changed",
     "dependency"
   ],
   "base": "",
-  "verdict": "WARN",
+  "verdict": "PASS",
   "exit": 0,
   "targets": [
     {
@@ -30,14 +30,14 @@
       "target": ".",
       "tool": "semgrep",
       "status": "ok",
-      "detail": "88파일 · 규칙 nextjs · 해석 못 한 파일 2 (부분 검사)"
+      "detail": "64파일 · 규칙 nextjs · 해석 못 한 파일 2 (부분 검사)"
     },
     {
       "stack": "nextjs",
       "target": ".",
       "tool": "gitleaks",
       "status": "ok",
-      "detail": "97파일 범위 · --redact"
+      "detail": "66파일 범위 · --redact"
     },
     {
       "stack": "nextjs",
@@ -56,54 +56,25 @@
   "triage_file": "docs/development-docs/security/triage.json",
   "counts": {
     "fail": 0,
-    "warn": 1,
-    "total": 1,
-    "by_severity": {
-      "medium": 1
-    },
-    "by_status": {
-      "미판정": 1
-    }
+    "warn": 0,
+    "total": 0,
+    "by_severity": {},
+    "by_status": {}
   },
   "by_target": {
     ".": {
       "stack": "nextjs",
       "fail": 0,
-      "warn": 1,
-      "verdict": "WARN"
+      "warn": 0,
+      "verdict": "PASS"
     }
   },
-  "findings": [
-    {
-      "id": "52448d7512ced638",
-      "stack": "nextjs",
-      "target": ".",
-      "tools": [
-        "semgrep"
-      ],
-      "rule": "next-middleware-matcher-excludes",
-      "category": {
-        "cwe": "CWE-862",
-        "owasp": "A01:2021-Broken Access Control"
-      },
-      "title": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다",
-      "severity": "medium",
-      "policy": "review",
-      "file": "middleware.ts",
-      "line": 25,
-      "snippet": "matcher: ['/((?!_next/static|_next/image|favicon.ico|design/).*)'],",
-      "cause": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다",
-      "recommendation": "뺀 경로가 정적 자산·공개 화면뿐인지 확인한다. 보호 경로가 빠졌다면 matcher 에 넣는다",
-      "status": "미판정",
-      "triage": null,
-      "verification": null,
-      "extra": {
-        "basis": "claude_docs/conventions/security.md#Next.js 서버·클라이언트 데이터 경계",
-        "asvs": "V4.1.1"
-      },
-      "gate": "warn"
-    }
-  ],
+  "findings": [],
   "verification": [],
-  "changes": null
+  "changes": {
+    "previous_at": "2026-12-21T01:23:54+09:00",
+    "new": [],
+    "resolved": [],
+    "status_changed": []
+  }
 }
