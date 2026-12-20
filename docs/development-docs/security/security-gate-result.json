@@ -1,0 +1,28 @@
+{
+  "tool": "security-check",
+  "verdict": "WARN",
+  "exit": 0,
+  "generated_at": "2026-12-20T21:46:52+09:00",
+  "revision": "d734971",
+  "modes": [
+    "changed",
+    "dependency"
+  ],
+  "counts": {
+    "fail": 0,
+    "warn": 1,
+    "not_run": 0,
+    "resolved": 0,
+    "remaining": 0
+  },
+  "by_target": {
+    ".": {
+      "stack": "nextjs",
+      "fail": 0,
+      "warn": 1,
+      "verdict": "WARN"
+    }
+  },
+  "not_run": [],
+  "unsupported": []
+}

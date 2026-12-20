@@ -88,3 +88,13 @@ Markdown 문서를 만들거나 고칠 때는 쓰기 전에 `claude_docs/convent
 ## 유지
 
 - **이 파일에 한 줄을 늘리기 전에 `claude_docs/README.md` 의 `## 진입점에 남기는 것과 SSOT 로 보내는 것` 과 `## 유지하는 사본과 제거하는 사본` 을 본다.** 진입점에 남기는 것은 로드 순서·작업 분류·참조 경로 셋이고, 상세 규칙·결정 이유·목록·역사는 각각의 SSOT 가 받는다 (이슈 #103 · 스펙 0022).
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

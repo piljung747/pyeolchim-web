@@ -36,7 +36,21 @@
 
 | 엔드포인트 | 제공자 | 우리가 읽는 필드 | 비고 |
 |---|---|---|---|
-| *(없음)* | - | - | - |
+| `/v1/auth/email-verifications` | pyeolchim-server `auth-service` | `data.expiresInSeconds`, `data.resendAvailableInSeconds`, 실패 `code`, 100005 실패의 `data.resendAvailableInSeconds` | POST. 공개 경로 |
+| `/v1/auth/email-verifications/confirm` | pyeolchim-server `auth-service` | 실패 `code` (성공 `data` 는 `null`) | POST. 공개 경로 |
+| `/v1/auth/signup` | pyeolchim-server `auth-service` | `data.accessToken`, `data.accessExpiresInSeconds`, 실패 `code`·`errors[].field` | POST. 본문에 `signupReqId`. 리프레시·마커 쿠키를 굽는다 |
+| `/v1/auth/login` | pyeolchim-server `auth-service` | `data.accessToken`, `data.accessExpiresInSeconds`, 실패 `code` | POST. 100007 은 401 이므로 리프레시 트리거에서 뺀다 |
+| `/v1/auth/refresh` | pyeolchim-server `auth-service` | `data.accessToken`, `data.accessExpiresInSeconds` | POST. 401 응답이 두 쿠키를 지운다 |
+| `/v1/auth/logout` | pyeolchim-server `auth-service` | 없음 (성공 여부만) | POST, Bearer 필요 |
+| `/v1/auth/social/{provider}/authorization` | pyeolchim-server `auth-service` | `data.authorizationUri` | POST. 공개 경로. 응답이 인가 상태 쿠키를 굽는다 |
+| `/v1/auth/social/{provider}/login` | pyeolchim-server `auth-service` | `data.accessToken`, `data.accessExpiresInSeconds`, 실패 `code`, 100014 `data.nickname`, 100015 `data.signupMethod`·`data.email` | POST, `X-Requested-With` 필요. 100014 는 HTTP 200 |
+| `/v1/auth/social/signup` | pyeolchim-server `auth-service` | `data.accessToken`, `data.accessExpiresInSeconds`, 실패 `code`·`errors[].field`, 100015 `data` | POST, `X-Requested-With` 필요 |
+| `/v1/session/me` | pyeolchim-server `auth-service` | `data.nickname` | GET, Bearer 필요. `/contract-check` 대상. 서버는 `data.userId` 도 내리지만 앱은 현재 `nickname` 만 읽는다 |
+| `/v1/auth/password-resets/email-verifications` | pyeolchim-server `auth-service` | `data.expiresInSeconds`, `data.resendAvailableInSeconds`, 실패 `code`, 100005 `data.resendAvailableInSeconds`, 100015 `data.signupMethod` | POST. 공개 경로. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/auth/password-resets/email-verifications/confirm` | pyeolchim-server `auth-service` | 실패 `code` (성공 `data` 는 `null`) | POST. 공개 경로. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+| `/v1/auth/password-resets` | pyeolchim-server `auth-service` | 실패 `code`·`errors[].field` (성공 `data` 는 `null`) | POST. 공개 경로. 성공 응답이 두 인증 쿠키를 지운다. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
+
+슬라이스 0006 근거는 페어 백엔드의 스펙 `0006-email-signup-login` 이다. 현재 코드는 `accessExpiresInSeconds` 를 아직 읽지 않지만 e2e 가 읽을 예정이라 표에 둔다. 소셜 로그인 세 행의 근거는 슬라이스 0007 이다. 비밀번호 재설정 세 행의 근거는 슬라이스 0008(페어 백엔드 스펙 `0008-password-reset`, BE ADR 0111·0112)이다.
 
 `fe-check` 는 이 표 행의 **첫 칸(엔드포인트)** 만 소비 계약으로 센다. 비고·표 밖 각주의 경로와 취소선(`~~…~~`)으로 남긴 삭제 행은 세지 않는다.
 
