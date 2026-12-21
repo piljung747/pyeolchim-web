@@ -1,11 +1,14 @@
 import Image from 'next/image';
 
 import { Badge } from '@/components/ui/badge';
-import { CLUB_VISIBILITY_TEXT, toClubImageProps, toRegularScheduleText } from '@/services/club';
+import { CLUB_TYPE_TEXT, CLUB_VISIBILITY_TEXT, toClubImageProps, toRegularScheduleText } from '@/services/club';
 
 import { INVITE_TEXT } from '../constants';
 import type { InviteViewProps } from '../types';
 import { InviteBottomBar } from './invite-bottom-bar';
+import { NextMeetingCard } from './next-meeting-card';
+
+const NEXT_MEETING_TITLE_ID = 'invite-next-meeting-title';
 
 const styles = {
   main: 'flex flex-1 flex-col pb-6',
@@ -46,6 +49,7 @@ export function InviteView({ invite, ...bottomBarProps }: InviteViewProps) {
             <section className={styles.info}>
               <div className={styles.inviter}>
                 {invite.visibility === 'PRIVATE' && <Badge>{CLUB_VISIBILITY_TEXT.PRIVATE}</Badge>}
+                <Badge>{CLUB_TYPE_TEXT[invite.clubType]}</Badge>
                 <p className={styles.inviterText}>{INVITE_TEXT.INVITED_BY(invite.leaderNickname)}</p>
               </div>
               <h1 className={styles.clubName}>{invite.clubName}</h1>
@@ -62,9 +66,15 @@ export function InviteView({ invite, ...bottomBarProps }: InviteViewProps) {
                 )}
               </p>
             </section>
-            <section className={styles.nextMeeting}>
-              <h2 className={styles.nextMeetingTitle}>{INVITE_TEXT.NEXT_MEETING}</h2>
-              <p className={styles.emptyBox}>{INVITE_TEXT.NO_NEXT_MEETING}</p>
+            <section aria-labelledby={NEXT_MEETING_TITLE_ID} className={styles.nextMeeting}>
+              <h2 id={NEXT_MEETING_TITLE_ID} className={styles.nextMeetingTitle}>
+                {INVITE_TEXT.NEXT_MEETING}
+              </h2>
+              {invite.nextMeeting ? (
+                <NextMeetingCard nextMeeting={invite.nextMeeting} />
+              ) : (
+                <p className={styles.emptyBox}>{INVITE_TEXT.NO_NEXT_MEETING}</p>
+              )}
             </section>
           </>
         )}

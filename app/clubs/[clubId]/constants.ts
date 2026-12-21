@@ -1,8 +1,23 @@
+import type { ClubTab } from './types';
+
 export const CLUB_HOME_TEXT = {
   MEMBER_COUNT: (memberCount: number) => `모임원 ${memberCount.toLocaleString('ko-KR')}명`,
   REPRESENTATIVE_IMAGE: '대표 이미지',
   COVER_IMAGE: '커버 이미지',
   INVITE: '초대하기',
+  CLUB_TABS_LABEL: '모임 탭',
+} as const;
+
+export const CLUB_TAB_TEXT: Readonly<Record<ClubTab, string>> = {
+  home: '모임 홈',
+  meetings: '회차',
+};
+
+export const CLUB_FRAME_TEXT = {
+  CLUB_MEMBER_REQUIRED: '이 모임의 모임원만 볼 수 있어요',
+  CLUB_MANAGER_REQUIRED: '모임 관리자만 열 수 있어요',
+  SPINNER_LABEL: '불러오는 중',
+  BACK: '모임 홈으로',
 } as const;
 
 const INVITE_CODE_COPIED = '코드를 복사했어요. 한 사람만 쓸 수 있어요';

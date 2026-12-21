@@ -1,9 +1,9 @@
-import type { ImageProps } from 'next/image';
 import { z } from 'zod';
 
 import { getErrorCode } from '@/services/auth';
 import { toPublicFileUri } from '@/services/file';
-import { COMMON_ERROR_CODE, HttpError, httpClient, type ApiResponse } from '@/shared/api';
+import { COMMON_ERROR_CODE, HttpError, httpClient, type ApiResponse, type PaginatedData } from '@/shared/api';
+import { addMinutesToDtm, getDayOfWeekIndex } from '@/shared/lib/kst-dtm';
 
 import {
   CLUB_API,
@@ -15,8 +15,12 @@ import {
   REPEAT_TYPE_TEXT,
   type ClubFieldErrorKey,
   type ClubFieldErrorMessages,
+  type MeetingFieldErrorKey,
+  type MeetingFieldErrorMessages,
 } from './constants';
+import { TIME_MINUTE_STEP } from './schema';
 import type {
+  BookSearchResponse,
   ClubImage,
   ClubImageFieldKey,
   ClubInviteResponse,
@@ -31,6 +35,14 @@ import type {
   InviteCodeResponse,
   InviteJoinResponse,
   InviteLinkResponse,
+  MeetingCountResponse,
+  MeetingFormResponse,
+  MeetingItemResponse,
+  MeetingPeriod,
+  MeetingRegisterRequest,
+  MeetingRegisterResponse,
+  MeetingResponse,
+  MeetingUpdateRequest,
   MyClubResponse,
   RegionResponse,
   RegularScheduleNextDtParams,
@@ -130,11 +142,56 @@ export const cancelInviteCode = async ({ clubId, inviteCodeId }: InviteCodeCance
   await httpClient.post<ApiResponse<null>>(CLUB_API.INVITE_CODE_CANCEL(clubId, inviteCodeId));
 };
 
+export const getMeetingForm = async (clubId: number): Promise<MeetingFormResponse> => {
+  const response = await httpClient.get<ApiResponse<MeetingFormResponse>>(CLUB_API.MEETING_FORM(clubId));
+  return response.data;
+};
+
+export const registerMeeting = async (clubId: number, body: MeetingRegisterRequest): Promise<MeetingRegisterResponse> => {
+  const response = await httpClient.post<ApiResponse<MeetingRegisterResponse>>(CLUB_API.MEETINGS(clubId), body);
+  return response.data;
+};
+
+// 한 쪽 개수는 서버가 20 으로 고정해 보내지 않는다
+export const getMeetings = async (
+  clubId: number,
+  meetingPeriod: MeetingPeriod,
+  page: number
+): Promise<PaginatedData<MeetingItemResponse>> => {
+  const response = await httpClient.get<ApiResponse<PaginatedData<MeetingItemResponse>>>(CLUB_API.MEETINGS(clubId), {
+    params: { meetingPeriod, page },
+  });
+  return response.data;
+};
+
+export const getMeetingCount = async (clubId: number): Promise<MeetingCountResponse> => {
+  const response = await httpClient.get<ApiResponse<MeetingCountResponse>>(CLUB_API.MEETING_COUNT(clubId));
+  return response.data;
+};
+
+export const getMeeting = async (clubId: number, meetingId: number): Promise<MeetingResponse> => {
+  const response = await httpClient.get<ApiResponse<MeetingResponse>>(CLUB_API.MEETING(clubId, meetingId));
+  return response.data;
+};
+
+export const updateMeeting = async (clubId: number, meetingId: number, body: MeetingUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.MEETING(clubId, meetingId), body);
+};
+
+export const cancelMeeting = async (clubId: number, meetingId: number): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.MEETING_CANCEL(clubId, meetingId));
+};
+
+export const searchBooks = async (query: string, page: number): Promise<BookSearchResponse> => {
+  const response = await httpClient.get<ApiResponse<BookSearchResponse>>(CLUB_API.BOOKS, { params: { query, page } });
+  return response.data;
+};
+
 // 올린 이미지는 공개 파일 주소라 Next 이미지 최적화를 거치지 않는다
 export const toClubImageProps = (
   image: ClubImage,
   fieldKey: ClubImageFieldKey
-): Pick<ImageProps, 'src' | 'unoptimized'> | null => {
+): { src: string; unoptimized: boolean } | null => {
   if (image.fileId !== null) return { src: toPublicFileUri(image.fileId), unoptimized: true };
   const defaultImageSrc = image.defaultImageId === null ? undefined : DEFAULT_IMAGE_SRC[image.defaultImageId]?.[fieldKey];
   return defaultImageSrc === undefined ? null : { src: defaultImageSrc, unoptimized: false };
@@ -147,16 +204,72 @@ export const toTmText = (tm: string): string => {
   return `${period} ${displayHour}:${String(minute).padStart(2, '0')}`;
 };
 
+const MINUTES_PER_DAY = 24 * 60;
+
+// 서버는 5분 단위 HH:mm 만 받는다. 표시 글을 toTmText 로 만들어서 상수 파일이 아니라 여기 둔다
+export const TM_OPTION_LIST: readonly { value: string; label: string }[] = Array.from(
+  { length: MINUTES_PER_DAY / TIME_MINUTE_STEP },
+  (_, index) => {
+    const totalMinutes = index * TIME_MINUTE_STEP;
+    const value = `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
+    return { value, label: toTmText(value) };
+  }
+);
+
 export const toRegularScheduleText = ({ repeatType, dayOfWeek, weekOfMonth, startTm }: RegularScheduleResponse): string => {
   const weekOfMonthText = repeatType === 'MONTHLY_NTH_WEEKDAY' && weekOfMonth !== null ? ` ${weekOfMonth}번째` : '';
   return `${REPEAT_TYPE_TEXT[repeatType]}${weekOfMonthText} ${DAY_OF_WEEK_TEXT[dayOfWeek]} ${toTmText(startTm)}`;
 };
 
-// 부모임장이 더해지면 이 판정만 고친다
-export const isClubManager = (memberRole: ClubMemberRole): boolean => memberRole === 'LEADER';
+// 회차 날짜는 모임 만들기의 다음 날짜 줄과 달리 괄호 앞을 띄우지 않는다('12월 23일(수)')
+const DAY_OF_WEEK_SHORT_TEXT_LIST = ['일', '월', '화', '수', '목', '금', '토'] as const;
+const TM_PERIOD_LENGTH = '오전 '.length;
+const MINUTES_PER_HOUR = 60;
+
+// 일시 문자열을 잘라 쓴다. Date 로 읽으면 브라우저 시간대에 따라 날짜가 밀린다
+export const toDtText = (dtm: string, { hasDayOfWeek = false }: { hasDayOfWeek?: boolean } = {}): string => {
+  const [, month, day] = dtm.slice(0, 10).split('-').map(Number);
+  const dtText = `${month}월 ${day}일`;
+  return hasDayOfWeek ? `${dtText}(${DAY_OF_WEEK_SHORT_TEXT_LIST[getDayOfWeekIndex(dtm)]})` : dtText;
+};
+
+export const toMeetingDtmText = (dtm: string): string =>
+  `${toDtText(dtm, { hasDayOfWeek: true })} ${toTmText(dtm.slice(11, 16))}`;
+
+export const toMeetingDtmRangeText = (startDtm: string, endDtm: string): string => {
+  const startTmText = toTmText(startDtm.slice(11, 16));
+  const endTmText = toTmText(endDtm.slice(11, 16));
+  const isSamePeriod = startTmText.slice(0, TM_PERIOD_LENGTH) === endTmText.slice(0, TM_PERIOD_LENGTH);
+  return `${toMeetingDtmText(startDtm)} ~ ${isSamePeriod ? endTmText.slice(TM_PERIOD_LENGTH) : endTmText}`;
+};
+
+// 한 시간 전도 지났으면 그대로 돌려주고 칸 검사가 지난 시간 문구를 낸다
+export const getDefaultRsvpDeadlineDtm = (startDtm: string, now: string): string => {
+  const dayBeforeDtm = addMinutesToDtm(startDtm, -24 * MINUTES_PER_HOUR);
+  return now < dayBeforeDtm ? dayBeforeDtm : addMinutesToDtm(startDtm, -MINUTES_PER_HOUR);
+};
+
+// 화면마다 역할 값을 직접 비교하지 않는다
+export const isClubManager = (memberRole: ClubMemberRole): boolean =>
+  memberRole === 'LEADER' || memberRole === 'SUB_LEADER';
 
 export const isClubNotFoundError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.CLUB_NOT_FOUND;
+
+export const isClubMemberRequiredError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.CLUB_MEMBER_REQUIRED;
+
+export const isForbiddenError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === COMMON_ERROR_CODE.FORBIDDEN;
+
+export const isBadRequestError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === COMMON_ERROR_CODE.BAD_REQUEST;
+
+export const isMeetingNotFoundError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_NOT_FOUND;
+
+export const isMeetingNotUpdatableError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_NOT_UPDATABLE;
 
 // 900004 는 6자를 채운 뒤에도 서버 글자 집합 밖의 글자(O·I·0·1 등)를 넣으면 나오므로 틀린 코드와 같은 문구를 쓴다
 export const getInviteCodeErrorMessage = (error: unknown): string | null => {
@@ -192,6 +305,30 @@ export const getClubFieldErrorMessages = (error: unknown): ClubFieldErrorMessage
   for (const field of toErrorFieldList(error)) {
     const key = toClubFieldErrorKey(field);
     if (key) messages[key] = CLUB_FIELD_ERROR_MESSAGE[key];
+  }
+  return messages;
+};
+
+const MEETING_FIELD_ERROR_KEY_LIST: readonly string[] = [
+  'bookTitle',
+  'startDtm',
+  'endDtm',
+  'rsvpDeadlineDtm',
+  'place',
+  'onlineUri',
+  'maxAttendeeCount',
+] satisfies readonly MeetingFieldErrorKey[];
+
+const isMeetingFieldErrorKey = (field: string): field is MeetingFieldErrorKey =>
+  MEETING_FIELD_ERROR_KEY_LIST.includes(field);
+
+// 회차 스키마 검사 결과를 칸 문구로 읽는다. 900004 는 보낸 본문을 지금 한국 시각으로 다시 검사해 이 함수로 읽고, 비면 저장 실패 토스트다
+export const getMeetingFieldErrorMessages = (error: unknown): MeetingFieldErrorMessages => {
+  const messages: MeetingFieldErrorMessages = {};
+  if (!(error instanceof z.ZodError)) return messages;
+  for (const issue of error.issues) {
+    const field = issue.path.map(String).join('.');
+    if (isMeetingFieldErrorKey(field) && messages[field] === undefined) messages[field] = issue.message;
   }
   return messages;
 };

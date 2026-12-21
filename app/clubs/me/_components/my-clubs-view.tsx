@@ -5,8 +5,9 @@ import { ChevronRightIcon } from '@/components/common/icons/chevron-right-icon';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ROUTES } from '@/constants/routes';
+import { EMPTY_BOOK_IMAGE_SRC } from '@/services/club';
 
-import { EMPTY_BOOK_IMAGE_SRC, MY_CLUBS_TEXT } from '../constants';
+import { MY_CLUBS_TEXT } from '../constants';
 import type { MyClubsTab, MyClubsViewProps } from '../types';
 import { ClubCard } from './club-card';
 

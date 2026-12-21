@@ -11,6 +11,10 @@ export const ROUTES = {
   CLUB_REGISTER: '/clubs/new',
   CLUB_HOME: (clubId: number) => `/clubs/${clubId}`,
   MY_CLUBS: '/clubs/me',
+  MEETINGS: (clubId: number) => `/clubs/${clubId}/meetings`,
+  MEETING_REGISTER: (clubId: number) => `/clubs/${clubId}/meetings/new`,
+  MEETING: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}`,
+  MEETING_UPDATE: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}/edit`,
   INVITE: (inviteLinkToken: string) => `/invite/${inviteLinkToken}`,
   INVITE_CODE: '/invite/code',
 } as const;
@@ -20,3 +24,6 @@ export const ROUTE_PREFIX = {
   CLUB: '/clubs/',
   INVITE: '/invite/',
 } as const;
+
+// 회차 상세는 768 미만에서 웹 헤더·푸터 대신 자기 상단 바를 쓴다. 만들기(new)·수정(edit) 주소는 걸리지 않는다
+export const MEETING_ROUTE_PATTERN = /^\/clubs\/\d+\/meetings\/\d+$/;

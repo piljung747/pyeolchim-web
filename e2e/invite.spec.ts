@@ -24,11 +24,13 @@ import {
   waitForClubInviteSettled,
 } from './helpers/invite';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
+import { registerMeetingByApi, toMeetingDtmText } from './helpers/meeting';
 
 const API_PATH = {
   LOGIN: '/v1/auth/login',
   REFRESH: '/v1/auth/refresh',
   INVITE_CODE_JOIN: '/v1/clubs/invite-codes/join',
+  INVITE_LINK_JOIN: (inviteLinkToken: string) => `/v1/clubs/invite-links/${inviteLinkToken}/join`,
   CLUB_INVITE: (inviteLinkToken: string) => `/v1/clubs/invite-links/${inviteLinkToken}`,
   PUBLIC_CLUB_INVITE: (inviteLinkToken: string) => `/v1/clubs/public/invite-links/${inviteLinkToken}`,
   INVITE_CODES: /^\/v1\/clubs\/\d+\/invite-codes$/,
@@ -47,7 +49,9 @@ const TEXT = {
   INVITE_CODE_LOCKED: '10분 뒤에 다시 입력해 주세요',
   INVITE_CODE_CANCELLED: '취소된 코드예요. 모임 관리자에게 새 코드를 받아 주세요',
   INVITE_CODE_USED: '이미 사용된 코드예요. 모임 관리자에게 새 코드를 받아 주세요',
+  NEXT_MEETING: '다음 모임',
   NO_NEXT_MEETING: '아직 잡힌 회차가 없어요',
+  ONLINE: '온라인',
   CLUB_MEMBER_COUNT_EXCEEDED: '모임 인원이 가득 찼어요. 모임장에게 문의해 주세요',
   LINK_CHANGED: '초대 링크가 바뀌었어요. 모임장에게 새 링크를 받아 주세요',
   JOIN_APPROVAL_REQUIRED: '이 모임은 모임 관리자의 승인이 필요해요. 신청은 곧 열려요',
@@ -65,6 +69,10 @@ const MAX_UNUSED_INVITE_CODE_COUNT = 20;
 const INVITE_CODE_LOCK_ATTEMPT_COUNT = 5;
 const OPEN_CHAT_URI = 'https://open.kakao.com/o/sE2eInvite';
 const KAKAO_SDK_URI_GLOB = '**/kakao_js_sdk/**';
+// 초대 페이지에 실리면 안 되는 회차 값이다. 다른 데 나오지 않는 글자라야 없음을 판정할 수 있다
+const MEETING_PLACE = '이투이 비밀 책방 지하';
+const MEETING_NOTICE = '이투이 안내문 비밀 글자';
+const MEETING_ONLINE_URI = 'https://meet.example.com/e2e-invite-secret';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -74,6 +82,10 @@ async function readClipboard(page: Page): Promise<string> {
 
 function joinButton(page: Page): Locator {
   return page.getByRole('button', { name: '참여하기', exact: true });
+}
+
+function nextMeetingRegion(page: Page): Locator {
+  return page.getByRole('main').getByRole('region', { name: TEXT.NEXT_MEETING });
 }
 
 test('바뀐 링크는 안내 화면을 보인다', async ({ page }, testInfo) => {
@@ -365,6 +377,67 @@ test.describe(() => {
     await expect(guestPage.getByText(sigunguName!)).toHaveCount(0);
     await expect(guestPage.getByText(OPEN_CHAT_URI)).toHaveCount(0);
     await expect(guestPage.getByText(leader.account.nickname, { exact: true })).toHaveCount(0);
+  });
+
+  test('초대 페이지에 다음 회차가 보이고 참여 뒤 회차 상세로 간다', async ({ page, openOtherPage }, testInfo) => {
+    const leader = await signupClubTestAccountThroughScreen(page, testInfo);
+    const club = await registerClubThroughScreen(page, { clubName: '다음 회차 모임', visibility: '비공개', region: true });
+    const share = await readInviteShare(page);
+    const emptyClub = await registerClubThroughScreen(page, { clubName: '회차 없는 모임', visibility: '비공개' });
+    const emptyShare = await readInviteShare(page);
+    const { sidoName, sigunguName } = club.requestBody;
+    expect(sidoName, '만든 모임에 지역이 있다').toEqual(expect.any(String));
+    const offline = await registerMeetingByApi(page, leader, club.clubId, {
+      daysFromNow: 7,
+      bookTitle: '작별하지 않는다',
+      bookAuthor: '한강',
+      place: MEETING_PLACE,
+      notice: MEETING_NOTICE,
+    });
+
+    const guestPage = await openOtherPage();
+    await openInvitePage(guestPage, share.inviteLinkPath, club.clubName);
+    const nextMeeting = nextMeetingRegion(guestPage);
+    await expect(nextMeeting.getByText(offline.requestBody.bookTitle, { exact: true })).toBeVisible();
+    await expect(nextMeeting.getByText('한강', { exact: true })).toBeVisible();
+    await expect(
+      nextMeeting.getByText(`${toMeetingDtmText(offline.requestBody.startDtm)} · ${sigunguName ?? sidoName}`, { exact: true })
+    ).toBeVisible();
+    await expect(nextMeeting.getByText(TEXT.NO_NEXT_MEETING)).toHaveCount(0);
+    await expect(guestPage.getByText(MEETING_PLACE)).toHaveCount(0);
+    await expect(guestPage.getByText(MEETING_NOTICE)).toHaveCount(0);
+    // ISBN 없이 만든 회차라 표지가 없고, 깨진 그림 대신 빈 칸이다
+    await expect(nextMeeting.locator('img')).toHaveCount(0);
+    markPartUnjudged(testInfo, 'local 책 대역(FakeKakaoBookClient)이 표지 주소를 주지 않아 표지 그림이 보이는 구간 미판정');
+
+    // 더 가까운 온라인 회차가 생기면 다음 회차가 그것으로 바뀌고 지역 자리에 '온라인' 이 온다
+    const online = await registerMeetingByApi(page, leader, club.clubId, {
+      daysFromNow: 3,
+      bookTitle: '온라인 회차의 책',
+      meetingMethod: 'ONLINE',
+      onlineUri: MEETING_ONLINE_URI,
+    });
+    await openInvitePage(guestPage, share.inviteLinkPath, club.clubName);
+    await expect(nextMeeting.getByText(online.requestBody.bookTitle, { exact: true })).toBeVisible();
+    await expect(
+      nextMeeting.getByText(`${toMeetingDtmText(online.requestBody.startDtm)} · ${TEXT.ONLINE}`, { exact: true })
+    ).toBeVisible();
+    await expect(nextMeeting.getByText(offline.requestBody.bookTitle)).toHaveCount(0);
+    await expect(guestPage.getByText(MEETING_ONLINE_URI)).toHaveCount(0);
+
+    const memberPage = await openOtherPage();
+    await signupOtherUserThroughScreen(memberPage, testInfo, '삼투이');
+    await openInvitePage(memberPage, share.inviteLinkPath, club.clubName);
+    const joined = memberPage.waitForResponse((response) => isPost(response, API_PATH.INVITE_LINK_JOIN(share.inviteLinkToken)));
+    await joinButton(memberPage).click();
+    const joinResponse = await joined;
+    expect(joinResponse.status(), '링크 참여 응답').toBe(200);
+    expect(((await joinResponse.json()) as { data: { nextMeetingId: number | null } }).data.nextMeetingId).toBe(online.meetingId);
+    await expect(memberPage).toHaveURL((url) => url.pathname === `/clubs/${club.clubId}/meetings/${online.meetingId}`);
+
+    await openInvitePage(guestPage, emptyShare.inviteLinkPath, emptyClub.clubName);
+    await expect(nextMeeting.getByText(TEXT.NO_NEXT_MEETING, { exact: true })).toBeVisible();
+    await joinClubByInviteLinkThroughScreen(memberPage, emptyShare, emptyClub.clubName, emptyClub.clubId);
   });
 
   test('정원이 차면 참여 버튼이 비활성이다', async ({ page, openOtherPage }, testInfo) => {

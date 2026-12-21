@@ -1,4 +1,12 @@
-import type { ClubMemberRole, ClubType, ClubVisibility, DayOfWeek, MeetingMethod, RepeatType } from './types';
+import type {
+  ClubMemberRole,
+  ClubType,
+  ClubVisibility,
+  DayOfWeek,
+  MeetingMethod,
+  MeetingStat,
+  RepeatType,
+} from './types';
 
 // 백엔드가 경로를 바꿨을 때 고칠 곳이 하나여야 하므로 경로는 여기에만 쓴다
 export const CLUB_API = {
@@ -17,6 +25,12 @@ export const CLUB_API = {
   INVITE_CODES: (clubId: number) => `/v1/clubs/${clubId}/invite-codes`,
   INVITE_CODE_CANCEL: (clubId: number, inviteCodeId: number) =>
     `/v1/clubs/${clubId}/invite-codes/${inviteCodeId}/cancel`,
+  MEETING_FORM: (clubId: number) => `/v1/clubs/${clubId}/meetings/form`,
+  MEETINGS: (clubId: number) => `/v1/clubs/${clubId}/meetings`,
+  MEETING_COUNT: (clubId: number) => `/v1/clubs/${clubId}/meetings/count`,
+  MEETING: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}`,
+  MEETING_CANCEL: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/cancel`,
+  BOOKS: '/v1/clubs/books',
 } as const;
 
 export const CLUB_ERROR_CODE = {
@@ -33,6 +47,12 @@ export const CLUB_ERROR_CODE = {
   CLUB_MEMBER_COUNT_EXCEEDED: '200011',
   CLUB_MEMBER_ALREADY_EXISTS: '200012',
   JOIN_APPROVAL_REQUIRED: '200013',
+  CLUB_MEMBER_REQUIRED: '200014',
+  MEETING_NOT_FOUND: '200015',
+  ONE_TIME_CLUB_MEETING_ALREADY_EXISTS: '200016',
+  MEETING_NOT_UPDATABLE: '200017',
+  MAX_ATTENDEE_COUNT_BELOW_ATTENDEE_COUNT: '200018',
+  BOOK_SEARCH_FAILED: '200019',
 } as const;
 
 // 코드로 참여 대화상자와 초대 코드 페이지가 같은 코드에 같은 문구를 보여야 하므로 여기에만 둔다
@@ -59,6 +79,32 @@ export type ClubFieldErrorKey = keyof typeof CLUB_FIELD_ERROR_MESSAGE;
 
 export type ClubFieldErrorMessages = Partial<Record<ClubFieldErrorKey, string>>;
 
+// 회차 칸 문구다. 한 칸에 규칙별로 문구가 갈려서 칸이 아니라 규칙으로 고른다
+export const MEETING_FIELD_ERROR_MESSAGE = {
+  BOOK_REQUIRED: '함께 읽을 책을 정해 주세요',
+  PAST_DTM: '지난 시간은 고를 수 없어요',
+  END_DTM_NOT_AFTER_START: '끝 시간은 시작 뒤로 정해 주세요',
+  RSVP_DEADLINE_NOT_BEFORE_START: '모임 시작 전으로 정해 주세요',
+  PLACE_REQUIRED: '장소를 입력해 주세요',
+  ONLINE_URI_INVALID: '링크 주소를 확인해 주세요',
+  BLANK: '내용을 입력해 주세요',
+  MAX_ATTENDEE_COUNT_OUT_OF_RANGE: (maxMemberCount: number) => `모임 정원 ${maxMemberCount}명 안에서 정해 주세요`,
+  MAX_ATTENDEE_COUNT_BELOW_ATTENDEE_COUNT: (attendeeCount: number) =>
+    `참석자 ${attendeeCount}명보다 작게 정할 수 없어요`,
+} as const;
+
+// 서버 errors[].field 와 같은 이름이다
+export type MeetingFieldErrorKey =
+  | 'bookTitle'
+  | 'startDtm'
+  | 'endDtm'
+  | 'rsvpDeadlineDtm'
+  | 'place'
+  | 'onlineUri'
+  | 'maxAttendeeCount';
+
+export type MeetingFieldErrorMessages = Partial<Record<MeetingFieldErrorKey, string>>;
+
 // 모임 만들기·모임 홈·찾기가 같은 값을 같은 이름으로 그려야 하므로 값별 표시 이름은 여기에만 둔다
 export const CLUB_VISIBILITY_TEXT: Readonly<Record<ClubVisibility, string>> = {
   PUBLIC: '공개',
@@ -67,6 +113,7 @@ export const CLUB_VISIBILITY_TEXT: Readonly<Record<ClubVisibility, string>> = {
 
 export const CLUB_MEMBER_ROLE_TEXT: Readonly<Record<ClubMemberRole, string>> = {
   LEADER: '모임장',
+  SUB_LEADER: '부모임장',
   MEMBER: '모임원',
 };
 
@@ -94,7 +141,18 @@ export const DAY_OF_WEEK_TEXT: Readonly<Record<DayOfWeek, string>> = {
 
 export const CLUB_TYPE_TEXT: Readonly<Record<ClubType, string>> = {
   REGULAR: '정기',
+  ONE_TIME: '한 번',
 };
+
+export const MEETING_STAT_TEXT: Readonly<Record<MeetingStat, string>> = {
+  RSVP_OPEN: '응답 받는 중',
+  RSVP_CLOSED: '응답 마감',
+  RECORD_OPEN: '기록 받는 중',
+  PAST: '지난 회차',
+  CANCELLED: '취소됨',
+};
+
+export const EMPTY_BOOK_IMAGE_SRC = '/design/illust-empty-book.svg';
 
 // 같은 번호의 대표·커버가 짝이다. 앱도 같은 순서를 써야 하는 공개 대응이라 번호를 바꾸지 않는다
 export const DEFAULT_IMAGE_COUNT = 8;

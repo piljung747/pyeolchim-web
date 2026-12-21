@@ -1,4 +1,8 @@
+import type { ReactNode } from 'react';
+
 import type { ClubResponse } from '@/services/club';
+
+export type ClubTab = 'home' | 'meetings';
 
 export interface ClubHomeContentProps {
   clubId: number;
@@ -7,6 +11,36 @@ export interface ClubHomeContentProps {
 export interface ClubHomeViewProps {
   club: ClubResponse;
   onInviteClick?: () => void;
+}
+
+export interface ClubHeaderProps {
+  club: ClubResponse;
+  selectedTab: ClubTab;
+  onInviteClick?: () => void;
+}
+
+export interface ClubTabsProps {
+  clubId: number;
+  selectedTab: ClubTab;
+}
+
+export interface ClubFrameMobileHeaderProps {
+  clubId: number;
+}
+
+export interface ClubFrameProps {
+  clubId: number;
+  // 만들기·수정 화면이 준다. 모임 관리자가 아니면 본문 대신 권한 없음 화면을 그린다
+  isClubManagerRequired?: boolean;
+  // 회차 상세가 준다. 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 상세가 자기 상단 바를 그린다
+  isClubHeaderMobileHidden?: boolean;
+  children: (club: ClubResponse) => ReactNode;
+}
+
+export interface InviteDialogsProps {
+  clubId: number;
+  isInviteShareDialogOpen: boolean;
+  onInviteShareDialogClose: () => void;
 }
 
 export interface InviteShareDialogProps {
