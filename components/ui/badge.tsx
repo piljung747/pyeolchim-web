@@ -6,7 +6,10 @@ import { cn } from "@/lib/utils"
 const badgeVariants = cva("inline-flex w-fit shrink-0 items-center justify-center whitespace-nowrap rounded-full", {
   variants: {
     variant: {
-      outline: "border border-border-default bg-bg-page px-2.5 py-0.75 text-label-14-semibold text-text-secondary",
+      outline: "border border-border-default bg-bg-page px-2.5 py-0.5 text-label-14-semibold text-text-secondary",
+      brand:
+        "gap-0.5 bg-bg-brand-subtle px-2 py-0.5 text-caption-12-semibold text-text-brand has-[>img]:pl-1.5 has-[>svg]:pl-1.5",
+      neutral: "bg-bg-table-header px-2 py-0.5 text-caption-12-semibold text-text-secondary",
     },
   },
   defaultVariants: {

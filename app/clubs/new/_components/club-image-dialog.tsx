@@ -57,7 +57,6 @@ const styles = {
   dropzone:
     'flex aspect-[592/300] w-full flex-col items-center justify-center gap-3 rounded-md border-[1.5px] border-dashed border-border-strong bg-bg-subtle',
   dropGuide: 'text-body-14-regular text-text-secondary',
-  selectFile: 'before:absolute before:inset-x-0 before:-inset-y-0.5',
   zoomRow: 'flex items-center gap-3',
   zoomIcon: 'shrink-0 text-text-secondary',
   zoomValue: 'shrink-0 text-label-13-medium text-text-secondary',
@@ -314,7 +313,6 @@ export function ClubImageDialog({
                     type="button"
                     variant="secondary"
                     size="md"
-                    className={styles.selectFile}
                     onClick={() => fileInputRef.current?.click()}
                   >
                     {CLUB_IMAGE_DIALOG_TEXT.SELECT_FILE}

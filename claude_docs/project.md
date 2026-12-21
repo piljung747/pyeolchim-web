@@ -41,6 +41,10 @@ pyeolchim-web/
 |---|---|---|---|
 | `/clubs/new` | `ROUTES.CLUB_REGISTER` | 모임 만들기 | 스펙 0009 |
 | `/clubs/[clubId]` | `ROUTES.CLUB_HOME(clubId)` | 최소 모임 홈 | 스펙 0009 |
+| `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
+| `/invite/code` | `ROUTES.INVITE_CODE` | SC-002 코드로 옴 | 스펙 0010. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다. 코드는 주소에 싣지 않는다 |
+
+로그인이 필요 없는 공개 라우트는 이 표에 넣지 않고 아래 문단에 적는다. 지금은 `/invite/[inviteLinkToken]`(`ROUTES.INVITE(token)`, SC-002 링크로 옴, 스펙 0010) 하나다. `/clubs/` 밖에 두어 보호 접두에 걸리지 않는다. 비로그인 방문자도 열 수 있고, [참여하기] 를 누르면 `returnTo` 를 달아 `/login` 으로 보낸다.
 
 ## 6. 공유 패키지
 
@@ -62,7 +66,22 @@ pyeolchim-web/
 - Tailwind `^4.3.3`
 - `tus-js-client` `4.3.1` (MIT) · 모임 이미지 올리기의 TUS 클라이언트 (ADR 0119)
 - `heic-to` `1.6.7` (LGPL-3.0) · HEIC 디코더. 상용 배포 허용과 고지 위치는 요청자가 정한다 (ADR 0119)
+- 카카오 JavaScript SDK `2.8.5` (Apache-2.0) · CDN 스크립트를 `integrity` 와 함께 공유 팝업이 열릴 때 불러온다. npm 의존성이 아니다 (ADR 0126)
 - 응답 봉투는 제공 측 `@DatauApiResponse` 를 그대로 안다 (`code`/`message`/`data`/`errors`)
+
+## 환경변수
+
+| 이름 | 용도 | 값의 위치 | 비고 |
+|---|---|---|---|
+| `NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY` | 카카오 JavaScript SDK 초기화 키(카카오톡 공유) | 사용자의 `.env.local`. 커밋하지 않고 `.env.development` 에도 넣지 않는다 | 비어 있으면 [카카오톡으로 보내기] 가 링크 복사로 간다. 빌드할 때 번들에 고정되므로 배포 환경은 빌드 단계에 값을 준다. ADR 0127 |
+
+## 규약 예외
+
+규약을 벗어난 자리는 여기에 등재한다 (ADR 0032). 코드의 `CONVENTION-EXCEPTION` 주석과 근거 ADR 이 함께 있어야 예외다.
+
+| 규약 파일·절 | 벗어난 내용 | 근거 ADR |
+|---|---|---|
+| `conventions/security.md` `## Next.js 서버·클라이언트 데이터 경계` | `NEXT_PUBLIC_` 변수 이름에 `KEY` 를 쓴다(`NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY`, 카카오가 브라우저용으로 발급한 공개 키). 2026-12-21 요청자가 확인해 수용했다. 코드 표기는 `shared/lib/kakao/kakao-share.ts:6` 의 `CONVENTION-EXCEPTION: ADR 0127` 이다 | ADR 0127 |
 
 ## 페어 백엔드
 
@@ -102,6 +121,12 @@ pyeolchim-web/
 | `/clubs/new` | `2428-952` | SC-004 모임 만들기 · `디자인/SC-004` · 프레임 1920x2646 · 참조 `club-create.png` · M `2437-1647` 375x2968 (스펙 0009, 라우트 확정 `ROUTES.CLUB_REGISTER`) |
 | `/clubs/new` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 팝업은 화면 세로 가운데, 12_design_spec K34) · 참조 `club-image-picker.png` (스펙 0009, 라우트 확정, 커버 팝업이 열린 상태로 렌더) |
 | `/clubs/new` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, K34) · 참조 `club-image-crop.png` (스펙 0009, 라우트 확정, 커버 팝업 자르기 상태로 렌더) |
+| `/clubs/[clubId]` | `2461-3046` | SC-004-P01 초대 링크 · 코드 공유 팝업 · `디자인/SC-004-P01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 팝업은 화면 세로 가운데, 12_design_spec K34) · 참조 `invite-share.png` (스펙 0010, 라우트 확정 `ROUTES.CLUB_HOME`, 가입 승인을 끈 비공개 모임을 만든 직후 팝업이 열린 상태로 렌더) |
+| `/clubs/[clubId]` | `2495-9861` | SC-017-P02 초대 코드 관리 팝업 · `디자인/SC-017-P02` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, K34) · 참조 `invite-code-manage.png` (스펙 0010, 라우트 확정, 공유 팝업의 [코드 관리] 로 연 상태로 렌더) |
+| `/clubs/me` | `2417-70068` | SC-027 내 모임 · `디자인/SC-027` · 프레임 1920x696 · 참조 `my-clubs.png` (스펙 0010, 라우트 확정 `ROUTES.MY_CLUBS`) |
+| `/clubs/me` | `2417-70194` | SC-027 내 모임 빈 상태 · `디자인/SC-027 · 처음` · 프레임 1920x1024 · 참조 `my-clubs-empty.png` (스펙 0010, 라우트 확정 `ROUTES.MY_CLUBS`) |
+| `/clubs/me` | `2417-70312` | SC-027-P01 코드로 참여 팝업 · `디자인/SC-027-P01` · 프레임 1920x870(팝업은 화면 세로 가운데, 12_design_spec K50) · 참조 `invite-code-enter.png` (스펙 0010, 라우트 확정 `ROUTES.MY_CLUBS`, 내 모임에서 팝업을 연 상태로 렌더) |
+| `/invite/[inviteLinkToken]` | `2533-16526` | SC-002 초대 페이지 · `디자인/SC-002` · 프레임 375x812 · 참조 `invite.png` (스펙 0010, 라우트 확정 `ROUTES.INVITE(token)`. Figma 링크 예시의 `/i/` 짧은 경로와 다른 것은 알려진 차이(K66). 375 보다 넓은 화면은 375 열을 가운데에 두고 양옆 bg/subtle) |
 
 ### 공통 요소 ↔ 노드
 

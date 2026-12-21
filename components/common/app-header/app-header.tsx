@@ -58,7 +58,6 @@ export function AppHeader() {
   const { showToast } = useToast();
   const nickname = session.data?.nickname;
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
-  // 모임 화면에서는 '모임' 을 활성 모양으로 그리되, 내 모임 화면이 없어 링크는 그대로 막아 둔다
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
 
   const handleLogout = () =>
@@ -91,9 +90,13 @@ export function AppHeader() {
               <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.SEARCH}</DisabledLink>
               {nickname !== undefined && (
                 <>
-                  <DisabledLink className={cn(styles.menuItem, isClubMenuActive && styles.activeMenuItem)}>
+                  <Link
+                    href={ROUTES.MY_CLUBS}
+                    prefetch={false}
+                    className={cn(styles.menuItem, isClubMenuActive && styles.activeMenuItem)}
+                  >
                     {APP_HEADER_TEXT.CLUB}
-                  </DisabledLink>
+                  </Link>
                   <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.MY_RECORD}</DisabledLink>
                 </>
               )}

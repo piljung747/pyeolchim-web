@@ -31,6 +31,8 @@ const TEXT = {
   REGISTER_FAILED: '모임을 만들지 못했어요. 다시 시도해 주세요',
   UNKNOWN_RESULT_MESSAGE: '처리됐는지 확인하지 못했어요',
   PARTICIPATING_CLUB_COUNT_EXCEEDED: '모임은 10개까지 참여할 수 있어요',
+  INVITE_SHARE_DIALOG_TITLE: '단톡방에 초대 링크를 올려 주세요',
+  INVITE_SHARE_LATER: '나중에 하기',
 } as const;
 
 const SUCCESS_CODE = '000000';
@@ -95,11 +97,19 @@ async function chooseFirstRegion(page: Page): Promise<void> {
   await expect(field.sigungu(page)).toHaveText(sigunguName);
 }
 
+// 모임을 만든 직후에는 공유 팝업이 모임 홈을 덮어 본문이 접근성 트리에서 빠지므로, 팝업을 닫은 뒤 본문을 본다
+async function closeInviteShareDialog(page: Page): Promise<void> {
+  const dialog = page.getByRole('dialog', { name: TEXT.INVITE_SHARE_DIALOG_TITLE });
+  await dialog.getByRole('button', { name: TEXT.INVITE_SHARE_LATER }).click();
+  await expect(dialog).toBeHidden();
+}
+
 async function submitAndArriveAtClubHome(page: Page): Promise<void> {
   const registered = page.waitForResponse((response) => isPost(response, API_PATH.CLUBS));
   await field.submit(page).click();
   expect((await registered).status()).toBe(200);
   await expect(page).toHaveURL((url) => CLUB_HOME_PATH_PATTERN.test(url.pathname));
+  await closeInviteShareDialog(page);
 }
 
 type ExpectedClubImage = { defaultImageId: number } | { fileId: string };
@@ -485,6 +495,7 @@ test('응답이 끊겨도 모임이 두 번 생기지 않는다', async ({ page 
   await retry.click();
   expect((await retried).status()).toBe(200);
   await expect(page).toHaveURL((url) => CLUB_HOME_PATH_PATTERN.test(url.pathname));
+  await closeInviteShareDialog(page);
   const participationBody = (await (await participation).json()) as { data: { participatingClubCount: number } };
   expect(participationBody.data.participatingClubCount, '같은 요청 번호로 다시 보내도 모임은 하나다').toBe(1);
 });
@@ -510,7 +521,7 @@ test('입력 중에 떠나면 경고한다', async ({ page }, testInfo) => {
     await dialog.accept();
   });
   await field.cancel(page).click();
-  await expect(page).toHaveURL((url) => url.pathname === '/');
+  await expect(page).toHaveURL((url) => url.pathname === '/clubs/me');
   expect(dialogTypeList).toEqual(['beforeunload', 'beforeunload']);
 });
 
@@ -601,14 +612,14 @@ test('온라인을 고르면 지역 칸이 사라진다', async ({ page }, testI
   await expect(field.sido(page)).toBeVisible();
   await field.meetingMethod(page, '오프라인').click();
 
-  // 바꾼 값을 처음 값으로 되돌렸으므로 저장하지 않은 입력이 없어 이탈 경고 없이 홈으로 간다
+  // 바꾼 값을 처음 값으로 되돌렸으므로 저장하지 않은 입력이 없어 이탈 경고 없이 내 모임으로 간다
   const dialogTypeList: string[] = [];
   page.on('dialog', async (dialog) => {
     dialogTypeList.push(dialog.type());
     await dialog.dismiss();
   });
   await field.cancel(page).click();
-  await expect(page).toHaveURL((url) => url.pathname === '/');
+  await expect(page).toHaveURL((url) => url.pathname === '/clubs/me');
   expect(dialogTypeList).toEqual([]);
 });
 
@@ -617,6 +628,8 @@ test('모임 10개에 참여 중이면 만들기로 들어오지 못한다', asy
   await registerClubsByApi(page, testAccount, 10);
 
   await page.goto('/clubs/new');
-  await expect(page.getByText(TEXT.PARTICIPATING_CLUB_COUNT_EXCEEDED, { exact: true })).toBeVisible();
-  await expect(page).toHaveURL((url) => url.pathname === '/');
+  await expect(page).toHaveURL((url) => url.pathname === '/clubs/me');
+  const toastRegion = page.getByRole('region', { name: /^Notifications/ });
+  await expect(toastRegion.getByText(TEXT.PARTICIPATING_CLUB_COUNT_EXCEEDED, { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByText(TEXT.PARTICIPATING_CLUB_COUNT_EXCEEDED, { exact: true })).toBeVisible();
 });

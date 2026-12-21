@@ -2,4 +2,65 @@ export const CLUB_HOME_TEXT = {
   MEMBER_COUNT: (memberCount: number) => `모임원 ${memberCount.toLocaleString('ko-KR')}명`,
   REPRESENTATIVE_IMAGE: '대표 이미지',
   COVER_IMAGE: '커버 이미지',
+  INVITE: '초대하기',
+} as const;
+
+const INVITE_CODE_COPIED = '코드를 복사했어요. 한 사람만 쓸 수 있어요';
+const INVITE_CODE_REGISTERED = '새 코드를 만들었어요';
+
+export const INVITE_SHARE_DIALOG_TEXT = {
+  TITLE: '단톡방에 초대 링크를 올려 주세요',
+  CLOSE: '닫기',
+  INVITE_LINK_LABEL: '초대 링크',
+  INVITE_LINK_GUIDE: '링크를 받은 사람은 로그인하면 바로 참여해요',
+  INVITE_CODE_LABEL: '초대 코드',
+  INVITE_CODE_GUIDE: '7일 동안 한 사람만 쓸 수 있어요. 초대 코드로 온 사람은 승인 없이 바로 들어와요',
+  UNUSED_INVITE_CODE_EMPTY: '쓰지 않은 코드가 없어요',
+  COPY: '복사',
+  INVITE_LINK_COPY_LABEL: '링크 복사',
+  INVITE_CODE_COPY_LABEL: '코드 복사',
+  INVITE_LINK_COPIED: '링크를 복사했어요',
+  INVITE_CODE_COPIED,
+  INVITE_CODE_REGISTER_MORE: '코드 하나 더',
+  INVITE_CODE_REGISTER: '코드 만들기',
+  INVITE_CODE_REGISTERED,
+  INVITE_CODE_MANAGE: '코드 관리',
+  UNUSED_INVITE_CODE_COUNT_EXCEEDED: (maxUnusedInviteCodeCount: number) =>
+    `쓰지 않은 코드가 ${maxUnusedInviteCodeCount}개예요. 코드 관리에서 취소해 주세요`,
+  KAKAO_SHARE: '카카오톡으로 보내기',
+  KAKAO_SHARE_FAILED: '카카오톡을 열 수 없어서 링크를 복사했어요',
+  KAKAO_SHARE_DESCRIPTION: (leaderNickname: string) => `${leaderNickname}님이 초대했어요`,
+  KAKAO_SHARE_BUTTON: '참여하기',
+  LATER: '나중에 하기',
+} as const;
+
+export const INVITE_CODE_MANAGE_DIALOG_TEXT = {
+  TITLE: '초대 코드',
+  CLOSE: '닫기',
+  DESCRIPTION: '코드는 한 사람만 쓸 수 있어요. 코드로 온 사람은 승인 없이 바로 들어와요. 7일이 지나면 끝나요',
+  INVITE_CODE_REGISTER: '코드 만들기',
+  INVITE_CODE_REGISTERED,
+  UNUSED_INVITE_CODE_COUNT: (unusedInviteCodeCount: number, maxUnusedInviteCodeCount: number) =>
+    `쓰지 않은 코드 ${unusedInviteCodeCount}/${maxUnusedInviteCodeCount}`,
+  UNUSED_INVITE_CODE_COUNT_EXCEEDED: (maxUnusedInviteCodeCount: number) =>
+    `쓰지 않은 코드가 ${maxUnusedInviteCodeCount}개예요. 쓰지 않을 코드를 취소해 주세요`,
+  TAB_UNUSED: '쓰지 않음',
+  TAB_USED: '쓴 코드',
+  TAB_ENDED: '지난 · 취소',
+  UNUSED_EMPTY: '쓰지 않은 코드가 없어요',
+  USED_EMPTY: '아직 코드로 들어온 사람이 없어요',
+  ENDED_EMPTY: '지난 코드가 없어요',
+  COPY: '복사',
+  CANCEL: '취소',
+  COPY_LABEL: (inviteCode: string) => `${inviteCode} 복사`,
+  CANCEL_LABEL: (inviteCode: string) => `${inviteCode} 취소`,
+  INVITE_CODE_COPIED,
+  INVITE_CODE_CANCELLED: '코드를 취소했어요',
+  INVITE_CODE_USED_BEFORE_CANCEL: (useNickname: string) => `방금 ${useNickname}님이 이 코드를 썼어요`,
+  REGISTER_NICKNAME: (registerNickname: string) => `만든 사람 ${registerNickname}`,
+  EXPIRES_IN_DAYS: (expiresInDays: number) => `${expiresInDays}일 남음`,
+  EXPIRED: '기간 지남',
+  CANCELLED: '취소함',
+  DT: (month: number, day: number) => `${month}월 ${day}일`,
+  INFO_SEPARATOR: ' · ',
 } as const;

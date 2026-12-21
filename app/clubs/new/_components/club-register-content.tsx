@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
+import { saveInviteShareClubId } from '@/features/club';
 import {
   useMyClubParticipation,
   useRegions,
@@ -25,6 +26,7 @@ import {
   isUnknownResultError,
   type ClubFieldErrorKey,
   type ClubFieldErrorMessages,
+  type ClubImageFieldKey,
   type ClubRegisterRequest,
 } from '@/services/club';
 
@@ -36,7 +38,6 @@ import {
   INITIAL_CLUB_REGISTER_FORM,
 } from '../constants';
 import type {
-  ClubImageFieldKey,
   ClubImageFieldValue,
   ClubImageFieldValues,
   ClubRegisterFormState,
@@ -130,7 +131,7 @@ export function ClubRegisterContent() {
     const { participatingClubCount, maxParticipatingClubCount: max } = participationData;
     if (participatingClubCount >= max) {
       showToast({ message: CLUB_REGISTER_TEXT.PARTICIPATING_CLUB_COUNT_EXCEEDED(max) });
-      router.replace(ROUTES.HOME);
+      router.replace(ROUTES.MY_CLUBS);
       return;
     }
     setMaxParticipatingClubCount(max);
@@ -293,6 +294,7 @@ export function ClubRegisterContent() {
       onSuccess: ({ clubId }) => {
         isLeaveWarningOffRef.current = true;
         hideUnknownResultToast();
+        saveInviteShareClubId(clubId);
         router.push(ROUTES.CLUB_HOME(clubId));
       },
       onError: (error) => handleRegisterError(error, body),

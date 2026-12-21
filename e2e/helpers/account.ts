@@ -81,7 +81,8 @@ export async function socialSignupWithKakaoThroughScreen(page: Page, email: stri
 
 export async function logoutThroughScreen(page: Page): Promise<void> {
   const logoutResponse = page.waitForResponse((response) => isPost(response, API_PATH.LOGOUT));
-  await page.getByRole('button', { name: '로그아웃' }).click();
+  await page.getByRole('banner').getByRole('button', { name: / 님$/ }).click();
+  await page.getByRole('menuitem', { name: '로그아웃' }).click();
   expect((await logoutResponse).status()).toBe(200);
   await expect(page).toHaveURL((url) => url.pathname === '/login');
 }

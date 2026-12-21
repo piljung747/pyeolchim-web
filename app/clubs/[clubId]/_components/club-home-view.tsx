@@ -1,8 +1,8 @@
 import Image from 'next/image';
 
 import { Badge } from '@/components/ui/badge';
-import { CLUB_VISIBILITY_TEXT, DEFAULT_IMAGE_SRC, type ClubImage } from '@/services/club';
-import { toPublicFileUri } from '@/services/file';
+import { Button } from '@/components/ui/button';
+import { CLUB_VISIBILITY_TEXT, toClubImageProps } from '@/services/club';
 
 import { CLUB_HOME_TEXT } from '../constants';
 import type { ClubHomeViewProps } from '../types';
@@ -16,20 +16,12 @@ const styles = {
   group: 'flex min-w-0 flex-col gap-1.5',
   clubName: 'text-heading-24-bold break-words text-text-primary md:text-heading-32-bold',
   info: 'text-label-15-regular text-text-secondary',
+  invite: 'ml-auto',
 } as const;
 
-type ClubImageFieldKey = 'representativeImage' | 'coverImage';
-
-// 올린 이미지는 공개 파일 주소라 Next 이미지 최적화를 거치지 않는다
-const toImageSource = (image: ClubImage, fieldKey: ClubImageFieldKey) => {
-  if (image.fileId !== null) return { src: toPublicFileUri(image.fileId), unoptimized: true };
-  const defaultImageSrc = image.defaultImageId === null ? undefined : DEFAULT_IMAGE_SRC[image.defaultImageId]?.[fieldKey];
-  return defaultImageSrc === undefined ? null : { src: defaultImageSrc, unoptimized: false };
-};
-
-export function ClubHomeView({ club }: ClubHomeViewProps) {
-  const cover = toImageSource(club.coverImage, 'coverImage');
-  const representative = toImageSource(club.representativeImage, 'representativeImage');
+export function ClubHomeView({ club, onInviteClick }: ClubHomeViewProps) {
+  const cover = toClubImageProps(club.coverImage, 'coverImage');
+  const representative = toClubImageProps(club.representativeImage, 'representativeImage');
 
   return (
     <main className={styles.main}>
@@ -65,6 +57,11 @@ export function ClubHomeView({ club }: ClubHomeViewProps) {
             <h1 className={styles.clubName}>{club.clubName}</h1>
             <p className={styles.info}>{CLUB_HOME_TEXT.MEMBER_COUNT(club.memberCount)}</p>
           </div>
+          {onInviteClick && (
+            <Button type="button" variant="secondary" className={styles.invite} onClick={onInviteClick}>
+              {CLUB_HOME_TEXT.INVITE}
+            </Button>
+          )}
         </div>
       </div>
     </main>
