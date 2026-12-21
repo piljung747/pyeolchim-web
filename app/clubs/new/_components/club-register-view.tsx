@@ -367,7 +367,7 @@ export function ClubRegisterView({
             <div className={styles.actionRow}>
               {/* Link 가 아니라 문서 이동(a href)이라야 저장하지 않은 입력이 있을 때 브라우저 이탈 경고(beforeunload)가 뜬다 */}
               <Button asChild variant="secondary" size="lg" className={styles.action}>
-                <a href={ROUTES.HOME}>{CLUB_REGISTER_TEXT.CANCEL}</a>
+                <a href={ROUTES.MY_CLUBS}>{CLUB_REGISTER_TEXT.CANCEL}</a>
               </Button>
               <Button
                 type="submit"

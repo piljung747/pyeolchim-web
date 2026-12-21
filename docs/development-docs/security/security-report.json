@@ -1,15 +1,14 @@
 {
   "version": 1,
   "tool": "security-check",
-  "generated_at": "2026-12-21T01:45:02+09:00",
-  "revision": "df8f009",
+  "generated_at": "2026-12-21T13:38:33+09:00",
+  "revision": "70b3ca0",
   "modes": [
-    "changed",
-    "dependency"
+    "changed"
   ],
   "base": "",
-  "verdict": "PASS",
-  "exit": 0,
+  "verdict": "FAIL",
+  "exit": 1,
   "targets": [
     {
       "stack": "nextjs",
@@ -30,49 +29,143 @@
       "target": ".",
       "tool": "semgrep",
       "status": "ok",
-      "detail": "64파일 · 규칙 nextjs · 해석 못 한 파일 2 (부분 검사)"
+      "detail": "59파일 · 규칙 nextjs · 해석 못 한 파일 1 (부분 검사)"
     },
     {
       "stack": "nextjs",
       "target": ".",
       "tool": "gitleaks",
       "status": "ok",
-      "detail": "66파일 범위 · --redact"
-    },
-    {
-      "stack": "nextjs",
-      "target": ".",
-      "tool": "trivy",
-      "status": "ok",
-      "detail": "fs · 취약점 0건"
+      "detail": "67파일 범위 · --redact"
     }
   ],
   "errors": [],
   "tools": {
     "semgrep": "1.187.0",
-    "gitleaks": "8.30.1",
-    "trivy": "Version: 0.76.2"
+    "gitleaks": "8.30.1"
   },
   "triage_file": "docs/development-docs/security/triage.json",
   "counts": {
-    "fail": 0,
-    "warn": 0,
-    "total": 0,
-    "by_severity": {},
-    "by_status": {}
+    "fail": 1,
+    "warn": 2,
+    "total": 3,
+    "by_severity": {
+      "high": 1,
+      "medium": 2
+    },
+    "by_status": {
+      "미판정": 3
+    }
   },
   "by_target": {
     ".": {
       "stack": "nextjs",
-      "fail": 0,
-      "warn": 0,
-      "verdict": "PASS"
+      "fail": 1,
+      "warn": 2,
+      "verdict": "FAIL"
     }
   },
-  "findings": [],
+  "findings": [
+    {
+      "id": "7f34ba6fbcd30545",
+      "stack": "nextjs",
+      "target": ".",
+      "tools": [
+        "semgrep"
+      ],
+      "rule": "next-open-redirect",
+      "category": {
+        "cwe": "CWE-601",
+        "owasp": "A01:2021-Broken Access Control"
+      },
+      "title": "요청 값으로 이동한다. 외부 주소가 오면 로그인 화면이 피싱 페이지로 가는 통로가 된다",
+      "severity": "high",
+      "policy": "block",
+      "file": "middleware.ts",
+      "line": 21,
+      "snippet": "return NextResponse.redirect(new URL(returnTo, request.url));",
+      "cause": "요청 값으로 이동한다. 외부 주소가 오면 로그인 화면이 피싱 페이지로 가는 통로가 된다",
+      "recommendation": "/ 로 시작하고 // 로 시작하지 않는 값만 쓰고, 나머지는 기본 화면으로 보낸다",
+      "status": "미판정",
+      "triage": null,
+      "verification": null,
+      "extra": {
+        "basis": "claude_docs/conventions/security.md#화면 쪽",
+        "asvs": "V5.1.5"
+      },
+      "gate": "fail"
+    },
+    {
+      "id": "52448d7512ced638",
+      "stack": "nextjs",
+      "target": ".",
+      "tools": [
+        "semgrep"
+      ],
+      "rule": "next-middleware-matcher-excludes",
+      "category": {
+        "cwe": "CWE-862",
+        "owasp": "A01:2021-Broken Access Control"
+      },
+      "title": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다",
+      "severity": "medium",
+      "policy": "review",
+      "file": "middleware.ts",
+      "line": 30,
+      "snippet": "matcher: ['/((?!_next/static|_next/image|favicon.ico|design/).*)'],",
+      "cause": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다",
+      "recommendation": "뺀 경로가 정적 자산·공개 화면뿐인지 확인한다. 보호 경로가 빠졌다면 matcher 에 넣는다",
+      "status": "미판정",
+      "triage": null,
+      "verification": null,
+      "extra": {
+        "basis": "claude_docs/conventions/security.md#Next.js 서버·클라이언트 데이터 경계",
+        "asvs": "V4.1.1"
+      },
+      "gate": "warn"
+    },
+    {
+      "id": "cb2bdd0b39b497f4",
+      "stack": "nextjs",
+      "target": ".",
+      "tools": [
+        "semgrep"
+      ],
+      "rule": "next-public-key-env",
+      "category": {
+        "cwe": "CWE-200",
+        "owasp": "A05:2021-Security Misconfiguration"
+      },
+      "title": "키·토큰 이름의 환경변수를 NEXT_PUBLIC_ 으로 둔다. 브라우저에 공개해도 되는 값인지 확인한다",
+      "severity": "medium",
+      "policy": "review",
+      "file": "shared/lib/kakao/kakao-share.ts",
+      "line": 7,
+      "snippet": "export const KAKAO_JAVASCRIPT_KEY = process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY ?? '';",
+      "cause": "키·토큰 이름의 환경변수를 NEXT_PUBLIC_ 으로 둔다. 브라우저에 공개해도 되는 값인지 확인한다",
+      "recommendation": "지도 SDK 키처럼 공개용으로 발급한 키라면 판정 대장에서 오탐으로 확정한다",
+      "status": "미판정",
+      "triage": null,
+      "verification": null,
+      "extra": {
+        "basis": "claude_docs/conventions/security.md#Next.js 서버·클라이언트 데이터 경계",
+        "asvs": "V2.10.4"
+      },
+      "gate": "warn"
+    }
+  ],
   "verification": [],
+  "proposals": {
+    "file": "docs/development-docs/security/triage.proposed.json",
+    "items": 3,
+    "by_proposal": {
+      "오탐": 3
+    },
+    "errors": [],
+    "stale": []
+  },
   "changes": {
-    "previous_at": "2026-12-21T01:23:54+09:00",
+    "previous_at": "2026-12-21T13:22:38+09:00",
     "new": [],
     "resolved": [],
     "status_changed": []

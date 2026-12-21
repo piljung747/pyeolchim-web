@@ -10,9 +10,13 @@ export const ROUTES = {
   SOCIAL_LOGIN_CALLBACK: (provider: SocialProviderSegment) => `/login/social/${provider}/callback`,
   CLUB_REGISTER: '/clubs/new',
   CLUB_HOME: (clubId: number) => `/clubs/${clubId}`,
+  MY_CLUBS: '/clubs/me',
+  INVITE: (inviteLinkToken: string) => `/invite/${inviteLinkToken}`,
+  INVITE_CODE: '/invite/code',
 } as const;
 
 // 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다
 export const ROUTE_PREFIX = {
   CLUB: '/clubs/',
+  INVITE: '/invite/',
 } as const;

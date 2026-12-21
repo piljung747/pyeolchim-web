@@ -1,9 +1,12 @@
 import {
   CLUB_VISIBILITY_TEXT,
+  DAY_OF_WEEK_TEXT,
   INTRODUCTION_MAX_LENGTH,
   MEETING_METHOD_TEXT,
   REPEAT_TYPE_TEXT,
   TIME_MINUTE_STEP,
+  toTmText,
+  type ClubImageFieldKey,
   type ClubVisibility,
   type DayOfWeek,
   type MeetingMethod,
@@ -19,7 +22,7 @@ import {
   type FilePurpose,
 } from '@/services/file';
 
-import type { ClubImageFieldKey, ClubRegisterFormState } from './types';
+import type { ClubRegisterFormState } from './types';
 
 export const CLUB_REGISTER_TEXT = {
   TITLE: '모임 만들기',
@@ -146,13 +149,13 @@ export const REPEAT_TYPE_OPTION_LIST: readonly { value: RepeatType | typeof NO_R
 ];
 
 export const DAY_OF_WEEK_OPTION_LIST: readonly { value: DayOfWeek; label: string; shortLabel: string }[] = [
-  { value: 'MONDAY', label: '월요일', shortLabel: '월' },
-  { value: 'TUESDAY', label: '화요일', shortLabel: '화' },
-  { value: 'WEDNESDAY', label: '수요일', shortLabel: '수' },
-  { value: 'THURSDAY', label: '목요일', shortLabel: '목' },
-  { value: 'FRIDAY', label: '금요일', shortLabel: '금' },
-  { value: 'SATURDAY', label: '토요일', shortLabel: '토' },
-  { value: 'SUNDAY', label: '일요일', shortLabel: '일' },
+  { value: 'MONDAY', label: DAY_OF_WEEK_TEXT.MONDAY, shortLabel: '월' },
+  { value: 'TUESDAY', label: DAY_OF_WEEK_TEXT.TUESDAY, shortLabel: '화' },
+  { value: 'WEDNESDAY', label: DAY_OF_WEEK_TEXT.WEDNESDAY, shortLabel: '수' },
+  { value: 'THURSDAY', label: DAY_OF_WEEK_TEXT.THURSDAY, shortLabel: '목' },
+  { value: 'FRIDAY', label: DAY_OF_WEEK_TEXT.FRIDAY, shortLabel: '금' },
+  { value: 'SATURDAY', label: DAY_OF_WEEK_TEXT.SATURDAY, shortLabel: '토' },
+  { value: 'SUNDAY', label: DAY_OF_WEEK_TEXT.SUNDAY, shortLabel: '일' },
 ];
 
 export const WEEK_OF_MONTH_OPTION_LIST: readonly { value: number; label: string }[] = [1, 2, 3, 4, 5].map((value) => ({
@@ -162,23 +165,13 @@ export const WEEK_OF_MONTH_OPTION_LIST: readonly { value: number; label: string 
 
 const MINUTES_PER_DAY = 24 * 60;
 
-const toTmLabel = (hour: number, minute: number): string => {
-  const period = hour < 12 ? '오전' : '오후';
-  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
-  return `${period} ${displayHour}:${String(minute).padStart(2, '0')}`;
-};
-
 // 서버는 5분 단위 HH:mm 만 받는다
 export const TM_OPTION_LIST: readonly { value: string; label: string }[] = Array.from(
   { length: MINUTES_PER_DAY / TIME_MINUTE_STEP },
   (_, index) => {
     const totalMinutes = index * TIME_MINUTE_STEP;
-    const hour = Math.floor(totalMinutes / 60);
-    const minute = totalMinutes % 60;
-    return {
-      value: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
-      label: toTmLabel(hour, minute),
-    };
+    const value = `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
+    return { value, label: toTmText(value) };
   }
 );
 

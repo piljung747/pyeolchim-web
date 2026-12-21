@@ -5,6 +5,7 @@ export {
   PROTECTED_ROUTE_PREFIXES,
   PROTECTED_ROUTES,
   RETURN_TO_PARAM,
+  SESSION_MARKER_HEADER,
   SIGNUP_VARIANT_PARAM,
 } from './constants';
 export { isProtectedRoute, resolveReturnTo, withReturnTo } from './return-to';

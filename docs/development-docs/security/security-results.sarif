@@ -10,14 +10,144 @@
           "properties": {
             "engines": {
               "semgrep": "1.187.0",
-              "gitleaks": "8.30.1",
-              "trivy": "Version: 0.76.2"
+              "gitleaks": "8.30.1"
             }
           },
-          "rules": []
+          "rules": [
+            {
+              "id": "next-open-redirect",
+              "shortDescription": {
+                "text": "요청 값으로 이동한다. 외부 주소가 오면 로그인 화면이 피싱 페이지로 가는 통로가 된다"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-601",
+                  "A01:2021-Broken Access Control"
+                ]
+              }
+            },
+            {
+              "id": "next-middleware-matcher-excludes",
+              "shortDescription": {
+                "text": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-862",
+                  "A01:2021-Broken Access Control"
+                ]
+              }
+            },
+            {
+              "id": "next-public-key-env",
+              "shortDescription": {
+                "text": "키·토큰 이름의 환경변수를 NEXT_PUBLIC_ 으로 둔다. 브라우저에 공개해도 되는 값인지 확인한다"
+              },
+              "properties": {
+                "tags": [
+                  "CWE-200",
+                  "A05:2021-Security Misconfiguration"
+                ]
+              }
+            }
+          ]
         }
       },
-      "results": []
+      "results": [
+        {
+          "ruleId": "next-open-redirect",
+          "level": "error",
+          "message": {
+            "text": "요청 값으로 이동한다. 외부 주소가 오면 로그인 화면이 피싱 페이지로 가는 통로가 된다"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "middleware.ts"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "harnessSecurity/v1": "7f34ba6fbcd30545"
+          },
+          "properties": {
+            "stack": "nextjs",
+            "tools": [
+              "semgrep"
+            ],
+            "policy": "block",
+            "status": "미판정",
+            "gate": "fail"
+          }
+        },
+        {
+          "ruleId": "next-middleware-matcher-excludes",
+          "level": "warning",
+          "message": {
+            "text": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "middleware.ts"
+                },
+                "region": {
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "harnessSecurity/v1": "52448d7512ced638"
+          },
+          "properties": {
+            "stack": "nextjs",
+            "tools": [
+              "semgrep"
+            ],
+            "policy": "review",
+            "status": "미판정",
+            "gate": "warn"
+          }
+        },
+        {
+          "ruleId": "next-public-key-env",
+          "level": "warning",
+          "message": {
+            "text": "키·토큰 이름의 환경변수를 NEXT_PUBLIC_ 으로 둔다. 브라우저에 공개해도 되는 값인지 확인한다"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shared/lib/kakao/kakao-share.ts"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "harnessSecurity/v1": "cb2bdd0b39b497f4"
+          },
+          "properties": {
+            "stack": "nextjs",
+            "tools": [
+              "semgrep"
+            ],
+            "policy": "review",
+            "status": "미판정",
+            "gate": "warn"
+          }
+        }
+      ]
     }
   ]
 }

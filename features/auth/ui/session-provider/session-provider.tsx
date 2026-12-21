@@ -32,6 +32,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setSessionEndCount((count) => count + 1);
     clearAccessToken();
     queryClient.removeQueries({ queryKey: queryKeys.session.all });
+    // 관찰자가 붙은 쿼리까지 지우면 공개 화면이 다시 그려질 때 같은 조회가 나가 401 과 리프레시가 되풀이된다
+    queryClient.removeQueries({ type: 'inactive' });
     // 하드 리로드는 쿠키가 남았을 때 middleware 와 다시 만나 새로고침 루프가 되므로 소프트 이동으로만 보낸다
     if (isProtectedRoute(pathnameRef.current)) router.replace(ROUTES.LOGIN);
   }, [queryClient, router]);

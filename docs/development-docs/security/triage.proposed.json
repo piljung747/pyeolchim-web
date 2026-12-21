@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "7f34ba6fbcd30545",
+      "proposal": "오탐",
+      "severity": "high",
+      "evidence": [
+        "middleware.ts:11",
+        "middleware.ts:19-21",
+        "features/auth/constants.ts:25",
+        "features/auth/return-to.ts:6-9",
+        "features/auth/return-to.ts:11-23"
+      ],
+      "basis": "claude_docs/conventions/security.md#화면 쪽",
+      "reason": "진입점은 middleware 의 searchParams.get('returnTo')(middleware.ts:20)이고 싱크는 NextResponse.redirect(new URL(returnTo, request.url))(:21)다. 이 분기는 session_marker 쿠키가 있고 경로가 GUEST_ROUTES(/login·/signup·/password-reset)일 때만 돈다. 마커 쿠키는 요청자가 직접 심을 수 있어 인증 조건으로 치지 않았다. 값은 싱크 전에 resolveReturnTo 를 반드시 거친다. 이 함수는 '/' 로 시작하지 않는 값과 제어 문자를 홈으로 보낸다(:12). 남은 값은 기준 출처 http://return-to.invalid 로 정규화한다(:15). 해석한 출처가 다르거나 정규화한 pathname 이 '//'·'/\\' 로 시작하면 홈으로 보낸다(:19). 돌려주는 값은 정규화한 pathname+search+hash 다(:22). 그래서 싱크에 닿는 값은 늘 '/' 하나로 시작하고 둘째 글자가 '/'·'\\' 가 아닌 경로가 되며, new URL(값, request.url) 은 요청 출처를 벗어나지 못한다. 함수 로직을 저장소 밖에서 그대로 옮겨 18개 입력을 돌렸고 외부 출처로 풀린 값은 0건이었다. 입력은 '//evil.example', '/\\evil.example', '/x/..//evil.example', '/.//evil.example', '/%2e%2e//evil.example', '/\\t/evil.example', '/#//evil.example' 등이다. 같은 함수가 app/login/page.tsx:11, app/signup/page.tsx:14, features/auth/social-login-storage.ts:57 의 되돌림 값도 만든다(같은 뿌리). defect-hunter 가 빌드본에 마커 쿠키를 싣고 114건을 시험해 LEAKS 0 이라고 보고한 것(_workspace/14_defect_report.md:256, :296)과도 맞는다.",
+      "unverified": "이 수정을 붙잡는 자동 시험이 없다. e2e/ 에서 'evil'·'maxRedirects' 로 찾은 결과가 0건이다(_workspace/04_audit_report.md R1). 그래서 :22 가 raw 를 그대로 돌려주는 모양으로 되돌아가도 게이트가 잡지 못한다. 실행 중인 서버에서의 리다이렉트 결과는 이번에 직접 실행해 확인하지 않았고 defect-hunter 의 실행 기록에 기댔다.",
+      "fix": "소스 수정은 필요하지 않다. 회귀를 막는 시험을 더한다. e2e/layout.spec.ts 의 returnTo 시험 옆에 시험 하나를 두고, session_marker 쿠키를 심은 뒤 page.request.get(..., { maxRedirects: 0 }) 으로 Location 헤더를 확인한다.",
+      "test": "session_marker 쿠키를 싣고 '/login?returnTo=//evil.example', '/login?returnTo=/x/..//evil.example', '/signup?returnTo=/\\evil.example' 을 요청하면 Location 이 '/' 여야 한다(외부 출처면 실패). '/login?returnTo=/invite/abc?a=1' 은 '/invite/abc?a=1' 로 가야 한다.",
+      "reviewer": "nextjs-security-reviewer"
+    },
+    {
+      "id": "52448d7512ced638",
+      "proposal": "오탐",
+      "severity": "medium",
+      "evidence": [
+        "middleware.ts:29-31",
+        "middleware.ts:13-16",
+        "features/auth/constants.ts:28",
+        "features/auth/constants.ts:31",
+        "features/auth/return-to.ts:25-27",
+        "constants/routes.ts:4-22"
+      ],
+      "basis": "claude_docs/conventions/security.md#Next.js 서버·클라이언트 데이터 경계",
+      "reason": "matcher 가 빼는 경로는 '/' 바로 뒤의 _next/static, _next/image, favicon.ico, design/ 넷뿐이다(middleware.ts:30). 앞 셋은 Next 의 정적 자산이고, /design/ 은 public/design 의 SVG·이미지 자산이다. app/ 아래에는 design 라우트가 없다. middleware 가 보호하는 경로는 '/', '/invite/code', '/clubs/' 로 시작하는 경로(/clubs/new, /clubs/me, /clubs/[clubId])다(constants.ts:28, :31). 이 경로들은 모두 빼는 경로와 겹치지 않으므로 matcher 가 덮는다. 부정 전방 탐색은 경로 맨 앞에만 걸린다. 그래서 /designer 처럼 'design/' 로 시작하지 않는 경로나 /clubs/design/ 처럼 중간에 든 경로는 빠지지 않는다. 빼는 경로에서는 x-session-marker 요청 헤더를 덮어쓰지 않는다(:24-25). 하지만 이 경로들은 정적 파일만 내리고, 그 헤더를 읽는 서버 컴포넌트(app/invite/[inviteLinkToken]/page.tsx:13)가 돌지 않으므로 영향이 없다. 이 middleware 는 마커 쿠키가 있는지만 보는 1차 판정(:7)이다. 실제 데이터 접근은 쿠키를 받는 백엔드 API 가 판정한다.",
+      "unverified": "백엔드 API 가 세션을 확인하는지는 다른 저장소(../be)라 따라가지 않았다. 다만 이 탐지의 판정(matcher 가 보호 경로를 빼는가)에는 필요하지 않다.",
+      "fix": "",
+      "test": "session_marker 쿠키 없이 /clubs/me, /clubs/new, /invite/code, / 를 요청하면 307 /login?returnTo=... 이어야 한다. /design/icon-bell.svg 는 200 이어야 한다.",
+      "reviewer": "nextjs-security-reviewer"
+    },
+    {
+      "id": "cb2bdd0b39b497f4",
+      "proposal": "오탐",
+      "severity": "medium",
+      "evidence": [
+        "shared/lib/kakao/kakao-share.ts:6-7",
+        "shared/lib/kakao/kakao-share.ts:41-45",
+        "shared/lib/kakao/kakao-share.ts:52-61",
+        "claude_docs/project.md:76",
+        "claude_docs/project.md:84",
+        "claude_docs/decisions/0127-fe-kakao-javascript-key-env-name-exception.md:17",
+        "claude_docs/decisions/0127-fe-kakao-javascript-key-env-name-exception.md:39"
+      ],
+      "basis": "claude_docs/conventions/security.md#Next.js 서버·클라이언트 데이터 경계",
+      "reason": "이 값은 브라우저의 Kakao.init 에만 쓰인다(kakao-share.ts:45). 카카오 JavaScript SDK 는 브라우저에서 초기화하도록 공개 키를 발급하므로, 이름에 KEY 가 들었어도 번들에 들어가는 것이 정상 용도다. 규칙의 권장 조치도 '공개용으로 발급한 키라면 오탐으로 확정'이다. 규약 예외 등재는 세 자리가 모두 있다. ADR 0127 은 수용 상태다. project.md 의 '## 규약 예외' 에 행이 있다(:84). 코드 바로 위 줄(kakao-share.ts:6)에 CONVENTION-EXCEPTION: ADR 0127 표기가 있다. 추적되는 파일에는 값이 없다. git grep 결과 이 이름은 project.md 에만 나오고, 커밋된 .env.development 에도 없다.",
+      "unverified": "실제로 넣는 값이 JavaScript 키인지는 확인하지 않았다. Admin 키나 REST API 키였다면 비밀이 번들에 실린다. 카카오 콘솔에서 Web 플랫폼 도메인을 제한했는지도 확인하지 않았다. 둘 다 저장소 밖(.env.local, 배포 빌드 변수, 카카오 콘솔)에 있고 값은 읽지 않았다.",
+      "fix": "",
+      "test": "",
+      "reviewer": "nextjs-security-reviewer"
+    }
+  ]
+}

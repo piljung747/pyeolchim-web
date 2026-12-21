@@ -1,15 +1,20 @@
 import { randomUUID } from 'node:crypto';
 
-import { expect, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 import { buildTestAccount, signupWithEmailThroughScreen, type E2eAccount } from './account';
 import { isPost } from './backend';
+import { waitForHydration } from './hydration';
 
 const API_PATH = {
   SIGNUP: '/v1/auth/signup',
   LOGIN: '/v1/auth/login',
   CLUBS: '/v1/clubs',
 } as const;
+
+const CLUB_HOME_PATH_PATTERN = /^\/clubs\/(\d+)$/;
+
+export const CLUB_INTRODUCTION = '한 달에 네 권, 소설 위주로 읽고 수요일 밤에 만나 이야기해요.';
 
 export interface ClubTestAccount {
   account: E2eAccount;
@@ -64,4 +69,86 @@ export async function registerClubsByApi(page: Page, testAccount: ClubTestAccoun
     });
     expect(response.status(), `모임 ${index} 만들기 응답`).toBe(200);
   }
+}
+
+export interface ClubRegisterInput {
+  clubName: string;
+  visibility: '공개' | '비공개';
+  joinApprovalEnabled?: boolean;
+  maxMemberCount?: number;
+  introduction?: string;
+  region?: boolean;
+  regularSchedule?: boolean;
+  openChatUri?: string;
+}
+
+export interface RegisteredClub {
+  clubId: number;
+  clubName: string;
+  requestBody: {
+    sidoName: string | null;
+    sigunguName: string | null;
+    openChatUri: string | null;
+    maxMemberCount: number;
+    joinApprovalEnabled: boolean;
+  };
+}
+
+async function chooseOption(page: Page, combobox: Locator, optionName: string): Promise<void> {
+  await combobox.click();
+  await page.getByRole('option', { name: optionName, exact: true }).click();
+  await expect(combobox).toHaveText(optionName);
+}
+
+// 지역 목록은 서버가 정한다. 어떤 지역이 있는지 지어내지 않도록 목록의 첫 시·도와 그 첫 구·군을 고른다
+async function chooseFirstRegion(page: Page, main: Locator): Promise<void> {
+  for (const name of ['시·도', '구·군']) {
+    const combobox = main.getByRole('combobox', { name });
+    await combobox.click();
+    const optionName = (await page.getByRole('option').first().textContent())?.trim() ?? '';
+    await page.getByRole('option', { name: optionName, exact: true }).click();
+    await expect(combobox).toHaveText(optionName);
+  }
+}
+
+// 초대 흐름은 모임 만들기 직후의 공유 팝업에서 시작하므로 만들기 API 가 아니라 화면으로 만든다. 끝나면 모임 홈에 공유 팝업이 떠 있다
+export async function registerClubThroughScreen(page: Page, input: ClubRegisterInput): Promise<RegisteredClub> {
+  const isPublic = input.visibility === '공개';
+  await page.goto('/clubs/new');
+  await waitForHydration(page);
+  const main = page.getByRole('main');
+  await expect(main.getByRole('heading', { name: '모임 만들기', level: 1 })).toBeVisible();
+
+  if (isPublic) await main.getByRole('radio', { name: /^공개/ }).click();
+  await main.getByRole('textbox', { name: '모임 이름' }).fill(input.clubName);
+  const introduction = input.introduction ?? (isPublic ? CLUB_INTRODUCTION : undefined);
+  if (introduction !== undefined) await main.getByRole('textbox', { name: '소개' }).fill(introduction);
+  if (input.region ?? isPublic) await chooseFirstRegion(page, main);
+  if (input.regularSchedule) {
+    await main.getByRole('radio', { name: '매주', exact: true }).click();
+    await chooseOption(page, main.getByRole('combobox', { name: '요일' }), '수요일');
+    await chooseOption(page, main.getByRole('combobox', { name: '시작 시간' }), '오후 7:30');
+    await chooseOption(page, main.getByRole('combobox', { name: '끝 시간' }), '오후 9:30');
+  }
+  if (input.maxMemberCount !== undefined) {
+    await main.getByRole('textbox', { name: '모임 정원' }).fill(String(input.maxMemberCount));
+  }
+  if (input.joinApprovalEnabled && !isPublic) {
+    const joinApproval = main.getByRole('switch', { name: '가입 승인' });
+    await joinApproval.click();
+    await expect(joinApproval).toBeChecked();
+  }
+  if (input.openChatUri !== undefined) {
+    await main.getByRole('textbox', { name: '오픈채팅 링크 (선택)' }).fill(input.openChatUri);
+  }
+
+  const request = page.waitForRequest(
+    (sent) => sent.method() === 'POST' && new URL(sent.url()).pathname === API_PATH.CLUBS
+  );
+  const response = page.waitForResponse((received) => isPost(received, API_PATH.CLUBS));
+  await main.getByRole('button', { name: '모임 만들기', exact: true }).click();
+  expect((await response).status(), '모임 만들기 응답').toBe(200);
+  await expect(page).toHaveURL((url) => CLUB_HOME_PATH_PATTERN.test(url.pathname));
+  const clubId = Number(CLUB_HOME_PATH_PATTERN.exec(new URL(page.url()).pathname)![1]);
+  return { clubId, clubName: input.clubName, requestBody: (await request).postDataJSON() as RegisteredClub['requestBody'] };
 }

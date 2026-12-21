@@ -2,9 +2,10 @@ import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import type { ClubImageFieldKey } from '@/services/club';
 
 import { CLUB_IMAGE_FIELD_KEY_LIST, CLUB_REGISTER_TEXT } from '../constants';
-import type { ClubImageFieldKey, ClubImageFieldsProps } from '../types';
+import type { ClubImageFieldsProps } from '../types';
 
 const LABEL_ID = 'club-register-image-label';
 

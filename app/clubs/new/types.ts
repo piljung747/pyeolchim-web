@@ -2,6 +2,7 @@ import type {
   ClubFieldErrorKey,
   ClubFieldErrorMessages,
   ClubImage,
+  ClubImageFieldKey,
   ClubVisibility,
   DayOfWeek,
   MeetingMethod,
@@ -31,8 +32,6 @@ export interface ClubRegisterFormState {
   endTm: string | null;
   defaultPlace: string;
 }
-
-export type ClubImageFieldKey = 'representativeImage' | 'coverImage';
 
 export interface ClubImageFieldValue {
   value: ClubImage;

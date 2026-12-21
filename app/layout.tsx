@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 
 import { AppFooter } from '@/components/common/app-footer/app-footer';
+import { AppFrame } from '@/components/common/app-frame/app-frame';
 import { AppHeader } from '@/components/common/app-header/app-header';
 import { OfflineBanner } from '@/components/common/offline-banner/offline-banner';
 
@@ -30,10 +31,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ko" className={pretendard.variable}>
       <body className={styles.body}>
         <Providers>
-          <AppHeader />
-          <OfflineBanner />
-          <div className={styles.main}>{children}</div>
-          <AppFooter />
+          <AppFrame header={<AppHeader />} footer={<AppFooter />}>
+            <OfflineBanner />
+            <div className={styles.main}>{children}</div>
+          </AppFrame>
         </Providers>
       </body>
     </html>

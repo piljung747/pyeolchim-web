@@ -1,0 +1,41 @@
+{
+  "_형식": "벤치마크 Run 한 건 (ADR 0023·0059). 케이스 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 한 파일이 Run 하나다 — benchmark-ledger.sh new 가 ts·author 를 채워 만든다. Run 순번은 파일 이름 순서에서 파생하므로 적지 않는다. 모르는 값은 null 로 둔다. escaped_defects 는 게이트가 못 본 결함의 사후 기록이다(스펙 0016·이슈 #57) — 결함을 **만든 run** 에 소급해 {issue, desc, found} 원소를 붙인다(수집 지점: 오케스트레이터 Phase 3 이슈 초안). Score 에는 반영하지 않는다 — 결정론 파생(ADR 0037)을 지키고 렌더러가 별도 열로 보인다. 필드 부재는 미기록, [] 는 '기록했고 없음' 이다. missed_steps 와 rework_rounds 는 절차 감축의 전후 비교 축이다(스펙 0022) — missed_steps 는 그 실행에서 **실제로 건너뛰어진 필수 단계**를 {step, where, detail} 로 적고, rework_rounds 는 **같은 자리를 다시 고친 회차**를 {what, gate, why} 로 적는다. 둘 다 escaped_defects 와 같은 규율이며 Score 에는 반영하지 않는다. overall_score 와 judged_gates(게이트 6종 중 pass·fail 로 판정된 수)는 채점기가 채운다. unrun 은 분모에서 빠지므로 Score 는 judged_gates 와 함께 읽는다(스펙 0211).",
+  "author": "piljung7477",
+  "ts": "2026-12-21T12:54:46+0900",
+  "mode": "front-dev-team (fullstack-dev-team 하위 FE 트랙)",
+  "model": "claude-opus-5-5",
+  "start_commit": "70b3ca0",
+  "harness_rev": "1d1c042e",
+  "overall_score": 67,
+  "judged_gates": 3,
+  "duration_ms": null,
+  "tokens": {
+    "input": null,
+    "output": null
+  },
+  "human_interventions": 0,
+  "changed_files": 66,
+  "results": {
+    "build": "pass",
+    "test": "unrun",
+    "contract_check": "unrun",
+    "convention_check": "pass",
+    "regression_check": "unrun",
+    "machine_gate": "fail"
+  },
+  "fail_reason": "fe-check FAIL 2건(슬라이스 밖 미추적 .agents/skills/dev-docs/assets/*.js 의 innerHTML·postMessage), design-check FAIL 4건(범위 밖 /login·/signup·/password-reset 렌더가 소스보다 낡음), security-check FAIL 1건(middleware.ts:21 next-open-redirect, resolveReturnTo 로 검증하는 자리이며 판정은 사람 몫)",
+  "escaped_defects": [],
+  "missed_steps": [],
+  "rework_rounds": [
+    {
+      "what": "공유 팝업 다시 열림·계정 전환 캐시(ADR 0128)·caption 글자 크기 tailwind-merge·결과 모름 재확인(R-2)·middleware 되돌림",
+      "gate": "defect-hunter·convention-auditor·design-comparer",
+      "why": "결함 경고 3·미확정 2, 감사 경고 5, Figma 주요"
+    },
+    {
+      "what": "초대 페이지 [참여하기] 문서 이동, resolveReturnTo 정규화 뒤 판정(오픈 리다이렉트), 역할 배지 높이 20, 이름 3개",
+      "gate": "defect-hunter·design-comparer·naming-guardian",
+      "why": "재판정 1차 경고 1 + 새 오픈 리다이렉트(재작업 1회차가 연 경로), Figma 주요 M-1, 이름 판정 138·139"
+    }
+  ]
+}

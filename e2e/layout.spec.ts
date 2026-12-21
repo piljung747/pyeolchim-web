@@ -244,9 +244,10 @@ test('아직 없는 화면으로 가는 링크는 비활성이다', async ({ pag
   if (missing !== null) return markPartUnjudged(testInfo, `${missing} — 로그인 뒤 헤더·프로필 메뉴 미판정`);
   const { nickname } = await loginAsSeed(page, readSeedAccount()!);
   const header = page.getByRole('banner');
-  for (const name of ['홈', '찾기', '모임', '내 기록']) {
+  for (const name of ['홈', '찾기', '내 기록']) {
     await expectDisabledLink(page, header.getByRole('link', { name }));
   }
+  await expect(header.getByRole('link', { name: '모임', exact: true })).toHaveAttribute('href', '/clubs/me');
   const bell = header.getByRole('button', { name: '알림' });
   await expect(bell).toHaveAttribute('aria-disabled', 'true');
   await expectNoNavigationOnClick(page, bell);

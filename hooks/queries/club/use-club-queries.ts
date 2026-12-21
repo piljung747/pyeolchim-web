@@ -2,11 +2,24 @@ import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from '
 import { useEffect, useState } from 'react';
 
 import {
+  CLUB_ERROR_CODE,
+  cancelInviteCode,
+  confirmInviteCode,
   getClub,
+  getClubInvite,
+  getErrorCode,
+  getInviteCodes,
+  getInviteLink,
   getMyClubParticipation,
+  getMyClubs,
+  getPublicClubInvite,
   getRegions,
   getRegularScheduleNextDts,
+  joinClubByInviteCode,
+  joinClubByInviteLink,
   registerClub,
+  registerInviteCode,
+  type InviteJoinResponse,
   type RegularScheduleNextDtParams,
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
@@ -27,6 +40,39 @@ export const myClubParticipationQueryOptions = () =>
     queryFn: getMyClubParticipation,
   });
 
+export const myClubsQueryOptions = () =>
+  queryOptions({
+    queryKey: queryKeys.club.myClubs(),
+    queryFn: getMyClubs,
+  });
+
+// 없는 링크(200004)는 다시 물어도 같고, 인증 조회의 401 은 화면이 공개 조회로 바꿔 부르므로 재시도하지 않는다
+export const publicClubInviteQueryOptions = (inviteLinkToken: string) =>
+  queryOptions({
+    queryKey: queryKeys.club.publicInvite(inviteLinkToken),
+    queryFn: () => getPublicClubInvite(inviteLinkToken),
+    retry: false,
+  });
+
+export const clubInviteQueryOptions = (inviteLinkToken: string) =>
+  queryOptions({
+    queryKey: queryKeys.club.invite(inviteLinkToken),
+    queryFn: () => getClubInvite(inviteLinkToken),
+    retry: false,
+  });
+
+export const inviteLinkQueryOptions = (clubId: number) =>
+  queryOptions({
+    queryKey: queryKeys.club.inviteLink(clubId),
+    queryFn: () => getInviteLink(clubId),
+  });
+
+export const inviteCodesQueryOptions = (clubId: number) =>
+  queryOptions({
+    queryKey: queryKeys.club.inviteCodes(clubId),
+    queryFn: () => getInviteCodes(clubId),
+  });
+
 export const regionsQueryOptions = () =>
   queryOptions({
     queryKey: queryKeys.club.regions(),
@@ -41,7 +87,20 @@ export const regularScheduleNextDtsQueryOptions = (params: RegularScheduleNextDt
 
 export const useClub = (clubId: number) => useQuery(clubQueryOptions(clubId));
 
-export const useMyClubParticipation = () => useQuery(myClubParticipationQueryOptions());
+export const useMyClubParticipation = (options: { enabled?: boolean } = {}) =>
+  useQuery({ ...myClubParticipationQueryOptions(), enabled: options.enabled ?? true });
+
+export const useMyClubs = () => useQuery(myClubsQueryOptions());
+
+export const usePublicClubInvite = (inviteLinkToken: string, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...publicClubInviteQueryOptions(inviteLinkToken), enabled: options.enabled ?? true });
+
+export const useClubInvite = (inviteLinkToken: string, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...clubInviteQueryOptions(inviteLinkToken), enabled: options.enabled ?? true });
+
+export const useInviteLink = (clubId: number) => useQuery(inviteLinkQueryOptions(clubId));
+
+export const useInviteCodes = (clubId: number) => useQuery(inviteCodesQueryOptions(clubId));
 
 export const useRegions = () => useQuery(regionsQueryOptions());
 
@@ -67,6 +126,61 @@ export const useRegisterClub = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: registerClub,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.club.myParticipation() }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.club.myParticipation() }),
+      ]),
+  });
+};
+
+const useInvalidateAfterJoin = () => {
+  const queryClient = useQueryClient();
+  return ({ clubId }: InviteJoinResponse) =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.myParticipation() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
+    ]);
+};
+
+export const useJoinClubByInviteLink = () => {
+  const invalidateAfterJoin = useInvalidateAfterJoin();
+  return useMutation({ mutationFn: joinClubByInviteLink, onSuccess: invalidateAfterJoin });
+};
+
+export const useConfirmInviteCode = () => useMutation({ mutationFn: confirmInviteCode });
+
+export const useJoinClubByInviteCode = () => {
+  const invalidateAfterJoin = useInvalidateAfterJoin();
+  return useMutation({ mutationFn: joinClubByInviteCode, onSuccess: invalidateAfterJoin });
+};
+
+export const useRegisterInviteCode = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: registerInviteCode,
+    onSuccess: (_data, clubId) => queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) }),
+  });
+};
+
+// 이미 쓴(200006)·끝난(200007) 코드는 실패 문구가 새 목록(쓴 사람 닉네임)을 읽으므로 화면의 실패 처리보다 먼저 다시 받는다
+const INVITE_CODES_STALE_ERROR_CODE_LIST: readonly string[] = [
+  CLUB_ERROR_CODE.INVITE_CODE_USED,
+  CLUB_ERROR_CODE.INVITE_CODE_EXPIRED,
+];
+
+export const useCancelInviteCode = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: cancelInviteCode,
+    onSuccess: (_data, { clubId }) => queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) }),
+    onError: (error, { clubId }) => {
+      const code = getErrorCode(error);
+      if (code === null || !INVITE_CODES_STALE_ERROR_CODE_LIST.includes(code)) return;
+      return queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) });
+    },
   });
 };
