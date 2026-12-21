@@ -41,6 +41,10 @@ pyeolchim-web/
 |---|---|---|---|
 | `/clubs/new` | `ROUTES.CLUB_REGISTER` | 모임 만들기 | 스펙 0009 |
 | `/clubs/[clubId]` | `ROUTES.CLUB_HOME(clubId)` | 최소 모임 홈 | 스펙 0009 |
+| `/clubs/[clubId]/meetings` | `ROUTES.MEETINGS(clubId)` | SC-007 회차 목록 | 스펙 0011. 모임원만 본다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
+| `/clubs/[clubId]/meetings/new` | `ROUTES.MEETING_REGISTER(clubId)` | SC-008 회차 만들기 | 스펙 0011. 모임 관리자만 연다 |
+| `/clubs/[clubId]/meetings/[meetingId]` | `ROUTES.MEETING(clubId, meetingId)` | SC-009 회차 상세(768 미만은 SC-010) | 스펙 0011. 모임원만 본다 |
+| `/clubs/[clubId]/meetings/[meetingId]/edit` | `ROUTES.MEETING_UPDATE(clubId, meetingId)` | 회차 수정(SC-008 틀, 취소 알럿 SC-008-A01) | 스펙 0011. 모임 관리자만 연다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
 | `/invite/code` | `ROUTES.INVITE_CODE` | SC-002 코드로 옴 | 스펙 0010. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다. 코드는 주소에 싣지 않는다 |
 
@@ -67,6 +71,7 @@ pyeolchim-web/
 - `tus-js-client` `4.3.1` (MIT) · 모임 이미지 올리기의 TUS 클라이언트 (ADR 0119)
 - `heic-to` `1.6.7` (LGPL-3.0) · HEIC 디코더. 상용 배포 허용과 고지 위치는 요청자가 정한다 (ADR 0119)
 - 카카오 JavaScript SDK `2.8.5` (Apache-2.0) · CDN 스크립트를 `integrity` 와 함께 공유 팝업이 열릴 때 불러온다. npm 의존성이 아니다 (ADR 0126)
+- 모바일 모양 중단점은 768 이고 Tailwind `md` 와 같다. 768 미만이 모바일, 이상이 웹이다. 768 은 디자인이 정하지 않은 임의 결정이고 태블릿은 범위 밖이다 (스펙 0011, 선언 자리는 `context.md` Open questions)
 - 응답 봉투는 제공 측 `@DatauApiResponse` 를 그대로 안다 (`code`/`message`/`data`/`errors`)
 
 ## 환경변수
@@ -119,6 +124,8 @@ pyeolchim-web/
 | `/signup` | `2415-19424` | SC-C06 회원가입 · `디자인/SC-C06` · 프레임 1920x1312 · 참조 `signup.png` |
 | `/password-reset` | `2415-19540` | SC-C07 비밀번호 재설정 · `디자인/SC-C07` · 프레임 1920x1029 · 참조 `password-reset.png` (스펙 0008) |
 | `/clubs/new` | `2428-952` | SC-004 모임 만들기 · `디자인/SC-004` · 프레임 1920x2646 · 참조 `club-create.png` · M `2437-1647` 375x2968 (스펙 0009, 라우트 확정 `ROUTES.CLUB_REGISTER`) |
+| `/clubs/new` | `2653-30890` | SC-004 모임 형태 묶음(웹) · 프레임 1920x2646 · `디자인/SC-004` 안의 `web-field-group-1` 인스턴스(묶음 920 · 116) · 참조 `club-create.png` 안의 같은 자리 (스펙 0011, 정기 · 한 번 모임 고르기) |
+| `/clubs/new` | `2653-30924` | SC-004 모임 형태 묶음(모바일) · 프레임 375x2968 · `디자인/SC-004 · 모바일` 안의 `field-group`(묶음 335 · 134) · 참조 `club-create__mobile.png` 안의 같은 자리, 모바일 프레임은 `2437-1647` (스펙 0011) |
 | `/clubs/new` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 팝업은 화면 세로 가운데, 12_design_spec K34) · 참조 `club-image-picker.png` (스펙 0009, 라우트 확정, 커버 팝업이 열린 상태로 렌더) |
 | `/clubs/new` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, K34) · 참조 `club-image-crop.png` (스펙 0009, 라우트 확정, 커버 팝업 자르기 상태로 렌더) |
 | `/clubs/[clubId]` | `2461-3046` | SC-004-P01 초대 링크 · 코드 공유 팝업 · `디자인/SC-004-P01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 팝업은 화면 세로 가운데, 12_design_spec K34) · 참조 `invite-share.png` (스펙 0010, 라우트 확정 `ROUTES.CLUB_HOME`, 가입 승인을 끈 비공개 모임을 만든 직후 팝업이 열린 상태로 렌더) |
@@ -126,7 +133,20 @@ pyeolchim-web/
 | `/clubs/me` | `2417-70068` | SC-027 내 모임 · `디자인/SC-027` · 프레임 1920x696 · 참조 `my-clubs.png` (스펙 0010, 라우트 확정 `ROUTES.MY_CLUBS`) |
 | `/clubs/me` | `2417-70194` | SC-027 내 모임 빈 상태 · `디자인/SC-027 · 처음` · 프레임 1920x1024 · 참조 `my-clubs-empty.png` (스펙 0010, 라우트 확정 `ROUTES.MY_CLUBS`) |
 | `/clubs/me` | `2417-70312` | SC-027-P01 코드로 참여 팝업 · `디자인/SC-027-P01` · 프레임 1920x870(팝업은 화면 세로 가운데, 12_design_spec K50) · 참조 `invite-code-enter.png` (스펙 0010, 라우트 확정 `ROUTES.MY_CLUBS`, 내 모임에서 팝업을 연 상태로 렌더) |
+| `/clubs/me` | `2436-1464` | SC-027 group-card '다음 모임' 줄 · `디자인/SC-027` 안의 줄 · 참조 `my-clubs.png` 안의 같은 자리 (스펙 0011, 정기 일정 줄 아래에 더한다) |
 | `/invite/[inviteLinkToken]` | `2533-16526` | SC-002 초대 페이지 · `디자인/SC-002` · 프레임 375x812 · 참조 `invite.png` (스펙 0010, 라우트 확정 `ROUTES.INVITE(token)`. Figma 링크 예시의 `/i/` 짧은 경로와 다른 것은 알려진 차이(K66). 375 보다 넓은 화면은 375 열을 가운데에 두고 양옆 bg/subtle) |
+| `/invite/[inviteLinkToken]` | `2533-16575` | SC-002 다음 모임 카드 · `디자인/SC-002` 안의 카드 · 참조 `invite.png` 안의 같은 자리 (스펙 0011, 표지 64x92 · 책 제목 · 저자 · 일시와 지역. 다음 회차가 없으면 0010 의 빈 상자) |
+| `/clubs/[clubId]/meetings` | `2469-3107` | SC-007 회차 목록 [예정] · `디자인/SC-007` · 프레임 1920x938 · 참조 `meeting-list.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings` | `2469-3281` | SC-007 회차 목록 [지난 회차] · `디자인/SC-007 · 지난 회차` · 프레임 1920x1911 · 참조 `meeting-list-past.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/new` | `2474-3761` | SC-008 회차 만들기 · `디자인/SC-008` · 프레임 1920x1724 · 참조 `meeting-create.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/new` | `2480-4401` | SC-008-P01 책 찾기 팝업 · `디자인/SC-008-P01` · 대조 1920x1068(위쪽을 자름, K34) · 참조 `book-search.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/new` | `2480-4492` | SC-008-P01 직접 입력 · `디자인/SC-008-P01 · 직접 입력` · 대조 1920x1068(K34) · 참조 `book-search-manual.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]/edit` | `2477-4450` | SC-008-A01 회차 취소 알럿 · `디자인/SC-008-A01` · 대조 1920x1068(K34, 알럿은 세로 가운데 K83) · 참조 `meeting-cancel-alert.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2481-4823` | SC-009 회차 상세 · `디자인/SC-009` · 프레임 1920x1500 · 참조 `meeting-detail.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2484-5345` | SC-009 시작 뒤 · `디자인/SC-009 · 끝남` · 프레임 1920x1761 · 참조 `meeting-detail-ended.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2484-5581` | SC-009 취소됨 · `디자인/SC-009 · 취소됨` · 프레임 1920x1615 · 참조 `meeting-detail-canceled.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2534-16580` | SC-010 회차 상세 모바일 · `디자인/SC-010` · 프레임 375x812 · 참조 `meeting-detail__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2534-16682` | SC-010 시작 뒤 모바일 · `디자인/SC-010 · 끝남` · 프레임 375x812 · 참조 `meeting-detail-ended__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 
 ### 공통 요소 ↔ 노드
 
@@ -154,6 +174,7 @@ pyeolchim-web/
 | `SettingCard` | `2653-31267` | Code Connect `components/common/setting-card/setting-card.figma.ts` |
 | `SettingRow` | `2653-31223` | Code Connect `components/common/setting-card/setting-row.figma.ts` |
 | `ImageOption` | `2495-9626` | Code Connect `components/common/image-option/image-option.figma.ts` |
+| `SocialButton` | `2463-2909` | Code Connect `components/common/social-button/social-button.figma.ts`. 로그인 · 초대 공유 팝업 · 회차 옆 패널이 쓴다(스펙 0011) |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.
 추출은 메인/오케스트레이터 단계에서 하고 **확정 텍스트로 하달한다** (로스터 서브에이전트는

@@ -1,0 +1,152 @@
+import type { ComponentProps, ReactNode } from 'react';
+
+import type { useRegisterMeeting, useUpdateMeeting } from '@/hooks/queries/club/use-meeting-queries';
+import type {
+  BookItemResponse,
+  ClubType,
+  MeetingFieldErrorKey,
+  MeetingFieldErrorMessages,
+  MeetingFormResponse,
+  MeetingMethod,
+  MeetingResponse,
+  PresenterCandidateResponse,
+} from '@/services/club';
+
+export type MeetingFormVariant = 'register' | 'update';
+
+// 칸에 보이는 그대로의 값이다. 책의 표지·출판사·출간년은 미리보기에만 쓰고 요청 본문에 싣지 않는다
+export interface MeetingFormState {
+  book: BookItemResponse | null;
+  dt: string | null;
+  startTm: string | null;
+  endTm: string | null;
+  meetingMethod: Exclude<MeetingMethod, 'BOTH'>;
+  place: string;
+  onlineUri: string;
+  maxAttendeeCount: string;
+  isMaxAttendeeCountUnlimited: boolean;
+  rsvpDeadlineDt: string | null;
+  rsvpDeadlineTm: string | null;
+  presenterAccountId: number | null;
+  notice: string;
+}
+
+interface MeetingFormBaseProps {
+  clubId: number;
+  title: string;
+  meetingForm: MeetingFormResponse;
+  // 마운트 때 한 번만 읽는다. 재조회가 일어나도 편집 중인 값을 덮지 않는다
+  initial: MeetingFormState;
+  cancelHref: string;
+  footer?: ReactNode;
+  // 저장 요청이 권한(200014·900005)으로 거부됐다. content 가 모임 조회를 다시 받아 권한 화면으로 바꾼다
+  onForbidden: () => void;
+  // 서버 거부를 칸 검사로 설명하지 못했다. 그 사이 발제자 후보가 떠났을 수 있어 입력 화면 정보를 다시 받는다
+  onMeetingFormStale: () => void;
+}
+
+export type MeetingFormProps = MeetingFormBaseProps &
+  (
+    | {
+        variant: 'register';
+        meetingRegisterReqId: string;
+        registerMutation: ReturnType<typeof useRegisterMeeting>;
+      }
+    | {
+        variant: 'update';
+        meeting: MeetingResponse;
+        updateMutation: ReturnType<typeof useUpdateMeeting>;
+        // 200018 문구의 참석 수는 지금 값이어야 해서 상세를 다시 받는다. 받지 못하면 가진 값을 돌려준다
+        refetchMeeting: () => Promise<MeetingResponse | undefined>;
+        onMeetingNotFound: () => void;
+        onMeetingNotUpdatable: () => void;
+      }
+  );
+
+export interface MeetingFormViewProps {
+  title: string;
+  variant: MeetingFormVariant;
+  form: MeetingFormState;
+  clubType: ClubType;
+  maxMemberCount: number;
+  presenterCandidateList: PresenterCandidateResponse[];
+  today: string;
+  fieldErrors: MeetingFieldErrorMessages;
+  sameTmMeetingNo: number | null;
+  isInputDisabled: boolean;
+  isSubmittable: boolean;
+  isSubmitting: boolean;
+  submitReason: string | null;
+  cancelHref: string;
+  footer?: ReactNode;
+  onFormChange: (patch: Partial<MeetingFormState>) => void;
+  onFieldTouch: (fieldKey: MeetingFieldErrorKey) => void;
+  onBookSearchClick: () => void;
+  onSubmit: () => void;
+}
+
+export interface BookFieldProps {
+  book: BookItemResponse | null;
+  errorMessage?: string;
+  errorMessageId: string;
+  disabled: boolean;
+  onSearchClick: () => void;
+  'aria-labelledby': string;
+}
+
+export interface BookRowProps {
+  book: BookItemResponse;
+  onSelect: (book: BookItemResponse) => void;
+}
+
+export interface BookSearchDialogProps {
+  onSelect: (book: BookItemResponse) => void;
+  onClose: () => void;
+}
+
+export interface MonthCalendarProps {
+  value: string | null;
+  today: string;
+  onValueChange: (dt: string) => void;
+}
+
+export interface MeetingDtTriggerProps extends ComponentProps<'button'> {
+  placeholder: string;
+  text: string | null;
+}
+
+export interface MeetingDtFieldProps {
+  id: string;
+  value: string | null;
+  today: string;
+  disabled: boolean;
+  'aria-invalid': boolean;
+  'aria-describedby'?: string;
+  onValueChange: (dt: string) => void;
+  onClose: () => void;
+}
+
+export interface MeetingTmSelectProps {
+  id?: string;
+  value: string | null;
+  placeholder: string;
+  disabled?: boolean;
+  className?: string;
+  'aria-label'?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+  onValueChange: (tm: string) => void;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export interface MeetingRsvpDeadlineFieldProps {
+  id: string;
+  dt: string | null;
+  tm: string | null;
+  today: string;
+  disabled: boolean;
+  'aria-invalid': boolean;
+  'aria-describedby'?: string;
+  onChange: (patch: Pick<Partial<MeetingFormState>, 'rsvpDeadlineDt' | 'rsvpDeadlineTm'>) => void;
+  onClose: () => void;
+}

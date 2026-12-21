@@ -7,6 +7,7 @@ import { registerClubThroughScreen, registerClubsByApi, signupClubTestAccountThr
 import { waitForHydration } from './helpers/hydration';
 import { closeInviteShareDialog } from './helpers/invite';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
+import { registerMeetingByApi, toDtText } from './helpers/meeting';
 
 const API_PATH = {
   LOGIN: '/v1/auth/login',
@@ -23,6 +24,9 @@ const TEXT = {
   CLUB_SEARCH_GUIDE: '찾기에서 같이 읽을 모임을 골라 보세요',
   LEADER: '모임장',
   PARTICIPATING_CLUB_COUNT_EXCEEDED: '모임은 10개까지 참여할 수 있어요',
+  REGULAR_CLUB: '정기',
+  ONE_TIME_CLUB: '한 번',
+  NEXT_MEETING: (dtm: string, bookTitle: string) => `다음 모임 ${toDtText(dtm, { hasDayOfWeek: true })} · ${bookTitle}`,
 } as const;
 
 const MAX_PARTICIPATING_CLUB_COUNT = 10;
@@ -66,6 +70,34 @@ test('내 모임에 참여 중인 모임이 보인다', async ({ page }, testInf
   await expect(card).toHaveAttribute('href', `/clubs/${club.clubId}`);
   await expect(card.getByText(TEXT.LEADER, { exact: true })).toBeVisible();
   await expect(main.getByText(TEXT.EMPTY_PARTICIPATING, { exact: true })).toHaveCount(0);
+});
+
+test('내 모임 카드에 다음 모임이 보이고 가까운 순으로 놓인다', async ({ page }, testInfo) => {
+  const testAccount = await signupClubTestAccountThroughScreen(page, testInfo);
+  // 서버 정렬이 없으면 들어온 순의 역순(회차 없음 → 가까운 회차 → 먼 회차)이 되도록 만드는 순서를 고른다
+  const [laterClubId] = await registerClubsByApi(page, testAccount, 1);
+  const [soonerClubId] = await registerClubsByApi(page, testAccount, 1, 'ONE_TIME');
+  const [noMeetingClubId] = await registerClubsByApi(page, testAccount, 1);
+  const later = await registerMeetingByApi(page, testAccount, laterClubId, { daysFromNow: 10, bookTitle: '먼 회차의 책' });
+  const sooner = await registerMeetingByApi(page, testAccount, soonerClubId, { daysFromNow: 3, bookTitle: '가까운 회차의 책' });
+
+  await openMyClubs(page);
+  const cardList = page.getByRole('main').getByRole('tabpanel').getByRole('link');
+  await expect(cardList).toHaveCount(3);
+  await expect(cardList.nth(0)).toHaveAttribute('href', `/clubs/${soonerClubId}`);
+  await expect(cardList.nth(1)).toHaveAttribute('href', `/clubs/${laterClubId}`);
+  await expect(cardList.nth(2)).toHaveAttribute('href', `/clubs/${noMeetingClubId}`);
+
+  await expect(
+    cardList.nth(0).getByText(TEXT.NEXT_MEETING(sooner.requestBody.startDtm, sooner.requestBody.bookTitle), { exact: true })
+  ).toBeVisible();
+  await expect(cardList.nth(0).getByText(TEXT.ONE_TIME_CLUB, { exact: true })).toBeVisible();
+  await expect(
+    cardList.nth(1).getByText(TEXT.NEXT_MEETING(later.requestBody.startDtm, later.requestBody.bookTitle), { exact: true })
+  ).toBeVisible();
+  await expect(cardList.nth(1).getByText(TEXT.REGULAR_CLUB, { exact: true })).toBeVisible();
+  await expect(cardList.nth(2).getByText(TEXT.REGULAR_CLUB, { exact: true })).toBeVisible();
+  await expect(cardList.nth(2).getByText(/^다음 모임 /)).toHaveCount(0);
 });
 
 test('10개면 모임 만들기가 비활성이다', async ({ page }, testInfo) => {

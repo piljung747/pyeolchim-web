@@ -12,7 +12,7 @@ const API_PATH = {
   CLUBS: '/v1/clubs',
 } as const;
 
-const CLUB_HOME_PATH_PATTERN = /^\/clubs\/(\d+)$/;
+export type E2eClubType = 'REGULAR' | 'ONE_TIME';
 
 export const CLUB_INTRODUCTION = '한 달에 네 권, 소설 위주로 읽고 수요일 밤에 만나 이야기해요.';
 
@@ -34,7 +34,7 @@ export async function signupClubTestAccountThroughScreen(page: Page, testInfo: T
   return { account, apiOrigin: new URL((await signupResponse).url()).origin };
 }
 
-async function loginByApi(page: Page, testAccount: ClubTestAccount): Promise<string> {
+export async function loginByApi(page: Page, testAccount: ClubTestAccount): Promise<string> {
   const response = await page.request.post(`${testAccount.apiOrigin}${API_PATH.LOGIN}`, {
     data: { email: testAccount.account.email, password: testAccount.account.password },
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
@@ -43,13 +43,21 @@ async function loginByApi(page: Page, testAccount: ClubTestAccount): Promise<str
   return ((await response.json()) as ApiEnvelope<{ accessToken: string }>).data.accessToken;
 }
 
-// 참여 수 상한을 화면으로 채우면 테스트 하나가 모임 열 개를 만드는 시간을 쓴다. 상한 판정만 보려고 만들기 API 를 직접 부른다
-export async function registerClubsByApi(page: Page, testAccount: ClubTestAccount, count: number): Promise<void> {
+// 참여 수 상한을 화면으로 채우면 테스트 하나가 모임 열 개를 만드는 시간을 쓴다. 상한 판정만 보려고 만들기 API 를 직접 부른다.
+// 만든 순서대로 모임 ID 를 돌려준다
+export async function registerClubsByApi(
+  page: Page,
+  testAccount: ClubTestAccount,
+  count: number,
+  clubType: E2eClubType = 'REGULAR'
+): Promise<number[]> {
   const accessToken = await loginByApi(page, testAccount);
+  const clubIdList: number[] = [];
   for (let index = 1; index <= count; index += 1) {
     const response = await page.request.post(`${testAccount.apiOrigin}${API_PATH.CLUBS}`, {
       data: {
         clubRegisterReqId: randomUUID(),
+        clubType,
         visibility: 'PRIVATE',
         clubName: `이투이 모임 ${index}`,
         introduction: null,
@@ -68,11 +76,15 @@ export async function registerClubsByApi(page: Page, testAccount: ClubTestAccoun
       headers: { 'X-Requested-With': 'XMLHttpRequest', Authorization: `Bearer ${accessToken}` },
     });
     expect(response.status(), `모임 ${index} 만들기 응답`).toBe(200);
+    clubIdList.push(((await response.json()) as ApiEnvelope<{ clubId: number }>).data.clubId);
   }
+  return clubIdList;
 }
 
 export interface ClubRegisterInput {
   clubName: string;
+  // 처음 값은 정기 모임이다. 한 번 모임이면 정기 일정 칸이 없으므로 regularSchedule 을 함께 주지 않는다
+  clubType?: E2eClubType;
   visibility: '공개' | '비공개';
   joinApprovalEnabled?: boolean;
   maxMemberCount?: number;
@@ -86,6 +98,8 @@ export interface RegisteredClub {
   clubId: number;
   clubName: string;
   requestBody: {
+    clubType: E2eClubType;
+    regularSchedule: unknown;
     sidoName: string | null;
     sigunguName: string | null;
     openChatUri: string | null;
@@ -111,14 +125,18 @@ async function chooseFirstRegion(page: Page, main: Locator): Promise<void> {
   }
 }
 
-// 초대 흐름은 모임 만들기 직후의 공유 팝업에서 시작하므로 만들기 API 가 아니라 화면으로 만든다. 끝나면 모임 홈에 공유 팝업이 떠 있다
+// 초대 흐름은 모임 만들기 직후의 공유 팝업에서 시작하므로 만들기 API 가 아니라 화면으로 만든다. 끝나면 정기 모임은 모임 홈에
+// 공유 팝업이 떠 있고, 한 번 모임은 팝업 없이 그 모임의 회차 만들기 주소에 있다
 export async function registerClubThroughScreen(page: Page, input: ClubRegisterInput): Promise<RegisteredClub> {
   const isPublic = input.visibility === '공개';
+  const isOneTime = input.clubType === 'ONE_TIME';
+  if (isOneTime && input.regularSchedule) throw new Error('한 번 모임에는 정기 일정 칸이 없다');
   await page.goto('/clubs/new');
   await waitForHydration(page);
   const main = page.getByRole('main');
   await expect(main.getByRole('heading', { name: '모임 만들기', level: 1 })).toBeVisible();
 
+  if (isOneTime) await main.getByRole('radio', { name: '한 번 모임', exact: true }).click();
   if (isPublic) await main.getByRole('radio', { name: /^공개/ }).click();
   await main.getByRole('textbox', { name: '모임 이름' }).fill(input.clubName);
   const introduction = input.introduction ?? (isPublic ? CLUB_INTRODUCTION : undefined);
@@ -147,8 +165,10 @@ export async function registerClubThroughScreen(page: Page, input: ClubRegisterI
   );
   const response = page.waitForResponse((received) => isPost(received, API_PATH.CLUBS));
   await main.getByRole('button', { name: '모임 만들기', exact: true }).click();
-  expect((await response).status(), '모임 만들기 응답').toBe(200);
-  await expect(page).toHaveURL((url) => CLUB_HOME_PATH_PATTERN.test(url.pathname));
-  const clubId = Number(CLUB_HOME_PATH_PATTERN.exec(new URL(page.url()).pathname)![1]);
+  const registered = await response;
+  expect(registered.status(), '모임 만들기 응답').toBe(200);
+  const { clubId } = ((await registered.json()) as ApiEnvelope<{ clubId: number }>).data;
+  const arrivalPath = isOneTime ? `/clubs/${clubId}/meetings/new` : `/clubs/${clubId}`;
+  await expect(page).toHaveURL((url) => url.pathname === arrivalPath);
   return { clubId, clubName: input.clubName, requestBody: (await request).postDataJSON() as RegisteredClub['requestBody'] };
 }

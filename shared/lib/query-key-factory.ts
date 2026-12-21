@@ -18,6 +18,17 @@ export const queryKeys = {
     publicInvite: (inviteLinkToken: string) => [...queryKeys.club.publicInviteRoot(), inviteLinkToken] as const,
     inviteRoot: () => [...queryKeys.club.all, 'invite'] as const,
     invite: (inviteLinkToken: string) => [...queryKeys.club.inviteRoot(), inviteLinkToken] as const,
+    meetingFormRoot: () => [...queryKeys.club.all, 'meetingForm'] as const,
+    meetingForm: (clubId: number) => [...queryKeys.club.meetingFormRoot(), clubId] as const,
+    // 회차 개수는 목록과 같은 때 바뀌므로 목록 뿌리 아래에 두어 한 번에 무효화한다
+    meetingsRoot: (clubId: number) => [...queryKeys.club.all, 'meetings', clubId] as const,
+    meetings: (clubId: number, meetingPeriod: string) =>
+      [...queryKeys.club.meetingsRoot(clubId), 'list', meetingPeriod] as const,
+    meetingCount: (clubId: number) => [...queryKeys.club.meetingsRoot(clubId), 'count'] as const,
+    meetingRoot: () => [...queryKeys.club.all, 'meeting'] as const,
+    meeting: (clubId: number, meetingId: number) => [...queryKeys.club.meetingRoot(), clubId, meetingId] as const,
+    booksRoot: () => [...queryKeys.club.all, 'books'] as const,
+    books: (query: string) => [...queryKeys.club.booksRoot(), query] as const,
   },
   session: {
     all: ['session'] as const,

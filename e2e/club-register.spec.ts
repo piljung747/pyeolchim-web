@@ -23,6 +23,7 @@ const TEXT = {
   REGION_REQUIRED: '모임 지역을 골라 주세요',
   MAX_MEMBER_COUNT_INVALID: '2~50명 사이로 정해 주세요',
   REGULAR_SCHEDULE_INVALID: '요일과 시간을 정해 주세요',
+  REGULAR_SCHEDULE_LEGEND: '정기 일정 (선택)',
   JOIN_APPROVAL_PUBLIC_HELP: '찾기 · 초대 링크로 온 신청은 승인해요. 초대 코드로 온 사람은 바로 들어와요',
   FILE_INVALID: '10MB 이하 JPG · PNG · HEIC 사진을 골라 주세요',
   FACE_GUIDE: '이 모임을 보는 사람에게 보여요. 얼굴이 나온 사진은 피해 주세요',
@@ -50,6 +51,7 @@ test.beforeEach(() => {
 
 const field = {
   main: (page: Page) => page.getByRole('main'),
+  clubTypeCard: (page: Page, name: '정기 모임' | '한 번 모임') => field.main(page).getByRole('radio', { name, exact: true }),
   publicCard: (page: Page) => field.main(page).getByRole('radio', { name: /^공개/ }),
   privateCard: (page: Page) => field.main(page).getByRole('radio', { name: /^비공개/ }),
   clubName: (page: Page) => field.main(page).getByRole('textbox', { name: '모임 이름' }),
@@ -555,6 +557,7 @@ test('375 폭에서 가로 스크롤이 없다', async ({ page }, testInfo) => {
   await signupClubTestAccountThroughScreen(page, testInfo);
   // 화면 위에서부터의 칸 순서다
   const orderedFieldList = (target: Page): Locator[] => [
+    field.clubTypeCard(target, '정기 모임'),
     field.publicCard(target),
     field.clubName(target),
     field.representativeImageChange(target),
@@ -621,6 +624,47 @@ test('온라인을 고르면 지역 칸이 사라진다', async ({ page }, testI
   await field.cancel(page).click();
   await expect(page).toHaveURL((url) => url.pathname === '/clubs/me');
   expect(dialogTypeList).toEqual([]);
+});
+
+test('한 번 모임을 고르면 정기 일정 칸이 사라진다', async ({ page }, testInfo) => {
+  await signupClubTestAccountThroughScreen(page, testInfo);
+  await openClubRegister(page);
+  const main = field.main(page);
+  const dayOfWeek = main.getByRole('combobox', { name: '요일' });
+
+  await expect(field.clubTypeCard(page, '정기 모임')).toBeChecked();
+  await expect(field.clubTypeCard(page, '한 번 모임')).not.toBeChecked();
+  await field.clubName(page).fill('한 권 읽는 모임');
+  await field.repeatType(page, '매주').click();
+  await chooseOption(page, dayOfWeek, '수요일');
+  await expect(field.submit(page)).toBeDisabled();
+  await expect(field.submit(page)).toHaveAccessibleDescription(TEXT.REGULAR_SCHEDULE_INVALID);
+
+  await field.clubTypeCard(page, '한 번 모임').click();
+  await expect(field.clubTypeCard(page, '한 번 모임')).toBeChecked();
+  await expect(main.getByText(TEXT.REGULAR_SCHEDULE_LEGEND, { exact: true })).toHaveCount(0);
+  await expect(field.repeatType(page, '매주')).toHaveCount(0);
+  await expect(dayOfWeek).toHaveCount(0);
+  await expect(field.submit(page)).toBeEnabled();
+
+  // 숨긴 정기 일정 값은 화면 상태에 남아 정기 모임으로 돌아오면 다시 보인다
+  await field.clubTypeCard(page, '정기 모임').click();
+  await expect(main.getByText(TEXT.REGULAR_SCHEDULE_LEGEND, { exact: true })).toBeVisible();
+  await expect(field.repeatType(page, '매주')).toBeChecked();
+  await expect(dayOfWeek).toHaveText('수요일');
+  await expect(field.submit(page)).toBeDisabled();
+
+  await field.clubTypeCard(page, '한 번 모임').click();
+  const request = page.waitForRequest(isClubRegisterRequest);
+  const registered = page.waitForResponse((response) => isPost(response, API_PATH.CLUBS));
+  await field.submit(page).click();
+  const response = await registered;
+  expect(response.status()).toBe(200);
+  const body = (await request).postDataJSON() as { clubType: string; regularSchedule: unknown };
+  expect(body.clubType).toBe('ONE_TIME');
+  expect(body.regularSchedule).toBeNull();
+  const { clubId } = ((await response.json()) as { data: { clubId: number } }).data;
+  await expect(page).toHaveURL((url) => url.pathname === `/clubs/${clubId}/meetings/new`);
 });
 
 test('모임 10개에 참여 중이면 만들기로 들어오지 못한다', async ({ page }, testInfo) => {

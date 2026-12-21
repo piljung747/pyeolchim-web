@@ -50,9 +50,11 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
     if (failedDtm > 0) showToast({ message: COMMON_MESSAGE.REQ_FAILED });
   }, [failedDtm, showToast]);
 
+  // 참여가 성공하면 초대 조회가 다시 불려 '이미 모임원' 으로 바뀐다. 그 응답이 참여 뒤 이동(회차 상세)을 모임 홈으로 덮지 않게 한다
+  const isJoinNavigating = joinMutation.isPending || joinMutation.isSuccess;
   useEffect(() => {
-    if (memberClubId !== null) router.replace(ROUTES.CLUB_HOME(memberClubId));
-  }, [memberClubId, router]);
+    if (memberClubId !== null && !isJoinNavigating) router.replace(ROUTES.CLUB_HOME(memberClubId));
+  }, [memberClubId, isJoinNavigating, router]);
 
   // 화면을 떠난 뒤의 [다시 확인] 은 이어 갈 화면이 없으므로 결과 모름 토스트를 함께 닫는다
   useEffect(
@@ -76,9 +78,9 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
   // 요청 번호가 없다. 처리된 첫 요청 뒤의 같은 토큰 재요청은 200012 로 돌아와 모임 홈으로 간다
   const submitJoin = () => {
     joinMutation.mutate(inviteLinkToken, {
-      onSuccess: ({ clubId }) => {
+      onSuccess: ({ clubId, nextMeetingId }) => {
         hideUnknownResultToast();
-        router.replace(ROUTES.CLUB_HOME(clubId));
+        router.replace(nextMeetingId === null ? ROUTES.CLUB_HOME(clubId) : ROUTES.MEETING(clubId, nextMeetingId));
       },
       onError: (error) => {
         hideUnknownResultToast();

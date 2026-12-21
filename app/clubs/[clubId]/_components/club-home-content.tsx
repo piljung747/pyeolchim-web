@@ -12,14 +12,12 @@ import { isClubManager, isClubNotFoundError } from '@/services/club';
 
 import type { ClubHomeContentProps } from '../types';
 import { ClubHomeView } from './club-home-view';
-import { InviteCodeManageDialog } from './invite-code-manage-dialog';
-import { InviteShareDialog } from './invite-share-dialog';
+import { InviteDialogs } from './invite-dialogs';
 
 export function ClubHomeContent({ clubId }: ClubHomeContentProps) {
   const club = useClub(clubId);
   const { showToast } = useToast();
   const [isInviteShareDialogOpen, setIsInviteShareDialogOpen] = useState(() => readInviteShareClubId() === clubId);
-  const [isInviteCodeManageDialogOpen, setIsInviteCodeManageDialogOpen] = useState(false);
   const isNotFound = club.isError && isClubNotFoundError(club.error);
   const failedDtm =
     club.isError && !isNotFound && !isUnauthorizedError(club.error) && club.data === undefined ? club.errorUpdatedAt : 0;
@@ -35,8 +33,6 @@ export function ClubHomeContent({ clubId }: ClubHomeContentProps) {
 
   const openInviteShareDialog = useCallback(() => setIsInviteShareDialogOpen(true), []);
   const closeInviteShareDialog = useCallback(() => setIsInviteShareDialogOpen(false), []);
-  const openInviteCodeManageDialog = useCallback(() => setIsInviteCodeManageDialogOpen(true), []);
-  const closeInviteCodeManageDialog = useCallback(() => setIsInviteCodeManageDialogOpen(false), []);
 
   if (isNotFound) notFound();
   if (!club.data) return null;
@@ -46,15 +42,12 @@ export function ClubHomeContent({ clubId }: ClubHomeContentProps) {
   return (
     <>
       <ClubHomeView club={club.data} onInviteClick={isManager ? openInviteShareDialog : undefined} />
-      {isManager && isInviteShareDialogOpen && !isInviteCodeManageDialogOpen && (
-        <InviteShareDialog
+      {isManager && (
+        <InviteDialogs
           clubId={clubId}
-          onInviteCodeManageClick={openInviteCodeManageDialog}
-          onClose={closeInviteShareDialog}
+          isInviteShareDialogOpen={isInviteShareDialogOpen}
+          onInviteShareDialogClose={closeInviteShareDialog}
         />
-      )}
-      {isManager && isInviteCodeManageDialogOpen && (
-        <InviteCodeManageDialog clubId={clubId} onClose={closeInviteCodeManageDialog} />
       )}
     </>
   );

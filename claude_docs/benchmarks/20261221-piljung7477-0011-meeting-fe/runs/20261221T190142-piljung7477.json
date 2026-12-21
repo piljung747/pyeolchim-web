@@ -1,0 +1,46 @@
+{
+  "_형식": "벤치마크 Run 한 건 (ADR 0023·0059). 케이스 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 한 파일이 Run 하나다 — benchmark-ledger.sh new 가 ts·author 를 채워 만든다. Run 순번은 파일 이름 순서에서 파생하므로 적지 않는다. 모르는 값은 null 로 둔다. escaped_defects 는 게이트가 못 본 결함의 사후 기록이다(스펙 0016·이슈 #57) — 결함을 **만든 run** 에 소급해 {issue, desc, found} 원소를 붙인다(수집 지점: 오케스트레이터 Phase 3 이슈 초안). Score 에는 반영하지 않는다 — 결정론 파생(ADR 0037)을 지키고 렌더러가 별도 열로 보인다. 필드 부재는 미기록, [] 는 '기록했고 없음' 이다. missed_steps 와 rework_rounds 는 절차 감축의 전후 비교 축이다(스펙 0022) — missed_steps 는 그 실행에서 **실제로 건너뛰어진 필수 단계**를 {step, where, detail} 로 적고, rework_rounds 는 **같은 자리를 다시 고친 회차**를 {what, gate, why} 로 적는다. 둘 다 escaped_defects 와 같은 규율이며 Score 에는 반영하지 않는다. overall_score 와 judged_gates(게이트 6종 중 pass·fail 로 판정된 수)는 채점기가 채운다. unrun 은 분모에서 빠지므로 Score 는 judged_gates 와 함께 읽는다(스펙 0211).",
+  "author": "piljung7477",
+  "ts": "2026-12-21T19:01:42+0900",
+  "mode": "fullstack-dev-team (FE 트랙, front-dev-team)",
+  "model": "claude-opus-5-5",
+  "start_commit": "e03cd50",
+  "harness_rev": "1d1c042e",
+  "overall_score": 50,
+  "judged_gates": 2,
+  "duration_ms": null,
+  "tokens": {
+    "input": null,
+    "output": null
+  },
+  "human_interventions": 1,
+  "changed_files": 75,
+  "results": {
+    "build": "pass",
+    "test": "unrun",
+    "contract_check": "unrun",
+    "convention_check": "fail",
+    "regression_check": "unrun",
+    "machine_gate": "unrun"
+  },
+  "fail_reason": "fe-check: DOM 에 HTML 을 직접 넣거나 문자열을 코드로 실행한다 / postMessage 대상 오리진이 * 다 (둘 다 .agents/skills/dev-docs/assets/*.js, 이번 변경 밖)",
+  "escaped_defects": [],
+  "missed_steps": [],
+  "rework_rounds": [
+    {
+      "what": "A1 서비스·훅(무효화 대기, BookCover 스킴, 주석)",
+      "gate": "convention-auditor·defect-hunter 1차",
+      "why": "경고 지적"
+    },
+    {
+      "what": "수정·취소 뒤 낡은 상세, 200018 n, 책 길이, 목록 중복, A22 달력, 안내문 누르는 영역",
+      "gate": "convention-auditor·defect-hunter 2차",
+      "why": "경고 지적"
+    },
+    {
+      "what": "ClubFrame 콜백 안 쿼리 값 추적 누락(치명), 지난 회차 행 112, 발제자 도움말 8, 모바일 상단 바, 255 상한 자리·이름, 주석, E37 bookCount 줄",
+      "gate": "렌더 재현·defect-hunter 재판정·design-comparer",
+      "why": "치명 1·디자인 주요 4·규약 경고 3, 요청자가 3회차 허락"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "_형식": "벤치마크 케이스 메타 (ADR 0023·0059). 케이스 하나 = 장부 디렉토리 <케이스id>/ 하나이고, 이 파일은 그 안의 case.json 이다. Run 은 이 파일에 넣지 않고 같은 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 에 하나씩 둔다(형식은 benchmark-run.template.json). 직접 복사하지 말고 benchmark-ledger.sh new 로 만든다 — id·created 를 채워 준다. 케이스 id 는 <YYYYMMDD>-<작성자>-<작업슬러그> 다(일련번호를 쓰지 않는다 — 팀원끼리 겹치지 않게). 모르는 값은 null 로 둔다 — 렌더러가 '–' 로 표시한다. 지어내지 않는다.",
+  "id": "20261221-piljung7477-0011-meeting-fe",
+  "example": false,
+  "request": "fullstack-dev-team Phase 4 슬라이스 0011 FE 트랙: 회차 목록·만들기/수정·취소 알럿·책 검색 팝업·회차 상세(1440·375), 모임 탭 줄, 모임 만들기 종류 카드와 한 번 모임 흐름, 초대 페이지 다음 모임 카드와 참여 뒤 이동, 내 모임 다음 모임 줄과 정렬",
+  "created": "2026-12-21",
+  "notes": "FE 트랙만(BE 는 병렬 트랙). e2e 는 실서버 필요라 Phase 5 로 미실행. 재작업 2회 뒤 렌더에서 치명 1건(ClubFrame 콜백 안 쿼리 값 추적 누락)이 나와 요청자 허락으로 3회차에서 고침"
+}

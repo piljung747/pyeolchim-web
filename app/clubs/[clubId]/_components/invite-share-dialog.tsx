@@ -1,9 +1,10 @@
 'use client';
 
-import Script from 'next/script';
 import { useEffect } from 'react';
 
+import { KakaoSdkScript } from '@/components/common/kakao-sdk-script/kakao-sdk-script';
 import { KakaoSymbolIcon } from '@/components/common/icons/kakao-symbol-icon';
+import { SocialButton } from '@/components/common/social-button/social-button';
 import { XMarkIcon } from '@/components/common/icons/x-mark-icon';
 import { useToast } from '@/components/common/toast/use-toast';
 import { Button } from '@/components/ui/button';
@@ -19,14 +20,7 @@ import {
 } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
 import { CLUB_ERROR_CODE, getErrorCode, toClubImageProps } from '@/services/club';
-import {
-  KAKAO_JAVASCRIPT_KEY,
-  KAKAO_SDK_INTEGRITY,
-  KAKAO_SDK_SCRIPT_ID,
-  KAKAO_SDK_URI,
-  initKakaoSdk,
-  sendKakaoShare,
-} from '@/shared/lib/kakao/kakao-share';
+import { sendKakaoShare } from '@/shared/lib/kakao/kakao-share';
 
 import { INVITE_SHARE_DIALOG_TEXT } from '../constants';
 import type { InviteShareDialogProps } from '../types';
@@ -49,11 +43,7 @@ const styles = {
   actions: 'flex gap-2',
   smallButton: 'before:absolute before:inset-x-0 before:-inset-y-1.5',
   footer: 'flex flex-col items-center gap-2 pt-2',
-  kakao:
-    'relative flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-social-kakao-container px-5 text-label-16-semibold text-social-kakao-label outline-none focus-visible:ring-2 focus-visible:ring-border-focus focus-visible:ring-offset-2',
 };
-
-const toAbsoluteUri = (src: unknown): string => (typeof src === 'string' ? new URL(src, window.location.origin).href : '');
 
 export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: InviteShareDialogProps) {
   const { showToast } = useToast();
@@ -75,18 +65,7 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
     onClose();
   }, [failedDtm, showToast, onClose]);
 
-  const kakaoSdkScript = KAKAO_JAVASCRIPT_KEY !== '' && (
-    <Script
-      id={KAKAO_SDK_SCRIPT_ID}
-      src={KAKAO_SDK_URI}
-      integrity={KAKAO_SDK_INTEGRITY}
-      crossOrigin="anonymous"
-      strategy="afterInteractive"
-      onReady={initKakaoSdk}
-    />
-  );
-
-  if (inviteLinkToken === undefined || !clubInvite.data || !inviteCodes.data) return kakaoSdkScript;
+  if (inviteLinkToken === undefined || !clubInvite.data || !inviteCodes.data) return <KakaoSdkScript />;
 
   const { clubName, leaderNickname, coverImage, visibility, joinApprovalEnabled } = clubInvite.data;
   const { unusedInviteCodeCount, maxUnusedInviteCodeCount, unusedInviteCodeList } = inviteCodes.data;
@@ -118,8 +97,8 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
     const isSent = sendKakaoShare({
       title: clubName,
       description: INVITE_SHARE_DIALOG_TEXT.KAKAO_SHARE_DESCRIPTION(leaderNickname),
-      imageUri: toAbsoluteUri(toClubImageProps(coverImage, 'coverImage')?.src),
-      inviteLinkUri,
+      imageUri: toClubImageProps(coverImage, 'coverImage')?.src ?? '',
+      linkUri: inviteLinkUri,
       buttonTitle: INVITE_SHARE_DIALOG_TEXT.KAKAO_SHARE_BUTTON,
     });
     if (!isSent) void copyText(inviteLinkUri, INVITE_SHARE_DIALOG_TEXT.KAKAO_SHARE_FAILED);
@@ -127,7 +106,7 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
 
   return (
     <>
-      {kakaoSdkScript}
+      <KakaoSdkScript />
       <Dialog open onOpenChange={(open) => !open && onClose()}>
         <DialogContent aria-describedby={undefined} className={styles.content}>
           <div className={styles.header}>
@@ -210,10 +189,10 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
             )}
           </div>
           <div className={styles.footer}>
-            <button type="button" className={styles.kakao} onClick={handleKakaoShare}>
+            <SocialButton variant="kakao" onClick={handleKakaoShare}>
               <KakaoSymbolIcon />
               {INVITE_SHARE_DIALOG_TEXT.KAKAO_SHARE}
-            </button>
+            </SocialButton>
             <Button type="button" variant="link" onClick={onClose}>
               {INVITE_SHARE_DIALOG_TEXT.LATER}
             </Button>

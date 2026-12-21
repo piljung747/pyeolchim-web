@@ -3,3 +3,8 @@ export interface HomeViewProps {
   isLoggingOut: boolean;
   onLogout: () => void;
 }
+
+export interface NotFoundViewProps {
+  title?: string;
+  action?: { label: string; href: string };
+}

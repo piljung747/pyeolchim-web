@@ -1,9 +1,31 @@
 import type { SVGProps } from 'react';
 
-export function ChevronRightIcon(props: SVGProps<SVGSVGElement>) {
+import { cn } from '@/lib/utils';
+
+const CHEVRON_RIGHT_ICON_VARIANT = {
+  default: { size: 16, path: 'M6 4L10 8L6 12', strokeWidth: '1.5', className: undefined },
+  meetingRow: { size: 20, path: 'M8 5L13 10L8 15', strokeWidth: '1.6', className: 'text-icon-tertiary' },
+} as const;
+
+type ChevronRightIconVariant = keyof typeof CHEVRON_RIGHT_ICON_VARIANT;
+
+export function ChevronRightIcon({
+  variant = 'default',
+  className,
+  ...props
+}: SVGProps<SVGSVGElement> & { variant?: ChevronRightIconVariant }) {
+  const { size, path, strokeWidth, className: variantClassName } = CHEVRON_RIGHT_ICON_VARIANT[variant];
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
-      <path d="M6 4L10 8L6 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      fill="none"
+      aria-hidden="true"
+      className={cn(variantClassName, className)}
+      {...props}
+    >
+      <path d={path} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
