@@ -18,10 +18,14 @@ import {
   isMeetingNotUpdatableError,
   registerMeeting,
   searchBooks,
+  sendReminder,
   updateMeeting,
+  updateMemberRsvp,
+  updateMyRsvp,
   type MeetingPeriod,
   type MeetingRegisterRequest,
   type MeetingUpdateRequest,
+  type RsvpUpdateRequest,
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
@@ -164,5 +168,60 @@ export const useCancelMeeting = (clubId: number, meetingId: number) => {
     onError: (error) => {
       if (isMeetingNotUpdatableError(error)) removeMeeting();
     },
+  });
+};
+
+// 돌려준 약속이 끝날 때까지 isPending 이 이어진다. 화면을 떠난 뒤에도 불린다
+type MutationErrorHandler = (error: Error) => Promise<void> | void;
+
+// 상세를 다시 받는 동안 누른 요청이 옛 요청 번호를 싣지 않게 먼저 캐시를 바꾸고, 무효화로 진행 중이던 재조회를 끊는다
+export const useUpdateMyRsvp = (clubId: number, meetingId: number, onError: MutationErrorHandler) => {
+  const queryClient = useQueryClient();
+  const { queryKey } = meetingQueryOptions(clubId, meetingId);
+  return useMutation({
+    mutationFn: (body: RsvpUpdateRequest) => updateMyRsvp(clubId, meetingId, body),
+    onSuccess: (myRsvp) => {
+      queryClient.setQueryData(queryKey, (meeting) => meeting && { ...meeting, myRsvp });
+      void queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) });
+    },
+    onError,
+  });
+};
+
+// 행이 닫히기 전에 숫자와 승격 결과까지 맞추려고 상세를 다시 받은 뒤에 끝낸다. 그 조회가 실패해도 바꾼 응답과 요청 번호는 새 값이어야 해서 캐시를 먼저 바꾼다
+export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: MutationErrorHandler) => {
+  const queryClient = useQueryClient();
+  const { queryKey } = meetingQueryOptions(clubId, meetingId);
+  return useMutation({
+    mutationFn: ({ accountId, ...body }: RsvpUpdateRequest & { accountId: number }) =>
+      updateMemberRsvp(clubId, meetingId, accountId, body),
+    onSuccess: (rsvp, { accountId }) => {
+      queryClient.setQueryData(
+        queryKey,
+        (meeting) =>
+          meeting && {
+            ...meeting,
+            myRsvp: meeting.memberRsvpList.some((memberRsvp) => memberRsvp.myself && memberRsvp.accountId === accountId)
+              ? rsvp
+              : meeting.myRsvp,
+            memberRsvpList: meeting.memberRsvpList.map((memberRsvp) =>
+              memberRsvp.accountId === accountId ? { ...memberRsvp, ...rsvp } : memberRsvp
+            ),
+          }
+      );
+      void queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) });
+      return queryClient.invalidateQueries({ queryKey });
+    },
+    onError,
+  });
+};
+
+export const useSendReminder = (clubId: number, meetingId: number, onError: MutationErrorHandler) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => sendReminder(clubId, meetingId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.club.meeting(clubId, meetingId) }),
+    onError,
   });
 };

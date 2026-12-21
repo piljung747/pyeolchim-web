@@ -1,0 +1,8 @@
+{
+  "_형식": "벤치마크 케이스 메타 (ADR 0023·0059). 케이스 하나 = 장부 디렉토리 <케이스id>/ 하나이고, 이 파일은 그 안의 case.json 이다. Run 은 이 파일에 넣지 않고 같은 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 에 하나씩 둔다(형식은 benchmark-run.template.json). 직접 복사하지 말고 benchmark-ledger.sh new 로 만든다 — id·created 를 채워 준다. 케이스 id 는 <YYYYMMDD>-<작성자>-<작업슬러그> 다(일련번호를 쓰지 않는다 — 팀원끼리 겹치지 않게). 모르는 값은 null 로 둔다 — 렌더러가 '–' 로 표시한다. 지어내지 않는다.",
+  "id": "20261221-piljung7477-0012-attendance-rsvp-fe",
+  "example": false,
+  "request": "fullstack-dev-team Phase 4 슬라이스 0012 FE 트랙: 회차 상세의 응답 상자·참석 현황·마감 뒤 응답 바꾸기·리마인드, 375 하단 응답 바와 참석자 줄, 더 보기 메뉴의 리마인드, 초대 페이지 모집 마감, contracts.md 소비 표, e2e/attendance.spec.ts",
+  "created": "2026-12-21",
+  "notes": "FE 트랙만(BE 는 병렬 트랙). e2e 시나리오와 contract-check 는 실서버 필요라 Phase 5 로 미실행. 모의 응답 확인 80항목으로 동작을 봤다"
+}

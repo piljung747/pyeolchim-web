@@ -17,6 +17,7 @@ export const useInviteJoinReason = (
   if (joinAvailability === 'CLUB_MEMBER_COUNT_EXCEEDED') {
     return { message: INVITE_TEXT.CLUB_MEMBER_COUNT_EXCEEDED, isDanger: false };
   }
+  if (joinAvailability === 'RECRUIT_CLOSED') return { message: INVITE_TEXT.RECRUIT_CLOSED, isDanger: false };
   if (isParticipatingClubCountExceeded && participation.data) {
     return {
       message: INVITE_TEXT.PARTICIPATING_CLUB_COUNT_EXCEEDED(participation.data.maxParticipatingClubCount),

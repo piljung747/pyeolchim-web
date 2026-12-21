@@ -1,14 +1,13 @@
 'use client';
 
 import { ChevronDownIcon } from '@/components/common/icons/chevron-down-icon';
+import { InitialAvatar } from '@/components/common/initial-avatar/initial-avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-
-import { InitialAvatar } from './initial-avatar';
 
 const PROFILE_MENU_TEXT = {
   NICKNAME_SUFFIX: ' 님',
@@ -17,6 +16,7 @@ const PROFILE_MENU_TEXT = {
 } as const;
 
 interface ProfileMenuProps {
+  accountId: number;
   nickname: string;
   isLoggingOut: boolean;
   onLogout: () => void;
@@ -30,11 +30,11 @@ const styles = {
   item: 'px-3 py-2 text-label-15-medium text-text-primary focus:bg-bg-sunken focus:text-text-primary',
 };
 
-export function ProfileMenu({ nickname, isLoggingOut, onLogout }: ProfileMenuProps) {
+export function ProfileMenu({ accountId, nickname, isLoggingOut, onLogout }: ProfileMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={styles.trigger}>
-        <InitialAvatar nickname={nickname} />
+        <InitialAvatar accountId={accountId} nickname={nickname} />
         <span className={styles.nickname}>
           {nickname}
           {PROFILE_MENU_TEXT.NICKNAME_SUFFIX}

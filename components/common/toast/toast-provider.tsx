@@ -13,8 +13,11 @@ interface ToastState {
   onRetry?: () => void;
 }
 
+// 아래 고정 바가 있는 화면에서는 토스트가 바의 버튼을 가리지 않게 바(안내 줄이 있으면 92) 위로 올린다.
+// 회차 상세의 바는 768 이상에서 숨지만 DOM 에는 남아 있어 768 미만에서만 올리고, 초대 페이지('always')는 폭과 관계없이 올린다
 const styles = {
-  viewport: 'fixed bottom-10 left-1/2 z-50 flex -translate-x-1/2 flex-col outline-none',
+  viewport:
+    'fixed bottom-10 left-1/2 z-50 flex -translate-x-1/2 flex-col outline-none max-md:[body:has([data-bottom-bar])_&]:bottom-[calc(108px+env(safe-area-inset-bottom))] [body:has([data-bottom-bar=always])_&]:bottom-[calc(108px+env(safe-area-inset-bottom))]',
 };
 
 // 한 번에 하나만 보인다 — 새 토스트가 오면 지금 것을 바꾼다

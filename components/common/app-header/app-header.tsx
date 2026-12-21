@@ -57,6 +57,7 @@ export function AppHeader() {
   const logoutMutation = useLogout();
   const { showToast } = useToast();
   const nickname = session.data?.nickname;
+  const accountId = Number(session.data?.userId);
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
 
@@ -109,7 +110,12 @@ export function AppHeader() {
               <BellIcon />
             </button>
             <div className={styles.profile}>
-              <ProfileMenu nickname={nickname} isLoggingOut={logoutMutation.isPending} onLogout={handleLogout} />
+              <ProfileMenu
+                accountId={accountId}
+                nickname={nickname}
+                isLoggingOut={logoutMutation.isPending}
+                onLogout={handleLogout}
+              />
             </div>
             <button type="button" aria-disabled="true" aria-label={APP_HEADER_TEXT.MENU} className={styles.menu}>
               <MenuBookIcon />
