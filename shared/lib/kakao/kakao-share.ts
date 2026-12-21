@@ -6,11 +6,12 @@ export const KAKAO_SDK_SCRIPT_ID = 'kakao-sdk';
 // CONVENTION-EXCEPTION: ADR 0127 — 카카오가 브라우저용으로 발급한 공개 JavaScript 키라 콘솔 이름과 같게 둔다
 export const KAKAO_JAVASCRIPT_KEY = process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY ?? '';
 
+// imageUri 는 상대 주소도 받는다. 카카오가 받아 가야 해서 보낼 때 이 화면 주소 기준의 절대 주소로 바꾼다
 export interface KakaoShareParams {
   title: string;
   description: string;
   imageUri: string;
-  inviteLinkUri: string;
+  linkUri: string;
   buttonTitle: string;
 }
 
@@ -48,15 +49,18 @@ export const initKakaoSdk = (): void => {
   }
 };
 
+const toAbsoluteUri = (uri: string): string => (uri === '' ? '' : new URL(uri, window.location.origin).href);
+
 // 클릭 처리 안에서 기다리지 않고 바로 판정해야 브라우저가 공유 창을 사용자 동작으로 보고 막지 않는다. 거짓이면 호출부가 링크 복사로 간다
-export const sendKakaoShare = ({ title, description, imageUri, inviteLinkUri, buttonTitle }: KakaoShareParams): boolean => {
+// 키가 비면 스크립트도 Kakao.init 도 없어서 초기화 여부만 본다. 그래야 e2e 가 심은 window.Kakao 대역이 키 없는 빌드에서도 여기 닿는다
+export const sendKakaoShare = ({ title, description, imageUri, linkUri, buttonTitle }: KakaoShareParams): boolean => {
   const kakao = window.Kakao;
-  if (KAKAO_JAVASCRIPT_KEY === '' || kakao === undefined || !kakao.isInitialized()) return false;
-  const link = { mobileWebUrl: inviteLinkUri, webUrl: inviteLinkUri };
+  if (kakao === undefined || !kakao.isInitialized()) return false;
+  const link = { mobileWebUrl: linkUri, webUrl: linkUri };
   try {
     kakao.Share.sendDefault({
       objectType: 'feed',
-      content: { title, description, imageUrl: imageUri, link },
+      content: { title, description, imageUrl: toAbsoluteUri(imageUri), link },
       buttons: [{ title: buttonTitle, link }],
     });
     return true;

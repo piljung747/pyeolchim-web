@@ -1,4 +1,4 @@
-import type { ClubInviteResponse } from '@/services/club';
+import type { ClubInviteResponse, InviteNextMeetingResponse } from '@/services/club';
 
 export interface InviteLinkContentProps {
   inviteLinkToken: string;
@@ -20,4 +20,8 @@ export interface InviteBottomBarProps {
 
 export interface InviteViewProps extends InviteBottomBarProps {
   invite: ClubInviteResponse | null;
+}
+
+export interface NextMeetingCardProps {
+  nextMeeting: InviteNextMeetingResponse;
 }

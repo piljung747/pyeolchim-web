@@ -3,6 +3,7 @@ import type {
   ClubFieldErrorMessages,
   ClubImage,
   ClubImageFieldKey,
+  ClubType,
   ClubVisibility,
   DayOfWeek,
   MeetingMethod,
@@ -12,6 +13,7 @@ import type {
 
 // 칸에 보이는 그대로의 값이다. 요청 본문은 content 가 이 값으로 만든다
 export interface ClubRegisterFormState {
+  clubType: ClubType;
   visibility: ClubVisibility;
   clubName: string;
   introduction: string;

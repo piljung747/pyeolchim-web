@@ -1,14 +1,14 @@
 {
   "version": 1,
   "tool": "security-check",
-  "generated_at": "2026-12-21T13:38:33+09:00",
-  "revision": "70b3ca0",
+  "generated_at": "2026-12-21T19:36:54+09:00",
+  "revision": "e03cd50",
   "modes": [
     "changed"
   ],
   "base": "",
-  "verdict": "FAIL",
-  "exit": 1,
+  "verdict": "WARN",
+  "exit": 0,
   "targets": [
     {
       "stack": "nextjs",
@@ -29,14 +29,14 @@
       "target": ".",
       "tool": "semgrep",
       "status": "ok",
-      "detail": "59파일 · 규칙 nextjs · 해석 못 한 파일 1 (부분 검사)"
+      "detail": "87파일 · 규칙 nextjs · 해석 못 한 파일 1 (부분 검사)"
     },
     {
       "stack": "nextjs",
       "target": ".",
       "tool": "gitleaks",
       "status": "ok",
-      "detail": "67파일 범위 · --redact"
+      "detail": "93파일 범위 · --redact"
     }
   ],
   "errors": [],
@@ -46,84 +46,25 @@
   },
   "triage_file": "docs/development-docs/security/triage.json",
   "counts": {
-    "fail": 1,
-    "warn": 2,
-    "total": 3,
+    "fail": 0,
+    "warn": 1,
+    "total": 1,
     "by_severity": {
-      "high": 1,
-      "medium": 2
+      "medium": 1
     },
     "by_status": {
-      "미판정": 3
+      "미판정": 1
     }
   },
   "by_target": {
     ".": {
       "stack": "nextjs",
-      "fail": 1,
-      "warn": 2,
-      "verdict": "FAIL"
+      "fail": 0,
+      "warn": 1,
+      "verdict": "WARN"
     }
   },
   "findings": [
-    {
-      "id": "7f34ba6fbcd30545",
-      "stack": "nextjs",
-      "target": ".",
-      "tools": [
-        "semgrep"
-      ],
-      "rule": "next-open-redirect",
-      "category": {
-        "cwe": "CWE-601",
-        "owasp": "A01:2021-Broken Access Control"
-      },
-      "title": "요청 값으로 이동한다. 외부 주소가 오면 로그인 화면이 피싱 페이지로 가는 통로가 된다",
-      "severity": "high",
-      "policy": "block",
-      "file": "middleware.ts",
-      "line": 21,
-      "snippet": "return NextResponse.redirect(new URL(returnTo, request.url));",
-      "cause": "요청 값으로 이동한다. 외부 주소가 오면 로그인 화면이 피싱 페이지로 가는 통로가 된다",
-      "recommendation": "/ 로 시작하고 // 로 시작하지 않는 값만 쓰고, 나머지는 기본 화면으로 보낸다",
-      "status": "미판정",
-      "triage": null,
-      "verification": null,
-      "extra": {
-        "basis": "claude_docs/conventions/security.md#화면 쪽",
-        "asvs": "V5.1.5"
-      },
-      "gate": "fail"
-    },
-    {
-      "id": "52448d7512ced638",
-      "stack": "nextjs",
-      "target": ".",
-      "tools": [
-        "semgrep"
-      ],
-      "rule": "next-middleware-matcher-excludes",
-      "category": {
-        "cwe": "CWE-862",
-        "owasp": "A01:2021-Broken Access Control"
-      },
-      "title": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다",
-      "severity": "medium",
-      "policy": "review",
-      "file": "middleware.ts",
-      "line": 30,
-      "snippet": "matcher: ['/((?!_next/static|_next/image|favicon.ico|design/).*)'],",
-      "cause": "middleware matcher 가 부정 전방 탐색으로 경로를 뺀다. 보호해야 할 경로가 빠졌는지 확인한다",
-      "recommendation": "뺀 경로가 정적 자산·공개 화면뿐인지 확인한다. 보호 경로가 빠졌다면 matcher 에 넣는다",
-      "status": "미판정",
-      "triage": null,
-      "verification": null,
-      "extra": {
-        "basis": "claude_docs/conventions/security.md#Next.js 서버·클라이언트 데이터 경계",
-        "asvs": "V4.1.1"
-      },
-      "gate": "warn"
-    },
     {
       "id": "cb2bdd0b39b497f4",
       "stack": "nextjs",
@@ -162,12 +103,18 @@
       "오탐": 3
     },
     "errors": [],
-    "stale": []
+    "stale": [
+      "7f34ba6fbcd30545",
+      "52448d7512ced638"
+    ]
   },
   "changes": {
-    "previous_at": "2026-12-21T13:22:38+09:00",
+    "previous_at": "2026-12-21T18:29:36+09:00",
     "new": [],
-    "resolved": [],
+    "resolved": [
+      "52448d7512ced638",
+      "7f34ba6fbcd30545"
+    ],
     "status_changed": []
   }
 }

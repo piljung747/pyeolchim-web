@@ -5,14 +5,13 @@ import { FieldDescription, FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { DEFAULT_PLACE_MAX_LENGTH } from '@/services/club';
+import { DEFAULT_PLACE_MAX_LENGTH, TM_OPTION_LIST } from '@/services/club';
 
 import {
   CLUB_REGISTER_TEXT,
   DAY_OF_WEEK_OPTION_LIST,
   NO_REGULAR_SCHEDULE,
   REPEAT_TYPE_OPTION_LIST,
-  TM_OPTION_LIST,
   WEEK_OF_MONTH_OPTION_LIST,
 } from '../constants';
 import type { RegularScheduleFieldsProps } from '../types';

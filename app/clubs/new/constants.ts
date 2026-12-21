@@ -4,9 +4,8 @@ import {
   INTRODUCTION_MAX_LENGTH,
   MEETING_METHOD_TEXT,
   REPEAT_TYPE_TEXT,
-  TIME_MINUTE_STEP,
-  toTmText,
   type ClubImageFieldKey,
+  type ClubType,
   type ClubVisibility,
   type DayOfWeek,
   type MeetingMethod,
@@ -30,6 +29,11 @@ export const CLUB_REGISTER_TEXT = {
   STEP_BASIC: '기본 정보',
   STEP_MEETING: '만나는 방식',
   STEP_PARTICIPATION: '참여 설정',
+  CLUB_TYPE_LEGEND: '어떤 모임인가요?',
+  REGULAR_CLUB_TITLE: '정기 모임',
+  REGULAR_CLUB_DESCRIPTION: '정해진 날 꾸준히 만나요',
+  ONE_TIME_CLUB_TITLE: '한 번 모임',
+  ONE_TIME_CLUB_DESCRIPTION: '한 권으로 한 번 만나요',
   VISIBILITY_LEGEND: '누가 들어오나요?',
   PUBLIC_DESCRIPTION: '찾기에 나오고 누구나 신청할 수 있어요',
   PRIVATE_DESCRIPTION: '초대 링크·코드로만 들어와요',
@@ -109,6 +113,7 @@ export const CLUB_IMAGE_DIALOG_TEXT = {
 } as const;
 
 export const INITIAL_CLUB_REGISTER_FORM: ClubRegisterFormState = {
+  clubType: 'REGULAR',
   visibility: 'PRIVATE',
   clubName: '',
   introduction: '',
@@ -129,6 +134,19 @@ export const INITIAL_CLUB_REGISTER_FORM: ClubRegisterFormState = {
 };
 
 export const NO_REGULAR_SCHEDULE = 'NONE';
+
+export const CLUB_TYPE_OPTION_LIST: readonly { value: ClubType; title: string; description: string }[] = [
+  {
+    value: 'REGULAR',
+    title: CLUB_REGISTER_TEXT.REGULAR_CLUB_TITLE,
+    description: CLUB_REGISTER_TEXT.REGULAR_CLUB_DESCRIPTION,
+  },
+  {
+    value: 'ONE_TIME',
+    title: CLUB_REGISTER_TEXT.ONE_TIME_CLUB_TITLE,
+    description: CLUB_REGISTER_TEXT.ONE_TIME_CLUB_DESCRIPTION,
+  },
+];
 
 export const VISIBILITY_OPTION_LIST: readonly { value: ClubVisibility; title: string; description: string }[] = [
   { value: 'PUBLIC', title: CLUB_VISIBILITY_TEXT.PUBLIC, description: CLUB_REGISTER_TEXT.PUBLIC_DESCRIPTION },
@@ -162,18 +180,6 @@ export const WEEK_OF_MONTH_OPTION_LIST: readonly { value: number; label: string 
   value,
   label: `${value}번째`,
 }));
-
-const MINUTES_PER_DAY = 24 * 60;
-
-// 서버는 5분 단위 HH:mm 만 받는다
-export const TM_OPTION_LIST: readonly { value: string; label: string }[] = Array.from(
-  { length: MINUTES_PER_DAY / TIME_MINUTE_STEP },
-  (_, index) => {
-    const totalMinutes = index * TIME_MINUTE_STEP;
-    const value = `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
-    return { value, label: toTmText(value) };
-  }
-);
 
 export const ZOOM_PERCENT = { MIN: 100, MAX: 200, STEP: 5 } as const;
 

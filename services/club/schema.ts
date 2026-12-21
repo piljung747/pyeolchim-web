@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
-import { CLUB_FIELD_ERROR_MESSAGE, DEFAULT_IMAGE_COUNT } from './constants';
+import {
+  CLUB_FIELD_ERROR_MESSAGE,
+  DEFAULT_IMAGE_COUNT,
+  MEETING_FIELD_ERROR_MESSAGE,
+  type MeetingFieldErrorKey,
+} from './constants';
+import type { ClubType, MeetingUpdateRequest } from './types';
 
 const CLUB_NAME_MIN_LENGTH = 2;
 const CLUB_NAME_MAX_LENGTH = 20;
@@ -130,3 +136,123 @@ export const clubRegisterSchema = z
   });
 
 export type ClubRegisterFormValues = z.infer<typeof clubRegisterSchema>;
+
+// 직접 입력 칸·안내문·장소는 입력 제한(maxLength)으로 먼저 막는다. 그래도 넘으면 서버 900004 가 저장 실패 토스트로 간다
+export const MANUAL_BOOK_TITLE_MAX_LENGTH = 100;
+export const MANUAL_BOOK_AUTHOR_MAX_LENGTH = 100;
+// 검색에서 고른 책(ISBN 있음)의 상한이다. ISBN 이 없으면 위 직접 입력 상한을 쓴다
+export const BOOK_TITLE_MAX_LENGTH = 255;
+export const BOOK_AUTHOR_MAX_LENGTH = 255;
+export const PLACE_MAX_LENGTH = 60;
+export const ONLINE_URI_MAX_LENGTH = 255;
+export const NOTICE_MAX_LENGTH = 1000;
+// 서버 책 검색의 query 규칙(앞뒤 공백을 지운 2~100자)과 같다
+export const BOOK_SEARCH_QUERY_MIN_LENGTH = 2;
+export const BOOK_SEARCH_QUERY_MAX_LENGTH = 100;
+const ONLINE_URI_PREFIX = 'https://';
+const MIN_ATTENDEE_COUNT = 2;
+const DT_LENGTH = 10;
+
+export interface MeetingSchemaParams {
+  now: string;
+  clubType: ClubType;
+  maxMemberCount: number;
+  // 수정 화면만 준다. 참석 수보다 작은 정원을 막고, '지금 이후' 는 처음 값과 다른 일시 칸에만 판정한다
+  attendeeCount?: number;
+  initial?: MeetingUpdateRequest;
+}
+
+const isEmpty = (value: string | null): value is null | '' => value === null || value === '';
+
+// 서버 errors[].field 와 같은 칸 이름으로 issue 를 남긴다. 결과는 MeetingUpdateRequest 모양이다
+export const getMeetingSchema = ({ now, clubType, maxMemberCount, attendeeCount, initial }: MeetingSchemaParams) =>
+  z
+    .object({
+      bookTitle: z.string().nullable(),
+      bookAuthor: trimmedOrNull,
+      bookIsbn: z.string().nullable(),
+      startDtm: z.string().nullable(),
+      endDtm: z.string().nullable(),
+      rsvpDeadlineDtm: z.string().nullable(),
+      meetingMethod: z.enum(['OFFLINE', 'ONLINE']),
+      place: z.string().nullable(),
+      onlineUri: z.string().nullable(),
+      // 빈 칸·숫자 아닌 글은 NaN 으로 받는다. null 은 '제한 없음' 이다
+      maxAttendeeCount: z.union([z.number(), z.nan()]).nullable(),
+      presenterAccountId: z.number().nullable(),
+      notice: trimmedOrNull,
+    })
+    .superRefine((value, ctx) => {
+      const addIssue = (key: MeetingFieldErrorKey, message: string) =>
+        ctx.addIssue({ code: 'custom', path: [key], message });
+      const isAfterNowRequired = (key: 'startDtm' | 'rsvpDeadlineDtm') =>
+        initial === undefined || value[key] !== initial[key];
+      const { bookTitle, startDtm, endDtm, rsvpDeadlineDtm, place, onlineUri, maxAttendeeCount } = value;
+
+      if (isEmpty(bookTitle)) addIssue('bookTitle', MEETING_FIELD_ERROR_MESSAGE.BOOK_REQUIRED);
+      else if (bookTitle.trim() === '') addIssue('bookTitle', MEETING_FIELD_ERROR_MESSAGE.BLANK);
+
+      if (startDtm === null || (isAfterNowRequired('startDtm') && !(now < startDtm))) {
+        addIssue('startDtm', MEETING_FIELD_ERROR_MESSAGE.PAST_DTM);
+      }
+      const isEndDtmValid =
+        endDtm !== null &&
+        (startDtm === null || (startDtm < endDtm && startDtm.slice(0, DT_LENGTH) === endDtm.slice(0, DT_LENGTH)));
+      if (!isEndDtmValid) addIssue('endDtm', MEETING_FIELD_ERROR_MESSAGE.END_DTM_NOT_AFTER_START);
+
+      if (rsvpDeadlineDtm === null || (isAfterNowRequired('rsvpDeadlineDtm') && !(now < rsvpDeadlineDtm))) {
+        addIssue('rsvpDeadlineDtm', MEETING_FIELD_ERROR_MESSAGE.PAST_DTM);
+      } else if (startDtm !== null && !(rsvpDeadlineDtm < startDtm)) {
+        addIssue('rsvpDeadlineDtm', MEETING_FIELD_ERROR_MESSAGE.RSVP_DEADLINE_NOT_BEFORE_START);
+      }
+
+      if (value.meetingMethod === 'OFFLINE') {
+        if (isEmpty(place)) addIssue('place', MEETING_FIELD_ERROR_MESSAGE.PLACE_REQUIRED);
+        else if (place.trim() === '') addIssue('place', MEETING_FIELD_ERROR_MESSAGE.BLANK);
+      } else if (!isEmpty(onlineUri) && onlineUri.trim() === '') {
+        addIssue('onlineUri', MEETING_FIELD_ERROR_MESSAGE.BLANK);
+      } else {
+        const trimmedOnlineUri = onlineUri?.trim() ?? '';
+        if (!trimmedOnlineUri.startsWith(ONLINE_URI_PREFIX) || trimmedOnlineUri.length > ONLINE_URI_MAX_LENGTH) {
+          addIssue('onlineUri', MEETING_FIELD_ERROR_MESSAGE.ONLINE_URI_INVALID);
+        }
+      }
+
+      // 한 번 모임은 서버가 정원 값을 무시하고 모임 정원을 쓴다
+      if (clubType === 'REGULAR' && maxAttendeeCount !== null) {
+        if (
+          !Number.isInteger(maxAttendeeCount) ||
+          maxAttendeeCount < MIN_ATTENDEE_COUNT ||
+          maxAttendeeCount > maxMemberCount
+        ) {
+          addIssue('maxAttendeeCount', MEETING_FIELD_ERROR_MESSAGE.MAX_ATTENDEE_COUNT_OUT_OF_RANGE(maxMemberCount));
+        } else if (attendeeCount !== undefined && maxAttendeeCount < attendeeCount) {
+          addIssue(
+            'maxAttendeeCount',
+            MEETING_FIELD_ERROR_MESSAGE.MAX_ATTENDEE_COUNT_BELOW_ATTENDEE_COUNT(attendeeCount)
+          );
+        }
+      }
+    })
+    .transform((value): MeetingUpdateRequest => {
+      const { bookTitle, startDtm, endDtm, rsvpDeadlineDtm } = value;
+      if (bookTitle === null || startDtm === null || endDtm === null || rsvpDeadlineDtm === null) return z.NEVER;
+      const isOffline = value.meetingMethod === 'OFFLINE';
+      return {
+        bookTitle: bookTitle.trim(),
+        bookAuthor: value.bookAuthor,
+        bookIsbn: value.bookIsbn,
+        startDtm,
+        endDtm,
+        rsvpDeadlineDtm,
+        meetingMethod: value.meetingMethod,
+        place: isOffline ? (value.place?.trim() ?? null) : null,
+        onlineUri: isOffline ? null : (value.onlineUri?.trim() ?? null),
+        maxAttendeeCount: clubType === 'ONE_TIME' ? null : value.maxAttendeeCount,
+        presenterAccountId: value.presenterAccountId,
+        notice: value.notice,
+      };
+    });
+
+// 출력은 MeetingUpdateRequest 라서, 폼이 채우는 쪽은 스키마 입력 모양이다
+export type MeetingFormValues = z.input<ReturnType<typeof getMeetingSchema>>;

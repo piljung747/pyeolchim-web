@@ -12,12 +12,18 @@ import { Textarea } from '@/components/ui/textarea';
 import { ROUTES } from '@/constants/routes';
 import { INTRODUCTION_MAX_LENGTH, JOIN_QUESTION_MAX_LENGTH, OPEN_CHAT_URI_MAX_LENGTH } from '@/services/club';
 
-import { CLUB_REGISTER_TEXT, MEETING_METHOD_OPTION_LIST, VISIBILITY_OPTION_LIST } from '../constants';
+import {
+  CLUB_REGISTER_TEXT,
+  CLUB_TYPE_OPTION_LIST,
+  MEETING_METHOD_OPTION_LIST,
+  VISIBILITY_OPTION_LIST,
+} from '../constants';
 import type { ClubRegisterViewProps } from '../types';
 import { ClubImageFields } from './club-image-fields';
 import { RegularScheduleFields } from './regular-schedule-fields';
 
 const ID = {
+  CLUB_TYPE_LEGEND: 'club-register-club-type-legend',
   VISIBILITY_LEGEND: 'club-register-visibility-legend',
   CLUB_NAME: 'club-register-club-name',
   CLUB_NAME_MESSAGE: 'club-register-club-name-message',
@@ -122,6 +128,18 @@ export function ClubRegisterView({
           </div>
 
           <Step number={1} title={CLUB_REGISTER_TEXT.STEP_BASIC}>
+            <div className={styles.group}>
+              <span id={ID.CLUB_TYPE_LEGEND} className={styles.groupTitle}>
+                {CLUB_REGISTER_TEXT.CLUB_TYPE_LEGEND}
+              </span>
+              <ChoiceCardGroup
+                value={form.clubType}
+                onValueChange={(clubType) => onFormChange({ clubType })}
+                options={CLUB_TYPE_OPTION_LIST}
+                disabled={isInputDisabled}
+                aria-labelledby={ID.CLUB_TYPE_LEGEND}
+              />
+            </div>
             <div className={styles.group}>
               <span id={ID.VISIBILITY_LEGEND} className={styles.groupTitle}>
                 {CLUB_REGISTER_TEXT.VISIBILITY_LEGEND}
@@ -255,19 +273,21 @@ export function ClubRegisterView({
                 </div>
               )}
             </div>
-            <RegularScheduleFields
-              repeatType={form.repeatType}
-              dayOfWeek={form.dayOfWeek}
-              weekOfMonth={form.weekOfMonth}
-              startTm={form.startTm}
-              endTm={form.endTm}
-              defaultPlace={form.defaultPlace}
-              nextDtLabel={nextDtLabel}
-              errorMessage={fieldErrors.regularSchedule}
-              disabled={isInputDisabled}
-              onChange={onFormChange}
-              onTouch={() => onFieldTouch('regularSchedule')}
-            />
+            {form.clubType === 'REGULAR' && (
+              <RegularScheduleFields
+                repeatType={form.repeatType}
+                dayOfWeek={form.dayOfWeek}
+                weekOfMonth={form.weekOfMonth}
+                startTm={form.startTm}
+                endTm={form.endTm}
+                defaultPlace={form.defaultPlace}
+                nextDtLabel={nextDtLabel}
+                errorMessage={fieldErrors.regularSchedule}
+                disabled={isInputDisabled}
+                onChange={onFormChange}
+                onTouch={() => onFieldTouch('regularSchedule')}
+              />
+            )}
             <Field>
               <FieldLabel htmlFor={ID.MAX_MEMBER_COUNT}>{CLUB_REGISTER_TEXT.MAX_MEMBER_COUNT_LABEL}</FieldLabel>
               <Input

@@ -13,6 +13,7 @@ export const MY_CLUBS_TEXT = {
   EMPTY_JOIN_REQUESTED: '기다리는 신청이 없어요',
   EMPTY_ENDED: '끝난 모임이 없어요',
   INVITE_CODE_GUIDE: '초대 코드를 받았다면',
+  NEXT_MEETING: (dtText: string, bookTitle: string) => `다음 모임 ${dtText} · ${bookTitle}`,
 } as const;
 
 export const INVITE_CODE_CONFIRM_DIALOG_TEXT = {
@@ -25,5 +26,3 @@ export const INVITE_CODE_CONFIRM_DIALOG_TEXT = {
 } as const;
 
 export const INVITE_CODE_LENGTH = 6;
-
-export const EMPTY_BOOK_IMAGE_SRC = '/design/illust-empty-book.svg';

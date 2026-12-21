@@ -49,11 +49,11 @@ export function InviteCodeContent() {
     joinMutation.mutate(
       { inviteCode: code },
       {
-        onSuccess: ({ clubId }) => {
+        onSuccess: ({ clubId, nextMeetingId }) => {
           hideUnknownResultToast();
           clearInviteCode();
           if (invite) showToast({ message: INVITE_TEXT.JOINED(invite.clubName) });
-          router.replace(ROUTES.CLUB_HOME(clubId));
+          router.replace(nextMeetingId === null ? ROUTES.CLUB_HOME(clubId) : ROUTES.MEETING(clubId, nextMeetingId));
         },
         onError: (error) => handleJoinError(error, code),
       }
@@ -81,10 +81,10 @@ export function InviteCodeContent() {
     joinMutation.mutate(
       { inviteCode: code },
       {
-        onSuccess: ({ clubId }) => {
+        onSuccess: ({ clubId, nextMeetingId }) => {
           hideUnknownResultToast();
           clearInviteCode();
-          router.replace(ROUTES.CLUB_HOME(clubId));
+          router.replace(nextMeetingId === null ? ROUTES.CLUB_HOME(clubId) : ROUTES.MEETING(clubId, nextMeetingId));
         },
         onError: (error) => {
           setIsRetryingJoinOnUsedCode(false);

@@ -14,6 +14,7 @@ import {
   useRegularScheduleNextDts,
 } from '@/hooks/queries/club/use-club-queries';
 import { useUploadFile } from '@/hooks/queries/file/use-file-queries';
+import { useLeaveWarning } from '@/hooks/use-leave-warning';
 import { isUnauthorizedError } from '@/services/auth';
 import {
   CLUB_ERROR_CODE,
@@ -58,6 +59,7 @@ const FIELD_ERROR_KEY_ORDER: readonly ClubFieldErrorKey[] = [
 
 // 칸을 고치면 그 칸에 붙은 서버 오류 문구를 지운다
 const FORM_KEY_TO_FIELD_ERROR_KEY_LIST: Partial<Record<keyof ClubRegisterFormState, readonly ClubFieldErrorKey[]>> = {
+  clubType: ['regularSchedule'],
   visibility: ['introduction', 'sidoName', 'sigunguName'],
   clubName: ['clubName'],
   introduction: ['introduction'],
@@ -116,7 +118,6 @@ export function ClubRegisterContent() {
   const unknownResultToastIdRef = useRef<number | null>(null);
   // 진입 판정은 한 번만 한다. 만들기 성공 뒤 참여 수를 다시 불러오면 상한에 닿아도 홈으로 돌려보내지 않아야 한다
   const hasJudgedEntryRef = useRef(false);
-  const isLeaveWarningOffRef = useRef(false);
   const createdPreviewUriListRef = useRef<string[]>([]);
 
   const participationData = participation.data;
@@ -163,6 +164,8 @@ export function ClubRegisterContent() {
   const regionList = regions.data ?? [];
   const sigunguNameList = regionList.find((region) => region.sidoName === form.sidoName)?.sigunguNameList ?? [];
   const isMonthly = form.repeatType === 'MONTHLY_NTH_WEEKDAY';
+  // 한 번 모임이면 정기 일정 칸을 숨기고 보내지 않는다. 숨긴 값은 form 에 남겨 정기 모임으로 돌아오면 다시 보인다
+  const isRegularScheduleVisible = form.clubType === 'REGULAR';
 
   const parsed = clubRegisterSchema.safeParse({
     visibility: form.visibility,
@@ -177,7 +180,7 @@ export function ClubRegisterContent() {
     chatEnabled,
     openChatUri: chatEnabled ? null : form.openChatUri,
     regularSchedule:
-      form.repeatType === null
+      !isRegularScheduleVisible || form.repeatType === null
         ? null
         : {
             repeatType: form.repeatType,
@@ -206,7 +209,10 @@ export function ClubRegisterContent() {
   }
 
   const nextDtParams =
-    form.repeatType !== null && form.dayOfWeek !== null && (!isMonthly || form.weekOfMonth !== null)
+    isRegularScheduleVisible &&
+    form.repeatType !== null &&
+    form.dayOfWeek !== null &&
+    (!isMonthly || form.weekOfMonth !== null)
       ? { repeatType: form.repeatType, dayOfWeek: form.dayOfWeek, weekOfMonth: isMonthly ? form.weekOfMonth : null }
       : null;
   const nextDts = useRegularScheduleNextDts(nextDtParams);
@@ -237,15 +243,7 @@ export function ClubRegisterContent() {
       (key) => key !== 'chatEnabled' && form[key] !== INITIAL_CLUB_REGISTER_FORM[key]
     );
 
-  useEffect(() => {
-    if (!hasUnsavedInput) return;
-    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (isLeaveWarningOffRef.current) return;
-      event.preventDefault();
-    };
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasUnsavedInput]);
+  const { disableLeaveWarning } = useLeaveWarning(hasUnsavedInput);
 
   const hideUnknownResultToast = () => {
     if (unknownResultToastIdRef.current === null) return;
@@ -292,8 +290,10 @@ export function ClubRegisterContent() {
   const submitClub = (body: ClubRegisterRequest) => {
     registerMutation.mutate(body, {
       onSuccess: ({ clubId }) => {
-        isLeaveWarningOffRef.current = true;
+        disableLeaveWarning();
         hideUnknownResultToast();
+        // 한 번 모임은 첫 회차를 저장한 뒤에 공유 팝업을 연다. 여기서 신호를 남기면 회차 전에 모임 홈으로 갔을 때 팝업이 뜬다
+        if (body.clubType === 'ONE_TIME') return router.push(ROUTES.MEETING_REGISTER(clubId));
         saveInviteShareClubId(clubId);
         router.push(ROUTES.CLUB_HOME(clubId));
       },
@@ -305,7 +305,7 @@ export function ClubRegisterContent() {
     if (isSubmitting || maxParticipatingClubCount === null) return;
     if (unknownResultClubReq !== null) return submitClub(unknownResultClubReq);
     if (!parsed.success || !isFormValid) return;
-    submitClub({ clubRegisterReqId, ...parsed.data });
+    submitClub({ clubRegisterReqId, clubType: form.clubType, ...parsed.data });
   };
 
   const handleFormChange = (patch: Partial<ClubRegisterFormState>) => {

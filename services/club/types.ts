@@ -7,9 +7,14 @@ export type RepeatType = 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY_NTH_WEEKDAY';
 
 export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY';
 
-export type ClubMemberRole = 'LEADER' | 'MEMBER';
+export type ClubMemberRole = 'LEADER' | 'SUB_LEADER' | 'MEMBER';
 
-export type ClubType = 'REGULAR';
+export type ClubType = 'REGULAR' | 'ONE_TIME';
+
+// 응답 마감·기록 받는 중·지난 회차는 서버가 조회 시각으로 판정한 값이라 화면이 일시로 다시 계산하지 않는다
+export type MeetingStat = 'RSVP_OPEN' | 'RSVP_CLOSED' | 'RECORD_OPEN' | 'PAST' | 'CANCELLED';
+
+export type MeetingPeriod = 'UPCOMING' | 'PAST';
 
 // 버튼과 문구는 이 값 하나로 고른다. 참여 가능 여부를 화면이 다시 계산하지 않는다
 export type JoinAvailability =
@@ -40,6 +45,7 @@ export interface RegularScheduleRequest {
 
 export interface ClubRegisterRequest {
   clubRegisterReqId: string;
+  clubType: ClubType;
   visibility: ClubVisibility;
   clubName: string;
   introduction: string | null;
@@ -68,6 +74,7 @@ export interface ClubResponse {
   representativeImage: ClubImage;
   coverImage: ClubImage;
   myMemberRole: ClubMemberRole;
+  clubType: ClubType;
 }
 
 export interface ClubParticipationResponse {
@@ -110,6 +117,19 @@ export interface ClubInviteResponse {
   representativeImage: ClubImage;
   coverImage: ClubImage;
   joinAvailability: JoinAvailability;
+  nextMeeting: InviteNextMeetingResponse | null;
+  clubType: ClubType;
+}
+
+// 공개 초대 응답이라 장소·링크·안내문·회차 번호를 싣지 않는다
+export interface InviteNextMeetingResponse {
+  startDtm: string;
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookIsbn: string | null;
+  bookCoverUri: string | null;
+  meetingMethod: Exclude<MeetingMethod, 'BOTH'>;
+  regionName: string | null;
 }
 
 export interface InviteCodeRequest {
@@ -118,6 +138,7 @@ export interface InviteCodeRequest {
 
 export interface InviteJoinResponse {
   clubId: number;
+  nextMeetingId: number | null;
 }
 
 export interface InviteLinkResponse {
@@ -156,4 +177,117 @@ export interface MyClubResponse {
   myMemberRole: ClubMemberRole;
   regularSchedule: RegularScheduleResponse | null;
   representativeImage: ClubImage;
+  nextMeeting: MyClubNextMeetingResponse | null;
+}
+
+export interface MyClubNextMeetingResponse {
+  startDtm: string;
+  bookTitle: string;
+}
+
+export interface UpcomingMeetingResponse {
+  meetingId: number;
+  meetingNo: number;
+  startDtm: string;
+}
+
+export interface PresenterCandidateResponse {
+  accountId: number;
+  nickname: string;
+  myself: boolean;
+}
+
+// nextMeetingNo 는 읽은 시각의 값이라 제목에만 쓴다. 실제 번호는 저장할 때 서버가 정한다
+export interface MeetingFormResponse {
+  clubType: ClubType;
+  maxMemberCount: number;
+  nextMeetingNo: number;
+  meetingMethod: Exclude<MeetingMethod, 'BOTH'>;
+  startDtm: string | null;
+  endDtm: string | null;
+  place: string | null;
+  upcomingMeetingList: UpcomingMeetingResponse[];
+  presenterCandidateList: PresenterCandidateResponse[];
+}
+
+// 일시는 모두 한국 벽시계 19자 문자열(YYYY-MM-DDTHH:mm:ss)이다
+export interface MeetingRegisterRequest {
+  meetingRegisterReqId: string;
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookIsbn: string | null;
+  startDtm: string;
+  endDtm: string;
+  rsvpDeadlineDtm: string;
+  meetingMethod: Exclude<MeetingMethod, 'BOTH'>;
+  place: string | null;
+  onlineUri: string | null;
+  maxAttendeeCount: number | null;
+  presenterAccountId: number | null;
+  notice: string | null;
+}
+
+export interface MeetingRegisterResponse {
+  meetingId: number;
+}
+
+export type MeetingUpdateRequest = Omit<MeetingRegisterRequest, 'meetingRegisterReqId'>;
+
+export interface MeetingItemResponse {
+  meetingId: number;
+  meetingNo: number;
+  meetingStat: MeetingStat;
+  bookTitle: string;
+  bookCoverUri: string | null;
+  startDtm: string;
+  endDtm: string;
+  attendeeCount: number;
+}
+
+// 장소·링크·안내문은 모임원에게만 실린다. 한 번 모임의 maxAttendeeCount 는 모임 정원이다
+export interface MeetingResponse {
+  meetingId: number;
+  clubId: number;
+  meetingNo: number;
+  meetingStat: MeetingStat;
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookIsbn: string | null;
+  bookCoverUri: string | null;
+  publisherName: string | null;
+  startDtm: string;
+  endDtm: string;
+  rsvpDeadlineDtm: string;
+  meetingMethod: Exclude<MeetingMethod, 'BOTH'>;
+  place: string | null;
+  onlineUri: string | null;
+  maxAttendeeCount: number | null;
+  attendeeCount: number;
+  rsvpCount: number;
+  presenterAccountId: number;
+  presenterNickname: string | null;
+  notice: string | null;
+  cancelDtm: string | null;
+}
+
+export interface MeetingCountResponse {
+  upcomingCount: number;
+  pastCount: number;
+  hasNotCancelledMeeting: boolean;
+}
+
+export interface BookItemResponse {
+  bookTitle: string;
+  bookAuthor: string | null;
+  publisherName: string | null;
+  publishYear: number | null;
+  bookCoverUri: string | null;
+  bookIsbn: string | null;
+}
+
+export interface BookSearchResponse {
+  bookList: BookItemResponse[];
+  hasNext: boolean;
+  // 카카오가 준 전체 결과 수라 쪽마다 같다
+  bookCount: number;
 }
