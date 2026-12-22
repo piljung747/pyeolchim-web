@@ -3,6 +3,7 @@ import type { Faq, UpcomingMeetingViewType } from './types';
 export const HOME_TEXT = {
   BANNER_TITLE: '같이 읽을 사람, 여기서 만나요',
   BANNER_DESCRIPTION: '정기 독서모임도, 한 번 모임도. 회차마다 발제와 후기가 책장에 쌓여요.',
+  CLUB_SEARCH: '모임 찾기',
   CLUB_REGISTER: '모임 만들기',
   RSVP_TARGET_TITLE: (count: number) => `응답할 회차 ${count}개`,
   RSVP_TARGET_DESCRIPTION: '응답 마감 전에 참석 여부를 알려 주세요',
@@ -28,7 +29,9 @@ export const HOME_TEXT = {
   MEMBER_COUNT: (memberCount: number) => `${memberCount}명`,
   NEXT_MEETING: (dtText: string, memberCount: number) => `다음 모임 ${dtText} · ${memberCount}명`,
   EMPTY_TITLE: '아직 참여한 모임이 없어요',
-  EMPTY_DESCRIPTION: '같이 읽을 모임을 직접 열어 보세요',
+  EMPTY_DESCRIPTION: '같이 읽을 모임을 찾거나 직접 열어 보세요',
+  RECOMMENDED_CLUB_TITLE: '이번 주 모집 중인 모임',
+  RECOMMENDED_CLUB_MORE: '찾기에서 더 보기',
   INVITE_CODE_GUIDE: '초대 코드를 받았다면',
   INVITE_CODE_JOIN: '코드로 참여',
   FAQ_TITLE: '자주 묻는 질문',
@@ -47,7 +50,7 @@ export const FAQ_LIST: readonly Faq[] = [
   {
     question: '무료로 쓸 수 있나요?',
     answer:
-      '네, 모임을 찾고 참여하고 운영하는 기능은 무료예요. 모임 회비는 모임마다 달라요. 회비가 있는 모임은 모임 소개에 적혀 있어요.',
+      '네, 모임을 찾고 참여하고 운영하는 기능은 무료예요. 회비는 모임마다 달라요. 모임 채팅에서 모임장에게 물어보세요.',
   },
   {
     question: '정기 모임과 한 번 모임은 뭐가 다른가요?',

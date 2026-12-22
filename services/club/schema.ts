@@ -254,5 +254,10 @@ export const getMeetingSchema = ({ now, clubType, maxMemberCount, attendeeCount,
       };
     });
 
+export const JOIN_ANSWER_MAX_LENGTH = 300;
+
+// 답은 앞뒤 공백을 지운 1~300자다. 공백만 넣은 답은 서버가 900004 로 거부하므로 같은 규칙으로 막는다
+export const joinAnswerSchema = z.string().trim().min(1).max(JOIN_ANSWER_MAX_LENGTH);
+
 // 출력은 MeetingUpdateRequest 라서, 폼이 채우는 쪽은 스키마 입력 모양이다
 export type MeetingFormValues = z.input<ReturnType<typeof getMeetingSchema>>;

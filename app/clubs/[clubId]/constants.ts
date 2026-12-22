@@ -37,6 +37,7 @@ export const NEXT_MEETING_EMPTY_TEXT = {
 export const CLUB_TAB_TEXT: Readonly<Record<ClubTab, string>> = {
   home: '모임 홈',
   meetings: '회차',
+  members: '모임원',
 };
 
 export const CLUB_FRAME_TEXT = {
@@ -54,6 +55,8 @@ export const INVITE_SHARE_DIALOG_TEXT = {
   CLOSE: '닫기',
   INVITE_LINK_LABEL: '초대 링크',
   INVITE_LINK_GUIDE: '링크를 받은 사람은 로그인하면 바로 참여해요',
+  JOIN_REQUEST_INVITE_LINK_GUIDE: '링크를 받은 사람이 신청하면 모임 관리자가 승인해요',
+  SEARCH_LISTED_GUIDE: '찾기에 올라갔어요. 신청이 오면 알려 드릴게요',
   INVITE_CODE_LABEL: '초대 코드',
   INVITE_CODE_GUIDE: '7일 동안 한 사람만 쓸 수 있어요. 초대 코드로 온 사람은 승인 없이 바로 들어와요',
   UNUSED_INVITE_CODE_EMPTY: '쓰지 않은 코드가 없어요',

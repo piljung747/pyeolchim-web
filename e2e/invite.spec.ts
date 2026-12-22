@@ -23,6 +23,7 @@ import {
   test,
   waitForClubInviteSettled,
 } from './helpers/invite';
+import { JOIN_ANSWER, JOIN_QUESTION, joinRequestDialog } from './helpers/join-request';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
 import { registerMeetingByApi, toMeetingDtmText } from './helpers/meeting';
 
@@ -31,6 +32,7 @@ const API_PATH = {
   REFRESH: '/v1/auth/refresh',
   INVITE_CODE_JOIN: '/v1/clubs/invite-codes/join',
   INVITE_LINK_JOIN: (inviteLinkToken: string) => `/v1/clubs/invite-links/${inviteLinkToken}/join`,
+  INVITE_LINK_JOIN_REQUESTS: (inviteLinkToken: string) => `/v1/clubs/invite-links/${inviteLinkToken}/join-requests`,
   CLUB_INVITE: (inviteLinkToken: string) => `/v1/clubs/invite-links/${inviteLinkToken}`,
   PUBLIC_CLUB_INVITE: (inviteLinkToken: string) => `/v1/clubs/public/invite-links/${inviteLinkToken}`,
   INVITE_CODES: /^\/v1\/clubs\/\d+\/invite-codes$/,
@@ -38,6 +40,7 @@ const API_PATH = {
 
 const TEXT = {
   INVITE_LINK_GUIDE: '링크를 받은 사람은 로그인하면 바로 참여해요',
+  JOIN_REQUEST_INVITE_LINK_GUIDE: '링크를 받은 사람이 신청하면 모임 관리자가 승인해요',
   SEARCH_LISTED_GUIDE: '찾기에 올라갔어요. 신청이 오면 알려 드릴게요',
   INVITE_LINK_COPIED: '링크를 복사했어요',
   INVITE_CODE_COPIED: '코드를 복사했어요. 한 사람만 쓸 수 있어요',
@@ -54,7 +57,11 @@ const TEXT = {
   ONLINE: '온라인',
   CLUB_MEMBER_COUNT_EXCEEDED: '모임 인원이 가득 찼어요. 모임장에게 문의해 주세요',
   LINK_CHANGED: '초대 링크가 바뀌었어요. 모임장에게 새 링크를 받아 주세요',
-  JOIN_APPROVAL_REQUIRED: '이 모임은 모임 관리자의 승인이 필요해요. 신청은 곧 열려요',
+  JOIN_REQUEST: '참여 신청',
+  JOIN_REQUEST_SUBMITTED: '신청했어요. 승인되면 알려 드릴게요',
+  JOIN_REQUEST_WAITING_APPROVAL: '승인을 기다리고 있어요. 승인되면 알려 드릴게요.',
+  JOIN_REQUEST_DTM_WITH_ANSWER: /^\d{1,2}월 \d{1,2}일 (오전|오후) \d{1,2}:\d{2} 신청 · 신청 질문에 답했어요$/,
+  JOIN_REQUEST_CANCEL: '신청 취소',
   UNKNOWN_RESULT: '처리됐는지 확인하지 못했어요',
 } as const;
 
@@ -118,12 +125,15 @@ test.describe(() => {
     const privateShare = await readInviteShare(page);
     expect(new URL(privateShare.inviteLinkUri).origin).toBe(new URL(page.url()).origin);
     await expect(dialog.getByText(TEXT.INVITE_LINK_GUIDE, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(TEXT.SEARCH_LISTED_GUIDE, { exact: true })).toHaveCount(0);
+    await expect(dialog.getByText(TEXT.JOIN_REQUEST_INVITE_LINK_GUIDE, { exact: true })).toHaveCount(0);
     await closeInviteShareDialog(page);
 
     await registerClubThroughScreen(page, { clubName: '링크 안내 공개 모임', visibility: '공개' });
     await readInviteShare(page);
+    await expect(dialog.getByText(TEXT.SEARCH_LISTED_GUIDE, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(TEXT.JOIN_REQUEST_INVITE_LINK_GUIDE, { exact: true })).toBeVisible();
     await expect(dialog.getByText(TEXT.INVITE_LINK_GUIDE, { exact: true })).toHaveCount(0);
-    await expect(dialog.getByText(TEXT.SEARCH_LISTED_GUIDE, { exact: true })).toHaveCount(0);
   });
 
   test('링크와 코드를 복사한다', async ({ page }, testInfo) => {
@@ -497,15 +507,20 @@ test.describe(() => {
     expect(Math.abs(columnBox!.x + columnBox!.width / 2 - 720), '열 가운데와 화면 가운데의 차이(px)').toBeLessThanOrEqual(1);
   });
 
-  test('승인이 필요한 모임은 링크 참여가 비활성이다', async ({ page, openOtherPage }, testInfo) => {
+  test('승인이 필요한 모임은 링크로 참여를 신청한다', async ({ page, openOtherPage }, testInfo) => {
     await signupClubTestAccountThroughScreen(page, testInfo);
-    const publicClub = await registerClubThroughScreen(page, { clubName: '승인 공개 모임', visibility: '공개' });
+    const publicClub = await registerClubThroughScreen(page, {
+      clubName: '승인 공개 모임',
+      visibility: '공개',
+      joinQuestion: JOIN_QUESTION,
+    });
     const publicShare = await readInviteShare(page);
     await closeInviteShareDialog(page);
     const approvalClub = await registerClubThroughScreen(page, {
       clubName: '승인 비공개 모임',
       visibility: '비공개',
       joinApprovalEnabled: true,
+      joinQuestion: JOIN_QUESTION,
     });
     expect(approvalClub.requestBody.joinApprovalEnabled).toBe(true);
     const approvalShare = await readInviteShare(page);
@@ -517,8 +532,24 @@ test.describe(() => {
       [approvalClub, approvalShare],
     ] as const) {
       await openInvitePage(visitorPage, share.inviteLinkPath, club.clubName);
-      await expect(joinButton(visitorPage), `${club.clubName} 링크 참여`).toBeDisabled();
-      await expect(joinButton(visitorPage)).toHaveAccessibleDescription(TEXT.JOIN_APPROVAL_REQUIRED);
+      const joinRequest = visitorPage.getByRole('button', { name: TEXT.JOIN_REQUEST, exact: true });
+      await expect(joinRequest, `${club.clubName} 링크 신청`).toBeEnabled();
+      await expect(joinButton(visitorPage)).toHaveCount(0);
+      await joinRequest.click();
+      const joinRequestForm = joinRequestDialog(visitorPage);
+      await expect(joinRequestForm).toBeVisible();
+      await joinRequestForm.getByRole('textbox', { name: JOIN_QUESTION }).fill(JOIN_ANSWER);
+      const registered = visitorPage.waitForResponse((response) =>
+        isPost(response, API_PATH.INVITE_LINK_JOIN_REQUESTS(share.inviteLinkToken))
+      );
+      await joinRequestForm.getByRole('button', { name: '신청하기', exact: true }).click();
+      expect((await registered).status(), `${club.clubName} 링크 신청 응답`).toBe(200);
+      await expect(joinRequestForm).toBeHidden();
+      await expect(visitorPage.getByText(TEXT.JOIN_REQUEST_SUBMITTED, { exact: true })).toBeVisible();
+      await expect(visitorPage.getByText(TEXT.JOIN_REQUEST_WAITING_APPROVAL, { exact: true })).toBeVisible();
+      await expect(visitorPage.getByText(TEXT.JOIN_REQUEST_DTM_WITH_ANSWER)).toBeVisible();
+      await expect(visitorPage.getByRole('button', { name: TEXT.JOIN_REQUEST_CANCEL, exact: true })).toBeVisible();
+      await expect(joinRequest).toHaveCount(0);
 
       const dialog = await openInviteCodeConfirmDialog(visitorPage);
       expect((await submitInviteCode(visitorPage, dialog, share.inviteCode)).status).toBe(200);

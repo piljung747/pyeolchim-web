@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 
 import { KakaoSdkScript } from '@/components/common/kakao-sdk-script/kakao-sdk-script';
+import { CheckIcon } from '@/components/common/icons/check-icon';
 import { KakaoSymbolIcon } from '@/components/common/icons/kakao-symbol-icon';
 import { SocialButton } from '@/components/common/social-button/social-button';
 import { XMarkIcon } from '@/components/common/icons/x-mark-icon';
@@ -40,6 +41,8 @@ const styles = {
     'flex h-16 min-w-0 flex-1 items-center justify-center rounded-[10px] bg-bg-subtle text-heading-28-bold text-text-primary',
   inviteCodeEmpty: 'text-body-14-regular text-text-tertiary',
   guide: 'text-label-13-regular text-text-tertiary',
+  searchListedGuide:
+    'flex items-center gap-2 rounded-[10px] bg-bg-brand-subtle px-4 py-3 text-body-14-medium text-text-brand',
   actions: 'flex gap-2',
   smallButton: 'before:absolute before:inset-x-0 before:-inset-y-1.5',
   footer: 'flex flex-col items-center gap-2 pt-2',
@@ -72,7 +75,7 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
   const inviteLinkUri = `${window.location.origin}${ROUTES.INVITE(inviteLinkToken)}`;
   const latestInviteCode = unusedInviteCodeList[0] ?? null;
   const isUnusedInviteCodeCountExceeded = unusedInviteCodeCount >= maxUnusedInviteCodeCount;
-  const isInviteLinkGuideVisible = visibility === 'PRIVATE' && !joinApprovalEnabled;
+  const isJoinRequestRequired = visibility === 'PUBLIC' || joinApprovalEnabled;
 
   const copyText = (text: string, message: string) =>
     navigator.clipboard.writeText(text).then(
@@ -115,6 +118,12 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
               <XMarkIcon variant="inviteShareDialog" />
             </DialogClose>
           </div>
+          {visibility === 'PUBLIC' && (
+            <p className={styles.searchListedGuide}>
+              <CheckIcon variant="success" />
+              {INVITE_SHARE_DIALOG_TEXT.SEARCH_LISTED_GUIDE}
+            </p>
+          )}
           <div className={styles.section}>
             <label htmlFor={INVITE_LINK_INPUT_ID} className={styles.label}>
               {INVITE_SHARE_DIALOG_TEXT.INVITE_LINK_LABEL}
@@ -131,7 +140,11 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
                 {INVITE_SHARE_DIALOG_TEXT.COPY}
               </Button>
             </div>
-            {isInviteLinkGuideVisible && <p className={styles.guide}>{INVITE_SHARE_DIALOG_TEXT.INVITE_LINK_GUIDE}</p>}
+            <p className={styles.guide}>
+              {isJoinRequestRequired
+                ? INVITE_SHARE_DIALOG_TEXT.JOIN_REQUEST_INVITE_LINK_GUIDE
+                : INVITE_SHARE_DIALOG_TEXT.INVITE_LINK_GUIDE}
+            </p>
           </div>
           <div className={styles.section}>
             <p className={styles.label}>{INVITE_SHARE_DIALOG_TEXT.INVITE_CODE_LABEL}</p>

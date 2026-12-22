@@ -11,7 +11,7 @@ const styles = {
   body: 'relative flex flex-col items-start',
   title: 'text-heading-28-bold break-keep text-text-primary md:text-display-40-bold',
   description: 'mt-2.25 text-label-16-regular break-keep text-text-primary md:text-label-18-regular',
-  clubRegister: 'mt-7.5',
+  buttonGroup: 'mt-7.5 flex flex-wrap gap-3',
   book: 'absolute top-6.75 left-198.5 h-95.5 w-140.5 max-w-none max-md:hidden',
   ribbon: 'absolute -top-7.75 left-309.25 max-w-none max-md:hidden',
 };
@@ -32,9 +32,14 @@ export function HomeBanner() {
       <div className={styles.body}>
         <h1 className={styles.title}>{HOME_TEXT.BANNER_TITLE}</h1>
         <p className={styles.description}>{HOME_TEXT.BANNER_DESCRIPTION}</p>
-        <Button asChild variant="secondary" size="lg" className={styles.clubRegister}>
-          <Link href={ROUTES.CLUB_REGISTER}>{HOME_TEXT.CLUB_REGISTER}</Link>
-        </Button>
+        <div className={styles.buttonGroup}>
+          <Button asChild variant="primary" size="lg">
+            <Link href={ROUTES.CLUB_SEARCH}>{HOME_TEXT.CLUB_SEARCH}</Link>
+          </Button>
+          <Button asChild variant="secondary" size="lg">
+            <Link href={ROUTES.CLUB_REGISTER}>{HOME_TEXT.CLUB_REGISTER}</Link>
+          </Button>
+        </div>
       </div>
     </section>
   );

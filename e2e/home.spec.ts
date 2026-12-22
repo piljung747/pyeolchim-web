@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import { expectLoggedIn, loginThroughScreen, waitForAccessExpired } from './helpers/account';
+import { markPartUnjudged } from './helpers/annotation';
 import { BACKEND_SKIP_REASON, isBackendLive } from './helpers/backend';
 import {
   registerClubThroughScreen,
@@ -16,6 +17,12 @@ import {
   signupOtherUserThroughScreen,
   test,
 } from './helpers/invite';
+import {
+  buildSearchToken,
+  readRegionPairByApi,
+  registerJoinRequestByApi,
+  registerPublicClubByApi,
+} from './helpers/join-request';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
 import {
   registerMeetingWithDtmsByApi,
@@ -28,17 +35,29 @@ import {
   type MeetingRegisterInput,
   type RegisteredMeeting,
 } from './helpers/meeting';
-import { cancelMeetingByApi, updateMyRsvpByApi } from './helpers/rsvp';
+import {
+  buildNextRsvpDeadlineDtm,
+  buildSoonStartMeetingDtms,
+  cancelMeetingByApi,
+  updateMyRsvpByApi,
+} from './helpers/rsvp';
 
 const API_PATH = {
   REFRESH: '/v1/auth/refresh',
   MY_RSVP: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/rsvps/me`,
+  RECOMMENDED_CLUBS: '/v1/clubs/recommended',
 } as const;
+
+// 추천 카드에 실리면 안 되는 회차 값이다. 다른 데 나오지 않는 글자라야 없음을 판정할 수 있다
+const RECOMMENDED_MEETING_PLACE = '이투이 추천 비밀 책방';
 
 const TEXT = {
   BANNER_TITLE: '같이 읽을 사람, 여기서 만나요',
   BANNER_DESCRIPTION: '정기 독서모임도, 한 번 모임도. 회차마다 발제와 후기가 책장에 쌓여요.',
+  CLUB_SEARCH: '모임 찾기',
   CLUB_REGISTER: '모임 만들기',
+  RECOMMENDED_CLUB: '이번 주 모집 중인 모임',
+  RECOMMENDED_CLUB_MORE: '찾기에서 더 보기',
   RSVP_TARGET: /^응답할 회차/,
   RSVP_TARGET_COUNT: (count: number) => `응답할 회차 ${count}개`,
   UPCOMING_MEETING: '다가오는 회차',
@@ -204,6 +223,15 @@ async function clickRsvp(page: Page, clubId: number, meetingId: number, button: 
 
 function readHrefList(linkList: Locator): Promise<(string | null)[]> {
   return linkList.evaluateAll((elementList) => elementList.map((element) => element.getAttribute('href')));
+}
+
+// '이번 주 모집 중인 모임' 은 같은 DB 의 다른 시험이 만든 공개 모임에 따라 끼거나 빠지므로, 이 계정의 데이터로 정해지는 구역 제목만 센다
+function ownSectionHeadingList(main: Locator): Locator {
+  return main.getByRole('heading', { level: 2 }).filter({ hasNotText: TEXT.RECOMMENDED_CLUB });
+}
+
+function recommendedClubSection(page: Page): Locator {
+  return page.getByRole('main').getByRole('region', { name: TEXT.RECOMMENDED_CLUB, exact: true });
 }
 
 test('응답할 회차를 홈에서 바로 응답한다', async ({ page, openOtherPage }, testInfo) => {
@@ -514,8 +542,9 @@ test('배너와 자주 묻는 질문이 보인다', async ({ page, openOtherPage
   const expectBanner = async () => {
     await expect(bannerTitle).toBeVisible();
     await expect(main.getByText(TEXT.BANNER_DESCRIPTION, { exact: true })).toBeVisible();
-    await expect(banner.getByRole('link')).toHaveText([TEXT.CLUB_REGISTER]);
-    await expect(banner.getByRole('link')).toHaveAttribute('href', '/clubs/new');
+    await expect(banner.getByRole('link')).toHaveText([TEXT.CLUB_SEARCH, TEXT.CLUB_REGISTER]);
+    await expect(banner.getByRole('link', { name: TEXT.CLUB_SEARCH, exact: true })).toHaveAttribute('href', '/search');
+    await expect(banner.getByRole('link', { name: TEXT.CLUB_REGISTER, exact: true })).toHaveAttribute('href', '/clubs/new');
     await expect(banner.getByRole('button')).toHaveCount(0);
   };
   await expectBanner();
@@ -526,7 +555,7 @@ test('배너와 자주 묻는 질문이 보인다', async ({ page, openOtherPage
   await expect(main.getByText(CALENDAR_MONTH_PATTERN)).toHaveCount(0);
   await expectBanner();
 
-  const headingList = main.getByRole('heading', { level: 2 });
+  const headingList = ownSectionHeadingList(main);
   await expect(headingList).toHaveText([TEXT.RSVP_TARGET_COUNT(1), TEXT.UPCOMING_MEETING, `${TEXT.MY_CLUB} 1`, TEXT.FAQ]);
   const [bannerBox, firstSectionBox] = [await bannerTitle.boundingBox(), await headingList.first().boundingBox()];
   expect(bannerBox!.y, '배너가 첫 구역 위에 있다').toBeLessThan(firstSectionBox!.y);
@@ -552,7 +581,7 @@ test('모임이 없으면 처음 화면이 보인다', async ({ page }, testInfo
   await signupClubTestAccountThroughScreen(page, testInfo);
 
   const main = await openHome(page);
-  await expect(main.getByRole('heading', { level: 2 })).toHaveText([TEXT.EMPTY, TEXT.FAQ]);
+  await expect(ownSectionHeadingList(main)).toHaveText([TEXT.EMPTY, TEXT.FAQ]);
   await expect(main.getByText(TEXT.INVITE_CODE_GUIDE, { exact: true })).toBeVisible();
   await expect(main.getByRole('link', { name: TEXT.CLUB_REGISTER, exact: true })).toHaveAttribute('href', '/clubs/new');
 
@@ -578,6 +607,83 @@ test('다가오는 회차가 없으면 빈 상태가 보인다', async ({ page, 
   await expect(section.getByText(TEXT.UPCOMING_MEETING_EMPTY, { exact: true })).toBeVisible();
   await expect(section.getByRole('link')).toHaveCount(0);
   await expect(rsvpTargetSection(page)).toHaveCount(0);
+});
+
+test('이번 주 모집 중인 모임이 보인다', async ({ page, openOtherPage }, testInfo) => {
+  const viewer = await signupClubTestAccountThroughScreen(page, testInfo);
+  const leader = await signupClubTestAccountThroughScreen(await openOtherPage(), testInfo);
+  const apiPage = await openOtherPage();
+  const [region] = await readRegionPairByApi(apiPage, leader.apiOrigin);
+  const clubName = `${buildSearchToken()} 이번 주`;
+  const clubId = await registerPublicClubByApi(apiPage, leader, { clubName, region });
+  // 카드는 다음 회차가 가까운 순으로 셋까지라, 다른 시험의 공개 모임보다 앞에 서도록 다음 회차를 지금 바로 뒤로 잡는다
+  const meeting = await registerMeetingWithDtmsByApi(
+    apiPage,
+    leader,
+    clubId,
+    { bookTitle: '이번 주 모임의 책', place: RECOMMENDED_MEETING_PLACE },
+    buildSoonStartMeetingDtms(buildNextRsvpDeadlineDtm())
+  );
+
+  const main = await openHome(page);
+  const section = recommendedClubSection(page);
+  const cardList = section.getByRole('listitem').getByRole('link');
+  await expect(cardList.first()).toBeVisible();
+  expect(await cardList.count(), '카드는 셋까지다').toBeLessThanOrEqual(VISIBLE_CLUB_COUNT);
+  const card = section.getByRole('link', { name: new RegExp(clubName) });
+  if ((await card.count()) === 0) {
+    markPartUnjudged(testInfo, '다른 시험의 공개 모임이 더 가까운 회차로 세 자리를 채워 이 시험 모임 카드의 내용 · 이동 구간 미판정');
+  } else {
+    await expect(card).toHaveAttribute('href', `/introduction/${clubId}`);
+    await expect(card.getByText('정기', { exact: true })).toBeVisible();
+    await expect(card.getByText('모집 중', { exact: true })).toBeVisible();
+    await expect(card.getByText(meeting.requestBody.bookTitle, { exact: true })).toBeVisible();
+    await expect(
+      card.getByText(`${toMeetingDtmText(meeting.requestBody.startDtm)} · ${region.sigunguName}`, { exact: true })
+    ).toBeVisible();
+    await expect(card.getByText('1/20명', { exact: true })).toBeVisible();
+    await expect(page.getByText(RECOMMENDED_MEETING_PLACE)).toHaveCount(0);
+    markPartUnjudged(testInfo, 'local 책 대역(FakeKakaoBookClient)이 표지 주소를 주지 않아 표지 그림이 보이는 구간 미판정');
+    await card.click();
+    await expect(page).toHaveURL((url) => url.pathname === `/introduction/${clubId}`);
+    await expect(page.getByRole('heading', { name: clubName, level: 1 })).toBeVisible();
+  }
+
+  await openHome(page);
+  await section.getByRole('link', { name: TEXT.RECOMMENDED_CLUB_MORE }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/search');
+  await expect(page.getByRole('heading', { name: '찾기', level: 1 })).toBeVisible();
+
+  await openHome(page);
+  const banner = main.locator('section').filter({ has: page.getByRole('heading', { name: TEXT.BANNER_TITLE, level: 1 }) });
+  await banner.getByRole('link', { name: TEXT.CLUB_SEARCH, exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/search');
+  await expect(page.getByRole('heading', { name: '찾기', level: 1 })).toBeVisible();
+
+  // 신청한 모임은 추천에서 빠진다. 남은 추천이 없을 때만 구역이 없어지므로 서버가 준 목록으로 갈래를 고른다
+  await registerJoinRequestByApi(apiPage, viewer, clubId, null);
+  const recommended = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'GET' &&
+      new URL(response.url()).pathname === API_PATH.RECOMMENDED_CLUBS &&
+      response.status() === 200
+  );
+  await openHome(page);
+  const recommendedResponse = await recommended;
+  const { data: recommendedClubList } = (await recommendedResponse.json()) as { data: { clubId: number }[] };
+  expect(recommendedClubList.map((club) => club.clubId), '신청한 모임은 추천에서 빠진다').not.toContain(clubId);
+  if (recommendedClubList.length === 0) {
+    // 빈 추천은 그리는 것이 없어 양성 신호가 없다. 응답 본문이 다 온 뒤, 같이 받는 내 모임 조회가 그려지고
+    // 한 프레임이 더 지나야 추천 조회 결과도 화면에 반영된 것으로 보고 그때 구역이 없음을 센다
+    await recommendedResponse.finished();
+    await expect(main.getByRole('heading', { name: TEXT.EMPTY, level: 2 })).toBeVisible();
+    await page.evaluate(() => new Promise((resolve) => setTimeout(() => requestAnimationFrame(resolve), 0)));
+    await expect(section).toHaveCount(0);
+  } else {
+    await expect(cardList).toHaveCount(recommendedClubList.length);
+    await expect(section.getByRole('link', { name: new RegExp(clubName) })).toHaveCount(0);
+    markPartUnjudged(testInfo, '다른 시험의 공개 모임이 추천에 남아 구역이 없어지는 구간 미판정');
+  }
 });
 
 test('홈과 모임 홈은 만료 뒤 전체 이동으로 복구된다', async ({ page, openOtherPage }, testInfo) => {

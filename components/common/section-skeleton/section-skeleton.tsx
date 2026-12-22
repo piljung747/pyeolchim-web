@@ -2,15 +2,22 @@
 
 import { useEffect, useState } from 'react';
 
+import { cn } from '@/lib/utils';
+
 type SectionSkeletonVariant = 'list' | 'card';
 
 interface SectionSkeletonProps {
   variant: SectionSkeletonVariant;
+  count?: number;
+  itemListClassName?: string;
 }
 
 const SLOW_DURATION_MS = 3_000;
 
-const LIST_ROW_INDEX_LIST = [0, 1, 2] as const;
+const DEFAULT_COUNT: Readonly<Record<SectionSkeletonVariant, number>> = {
+  list: 3,
+  card: 1,
+};
 
 const SECTION_SKELETON_TEXT = {
   LABEL: '불러오는 중',
@@ -20,6 +27,7 @@ const SECTION_SKELETON_TEXT = {
 const styles = {
   root: 'flex w-full flex-col gap-4',
   list: 'flex flex-col',
+  cardList: 'flex flex-col gap-4',
   listRow: 'flex h-24 items-center gap-5 border-b border-border-default px-1',
   card: 'flex items-center gap-5 rounded-lg border border-border-default p-5',
   listImage: 'size-14 shrink-0 rounded-md bg-bg-muted',
@@ -37,7 +45,7 @@ const barGroup = (
   </div>
 );
 
-export function SectionSkeleton({ variant }: SectionSkeletonProps) {
+export function SectionSkeleton({ variant, count = DEFAULT_COUNT[variant], itemListClassName }: SectionSkeletonProps) {
   const [isSlow, setIsSlow] = useState(false);
 
   useEffect(() => {
@@ -45,11 +53,13 @@ export function SectionSkeleton({ variant }: SectionSkeletonProps) {
     return () => window.clearTimeout(timerId);
   }, []);
 
+  const indexList = Array.from({ length: count }, (_, index) => index);
+
   return (
     <div role="status" aria-label={SECTION_SKELETON_TEXT.LABEL} className={styles.root}>
       {variant === 'list' ? (
-        <div aria-hidden="true" className={styles.list}>
-          {LIST_ROW_INDEX_LIST.map((index) => (
+        <div aria-hidden="true" className={cn(styles.list, itemListClassName)}>
+          {indexList.map((index) => (
             <div key={index} className={styles.listRow}>
               <div className={styles.listImage} />
               {barGroup}
@@ -57,9 +67,13 @@ export function SectionSkeleton({ variant }: SectionSkeletonProps) {
           ))}
         </div>
       ) : (
-        <div aria-hidden="true" className={styles.card}>
-          <div className={styles.cardImage} />
-          {barGroup}
+        <div aria-hidden="true" className={cn(styles.cardList, itemListClassName)}>
+          {indexList.map((index) => (
+            <div key={index} className={styles.card}>
+              <div className={styles.cardImage} />
+              {barGroup}
+            </div>
+          ))}
         </div>
       )}
       {isSlow && <p className={styles.slow}>{SECTION_SKELETON_TEXT.SLOW}</p>}

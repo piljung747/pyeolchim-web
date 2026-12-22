@@ -17,7 +17,7 @@ export class HttpError extends Error {
 }
 
 export interface RequestConfig {
-  params?: Record<string, string | number | boolean | undefined>;
+  params?: Record<string, string | number | boolean | readonly string[] | undefined>;
   signal?: AbortSignal;
   skipRefresh?: boolean;
 }
@@ -93,7 +93,10 @@ function toQuery(params: RequestConfig['params']): string {
   if (!params) return '';
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
-    if (v !== undefined) q.append(k, String(v));
+    if (v === undefined) continue;
+    // 목록 질의는 서버가 같은 키의 반복(k=a&k=b)으로 받는다
+    if (Array.isArray(v)) v.forEach((item) => q.append(k, item));
+    else q.append(k, String(v));
   }
   const s = q.toString();
   return s ? `?${s}` : '';

@@ -9,7 +9,7 @@ import type {
   MyMeetingResponse,
 } from '@/services/club';
 
-export type ClubTab = 'home' | 'meetings';
+export type ClubTab = 'home' | 'meetings' | 'members';
 
 export interface ClubHomeContentProps {
   clubId: number;
@@ -44,6 +44,7 @@ export interface ClubHeaderProps {
 export interface ClubTabsProps {
   clubId: number;
   selectedTab: ClubTab;
+  isManager: boolean;
 }
 
 export interface ClubFrameMobileHeaderProps {
@@ -58,7 +59,8 @@ export interface ClubFrameProps {
   isClubManagerRequired?: boolean;
   // 회차 상세가 준다. 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 상세가 자기 상단 바를 그린다
   isClubHeaderMobileHidden?: boolean;
-  children: (club: ClubResponse) => ReactNode;
+  // 머리의 [초대하기] 와 같은 공유 팝업을 본문에서도 열 수 있게 여는 함수를 함께 넘긴다
+  children: (club: ClubResponse, openInviteShareDialog: () => void) => ReactNode;
 }
 
 export interface InviteDialogsProps {

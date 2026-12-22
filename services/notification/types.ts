@@ -1,6 +1,12 @@
 import type { ClubImage } from '@/services/club';
 
-export type NotificationScreenType = 'MEETING' | 'MEETING_RECORD' | 'CLUB_MEMBER';
+export type NotificationScreenType =
+  | 'MEETING'
+  | 'MEETING_RECORD'
+  | 'CLUB_MEMBER'
+  | 'CLUB_HOME'
+  | 'CLUB_INTRODUCTION'
+  | 'NONE';
 
 export interface NotificationResponse {
   notificationId: number;

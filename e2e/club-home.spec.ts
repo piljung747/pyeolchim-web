@@ -59,6 +59,7 @@ const TEXT = {
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
+  MEMBERS_TAB: '모임원',
   INVITE: '초대하기',
 } as const;
 
@@ -276,12 +277,17 @@ test('뒤 슬라이스 칸은 비어 있거나 숨겨진다', async ({ page, ope
 
   // 없는 칸의 이름을 하나씩 찾으면 이름이 달라졌을 때도 통과하므로, 있는 구역과 누를 수 있는 것을 모두 센다
   await expect(main.getByRole('heading', { level: 2 })).toHaveText([TEXT.NEXT_MEETING, TEXT.RECENT_RECORD, /^모임원\s*1$/]);
-  await expect(main.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEETING_REGISTER]);
+  await expect(main.getByRole('link')).toHaveText([
+    TEXT.CLUB_HOME_TAB,
+    TEXT.MEETINGS_TAB,
+    TEXT.MEMBERS_TAB,
+    TEXT.MEETING_REGISTER,
+  ]);
   await expect(main.getByRole('button')).toHaveText([TEXT.INVITE]);
   await expect(main.getByText(/투표|공지|최근 사진|\d\/3 완료/)).toHaveCount(0);
 
   const tabs = page.getByRole('navigation', { name: TEXT.CLUB_TABS });
-  await expect(tabs.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB]);
+  await expect(tabs.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB]);
   await expect(tabs.getByRole('link', { name: TEXT.CLUB_HOME_TAB, exact: true })).toHaveAttribute('aria-current', 'page');
 });
 

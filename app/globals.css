@@ -11,6 +11,7 @@
   --color-bg-subtle: var(--bg-subtle);
   --color-bg-brand: var(--bg-brand);
   --color-bg-brand-subtle: var(--bg-brand-subtle);
+  --color-bg-brand-faint: var(--bg-brand-faint);
   --color-bg-muted: var(--bg-muted);
   --color-bg-disabled: var(--bg-disabled);
   --color-bg-sunken: var(--bg-sunken);
@@ -118,6 +119,9 @@
   --text-body-14-bold: 14px;
   --text-body-14-bold--line-height: 21px;
   --text-body-14-bold--font-weight: 700;
+  --text-body-16-regular: 16px;
+  --text-body-16-regular--line-height: 24px;
+  --text-body-16-regular--font-weight: 400;
   --text-body-17-medium: 17px;
   --text-body-17-medium--line-height: 26px;
   --text-body-17-medium--font-weight: 500;
@@ -208,6 +212,9 @@
   --text-special-14-regular-17: 14px;
   --text-special-14-regular-17--line-height: 17px;
   --text-special-14-regular-17--font-weight: 400;
+  --text-special-15-bold-18: 15px;
+  --text-special-15-bold-18--line-height: 18px;
+  --text-special-15-bold-18--font-weight: 700;
 }
 
 :root {
@@ -216,6 +223,7 @@
   --bg-subtle: #faf8f3;
   --bg-brand: #0d664d;
   --bg-brand-subtle: #ecf6f2;
+  --bg-brand-faint: #f2f9f6;
   --bg-muted: #efeff1;
   --bg-disabled: #efeff1;
   --bg-sunken: #f7f7f8;
@@ -280,6 +288,7 @@
   --bg-subtle: #1c1c1f;
   --bg-brand: #208265;
   --bg-brand-subtle: #051d15;
+  --bg-brand-faint: #051d15;
   --bg-muted: #2e2e33;
   --bg-disabled: #2e2e33;
   --bg-sunken: #1c1c1f;

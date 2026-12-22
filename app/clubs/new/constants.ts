@@ -4,6 +4,7 @@ import {
   INTRODUCTION_MAX_LENGTH,
   MEETING_METHOD_TEXT,
   REPEAT_TYPE_TEXT,
+  WEEK_OF_MONTH_TEXT,
   type ClubImageFieldKey,
   type ClubType,
   type ClubVisibility,
@@ -178,7 +179,7 @@ export const DAY_OF_WEEK_OPTION_LIST: readonly { value: DayOfWeek; label: string
 
 export const WEEK_OF_MONTH_OPTION_LIST: readonly { value: number; label: string }[] = [1, 2, 3, 4, 5].map((value) => ({
   value,
-  label: `${value}번째`,
+  label: WEEK_OF_MONTH_TEXT[value] ?? '',
 }));
 
 export const ZOOM_PERCENT = { MIN: 100, MAX: 200, STEP: 5 } as const;

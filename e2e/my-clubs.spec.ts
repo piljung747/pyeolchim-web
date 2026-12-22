@@ -52,7 +52,6 @@ test('내 모임에 참여 중인 모임이 보인다', async ({ page }, testInf
   await expect(main.getByText(TEXT.INVITE_CODE_GUIDE, { exact: true })).toBeVisible();
   await expect(main.getByRole('button', { name: TEXT.INVITE_CODE_JOIN })).toHaveCount(2);
   await expect(main.getByText(TEXT.CLUB_SEARCH)).toHaveCount(0);
-  await expect(main.getByText(TEXT.CLUB_SEARCH_GUIDE)).toHaveCount(0);
 
   const club = await registerClubThroughScreen(page, { clubName: '내 모임 확인 모임', visibility: '비공개' });
   await closeInviteShareDialog(page);
@@ -68,6 +67,23 @@ test('내 모임에 참여 중인 모임이 보인다', async ({ page }, testInf
   await expect(card).toHaveAttribute('href', `/clubs/${club.clubId}`);
   await expect(card.getByText(TEXT.LEADER, { exact: true })).toBeVisible();
   await expect(main.getByText(TEXT.EMPTY_PARTICIPATING, { exact: true })).toHaveCount(0);
+});
+
+test('참여한 모임이 없으면 찾기 안내가 보인다', async ({ page }, testInfo) => {
+  await signupClubTestAccountThroughScreen(page, testInfo);
+  const main = page.getByRole('main');
+
+  await openMyClubs(page);
+  await expect(main.getByRole('tab', { name: '참여 중 0' })).toHaveAttribute('aria-selected', 'true');
+  const emptyPanel = main.getByRole('tabpanel');
+  await expect(emptyPanel.getByText(TEXT.EMPTY_PARTICIPATING, { exact: true })).toBeVisible();
+  await expect(emptyPanel.getByText(TEXT.CLUB_SEARCH_GUIDE, { exact: true })).toBeVisible();
+
+  const club = await registerClubThroughScreen(page, { clubName: '찾기 안내 확인 모임', visibility: '비공개' });
+  await closeInviteShareDialog(page);
+  await openMyClubs(page);
+  await expect(main.getByRole('tabpanel').getByRole('link', { name: new RegExp(club.clubName) })).toBeVisible();
+  await expect(main.getByText(TEXT.CLUB_SEARCH_GUIDE, { exact: true })).toHaveCount(0);
 });
 
 test('내 모임 카드에 다음 모임이 보이고 가까운 순으로 놓인다', async ({ page }, testInfo) => {

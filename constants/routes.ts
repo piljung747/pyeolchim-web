@@ -18,12 +18,16 @@ export const ROUTES = {
   INVITE: (inviteLinkToken: string) => `/invite/${inviteLinkToken}`,
   INVITE_CODE: '/invite/code',
   NOTIFICATIONS: '/notifications',
+  CLUB_SEARCH: '/search',
+  CLUB_INTRODUCTION: (clubId: number) => `/introduction/${clubId}`,
+  CLUB_MEMBERS: (clubId: number) => `/clubs/${clubId}/members`,
 } as const;
 
 // 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다
 export const ROUTE_PREFIX = {
   CLUB: '/clubs/',
   INVITE: '/invite/',
+  CLUB_INTRODUCTION: '/introduction/',
 } as const;
 
 // 회차 상세는 768 미만에서 웹 헤더·푸터 대신 자기 상단 바를 쓴다. 만들기(new)·수정(edit) 주소는 걸리지 않는다
