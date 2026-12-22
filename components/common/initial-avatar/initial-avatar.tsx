@@ -1,7 +1,8 @@
 import { cn } from '@/lib/utils';
 
 interface InitialAvatarProps {
-  accountId: number;
+  // 계정 ID 를 모르는 자리는 빼고 넘기며, 그때 색은 닉네임 첫 글자의 코드로 고른다
+  accountId?: number;
   nickname: string;
   className?: string;
 }
@@ -20,10 +21,11 @@ const styles = {
 };
 
 export function InitialAvatar({ accountId, nickname, className }: InitialAvatarProps) {
+  const colorKey = accountId ?? nickname.codePointAt(0) ?? 0;
   return (
     <span
       aria-hidden="true"
-      className={cn(styles.root, AVATAR_COLOR_CLASSES[accountId % AVATAR_COLOR_CLASSES.length], className)}
+      className={cn(styles.root, AVATAR_COLOR_CLASSES[colorKey % AVATAR_COLOR_CLASSES.length], className)}
     >
       {Array.from(nickname)[0]}
     </span>

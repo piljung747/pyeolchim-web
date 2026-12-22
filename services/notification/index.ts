@@ -33,13 +33,16 @@ export const markAllNotificationsRead = async (): Promise<void> => {
   await httpClient.put<ApiResponse<null>>(NOTIFICATION_API.ALL_READ);
 };
 
-// 기록 쓰기·모임원 관리 화면이 생기기 전까지는 회차 상세·모임 홈으로 보낸다
+// 기록 쓰기 화면이 생기기 전까지는 회차 상세로 보낸다. NONE 은 비공개 모임의 거절처럼 열어 볼 화면이 없는 알림이라 읽음만 한다
 const NOTIFICATION_ROUTE: Readonly<
   Record<NotificationScreenType, (clubId: number, meetingId: number | null) => string | null>
 > = {
   MEETING: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING(clubId, meetingId)),
   MEETING_RECORD: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING(clubId, meetingId)),
-  CLUB_MEMBER: (clubId) => ROUTES.CLUB_HOME(clubId),
+  CLUB_MEMBER: (clubId) => ROUTES.CLUB_MEMBERS(clubId),
+  CLUB_HOME: (clubId) => ROUTES.CLUB_HOME(clubId),
+  CLUB_INTRODUCTION: (clubId) => ROUTES.CLUB_INTRODUCTION(clubId),
+  NONE: () => null,
 };
 
 const isNotificationScreenType = (screenType: string): screenType is NotificationScreenType =>

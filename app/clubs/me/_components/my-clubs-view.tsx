@@ -2,6 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { ChevronRightIcon } from '@/components/common/icons/chevron-right-icon';
+import { SectionFailed } from '@/components/common/section-failed/section-failed';
+import { SectionSkeleton } from '@/components/common/section-skeleton/section-skeleton';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ROUTES } from '@/constants/routes';
@@ -34,17 +36,27 @@ const styles = {
   emptyContent: 'flex w-80 max-w-full flex-col items-center gap-6',
   emptyMessage: 'flex flex-col items-center gap-1',
   emptyTitle: 'text-center text-heading-28-semibold text-text-primary',
+  emptyDescription: 'text-center text-label-16-regular text-text-secondary',
   codeGuide: 'flex items-center gap-2',
   codeGuideText: 'text-label-16-regular text-text-secondary',
 };
 
-function MyClubsEmpty({ title, onInviteCodeJoinClick }: { title: string; onInviteCodeJoinClick?: () => void }) {
+function MyClubsEmpty({
+  title,
+  description,
+  onInviteCodeJoinClick,
+}: {
+  title: string;
+  description?: string;
+  onInviteCodeJoinClick?: () => void;
+}) {
   return (
     <div className={styles.empty}>
       <div className={styles.emptyContent}>
         <div className={styles.emptyMessage}>
           <Image src={EMPTY_BOOK_IMAGE_SRC} alt="" width={56} height={56} unoptimized />
           <p className={styles.emptyTitle}>{title}</p>
+          {description !== undefined && <p className={styles.emptyDescription}>{description}</p>}
         </div>
         {onInviteCodeJoinClick && (
           <div className={styles.codeGuide}>
@@ -60,7 +72,15 @@ function MyClubsEmpty({ title, onInviteCodeJoinClick }: { title: string; onInvit
   );
 }
 
-export function MyClubsView({ myClubList, participation, onInviteCodeJoinClick }: MyClubsViewProps) {
+export function MyClubsView({
+  myClubList,
+  myJoinRequestList,
+  isMyJoinRequestsLoading,
+  participation,
+  onInviteCodeJoinClick,
+  onMyJoinRequestsRetry,
+  onJoinRequestCancelClick,
+}: MyClubsViewProps) {
   const { participatingClubCount, maxParticipatingClubCount } = participation;
   const isClubRegisterDisabled = participatingClubCount >= maxParticipatingClubCount;
 
@@ -100,7 +120,9 @@ export function MyClubsView({ myClubList, participation, onInviteCodeJoinClick }
             </div>
             <TabsList>
               <TabsTrigger value="participating">{MY_CLUBS_TEXT.TAB_PARTICIPATING(myClubList.length)}</TabsTrigger>
-              <TabsTrigger value="joinRequested">{MY_CLUBS_TEXT.TAB_JOIN_REQUESTED(0)}</TabsTrigger>
+              <TabsTrigger value="joinRequested">
+                {MY_CLUBS_TEXT.TAB_JOIN_REQUESTED(myJoinRequestList?.length ?? null)}
+              </TabsTrigger>
               <TabsTrigger value="ended">{MY_CLUBS_TEXT.TAB_ENDED(0)}</TabsTrigger>
             </TabsList>
           </div>
@@ -114,11 +136,33 @@ export function MyClubsView({ myClubList, participation, onInviteCodeJoinClick }
                 ))}
               </ul>
             ) : (
-              <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_PARTICIPATING} onInviteCodeJoinClick={onInviteCodeJoinClick} />
+              <MyClubsEmpty
+                title={MY_CLUBS_TEXT.EMPTY_PARTICIPATING}
+                description={MY_CLUBS_TEXT.EMPTY_PARTICIPATING_GUIDE}
+                onInviteCodeJoinClick={onInviteCodeJoinClick}
+              />
             )}
           </TabsContent>
           <TabsContent value="joinRequested">
-            <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_JOIN_REQUESTED} />
+            {myJoinRequestList === null &&
+              (isMyJoinRequestsLoading ? (
+                <SectionSkeleton variant="card" />
+              ) : (
+                <SectionFailed onRetry={onMyJoinRequestsRetry} />
+              ))}
+            {myJoinRequestList !== null && myJoinRequestList.length > 0 && (
+              <ul className={styles.cardList}>
+                {myJoinRequestList.map((myJoinRequest) => (
+                  <li key={myJoinRequest.clubId}>
+                    <ClubCard
+                      myJoinRequest={myJoinRequest}
+                      onJoinRequestCancelClick={() => onJoinRequestCancelClick(myJoinRequest.clubId)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {myJoinRequestList?.length === 0 && <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_JOIN_REQUESTED} />}
           </TabsContent>
           <TabsContent value="ended">
             <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_ENDED} />

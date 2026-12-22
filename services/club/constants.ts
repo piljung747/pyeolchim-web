@@ -1,10 +1,12 @@
 import type {
   ClubMemberRole,
+  ClubSearchRequest,
   ClubType,
   ClubVisibility,
   DayOfWeek,
   MeetingMethod,
   MeetingStat,
+  RecruitStat,
   RepeatType,
   RsvpStat,
 } from './types';
@@ -15,7 +17,19 @@ export const CLUB_API = {
   DETAIL: (clubId: number) => `/v1/clubs/${clubId}`,
   MY_PARTICIPATION: '/v1/clubs/me/participation',
   MY_CLUBS: '/v1/clubs/me',
-  REGIONS: '/v1/clubs/regions',
+  REGIONS: '/v1/clubs/public/regions',
+  PUBLIC_SEARCH: '/v1/clubs/public/search',
+  PUBLIC_INTRODUCTION: (clubId: number) => `/v1/clubs/public/${clubId}/introduction`,
+  INTRODUCTION: (clubId: number) => `/v1/clubs/${clubId}/introduction`,
+  JOIN_REQUESTS: (clubId: number) => `/v1/clubs/${clubId}/join-requests`,
+  INVITE_JOIN_REQUESTS: (inviteLinkToken: string) => `/v1/clubs/invite-links/${inviteLinkToken}/join-requests`,
+  MY_JOIN_REQUEST: (clubId: number) => `/v1/clubs/${clubId}/join-requests/me`,
+  JOIN_REQUEST_APPROVE: (clubId: number, joinRequestId: number) =>
+    `/v1/clubs/${clubId}/join-requests/${joinRequestId}/approve`,
+  JOIN_REQUEST_REJECT: (clubId: number, joinRequestId: number) =>
+    `/v1/clubs/${clubId}/join-requests/${joinRequestId}/reject`,
+  MY_JOIN_REQUESTS: '/v1/clubs/me/join-requests',
+  RECOMMENDED_CLUBS: '/v1/clubs/recommended',
   REGULAR_SCHEDULE_NEXT_DTS: '/v1/clubs/regular-schedules/next-dts',
   PUBLIC_INVITE: (inviteLinkToken: string) => `/v1/clubs/public/invite-links/${inviteLinkToken}`,
   INVITE: (inviteLinkToken: string) => `/v1/clubs/invite-links/${inviteLinkToken}`,
@@ -70,7 +84,31 @@ export const CLUB_ERROR_CODE = {
   REMINDER_ALREADY_SENT: '200024',
   REMINDER_TARGET_EMPTY: '200025',
   RECRUIT_CLOSED: '200026',
+  JOIN_REQUEST_ALREADY_EXISTS: '200028',
+  JOIN_REQUEST_RECENTLY_REJECTED: '200029',
+  PENDING_JOIN_REQUEST_COUNT_EXCEEDED: '200030',
+  JOIN_REQUEST_ALREADY_APPROVED: '200031',
+  JOIN_REQUEST_NOT_FOUND: '200032',
+  JOIN_APPROVAL_NOT_REQUIRED: '200033',
 } as const;
+
+// 신청 쓰기가 거부된 이유는 다시 받은 소개·초대 정보의 참여 가능 상태가 문구로 보이므로 화면은 팝업을 닫고 다시 받기만 한다
+export const JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST: readonly string[] = [
+  CLUB_ERROR_CODE.CLUB_MEMBER_ALREADY_EXISTS,
+  CLUB_ERROR_CODE.RECRUIT_CLOSED,
+  CLUB_ERROR_CODE.JOIN_REQUEST_RECENTLY_REJECTED,
+  CLUB_ERROR_CODE.PENDING_JOIN_REQUEST_COUNT_EXCEEDED,
+  CLUB_ERROR_CODE.PARTICIPATING_CLUB_COUNT_EXCEEDED,
+  CLUB_ERROR_CODE.JOIN_APPROVAL_NOT_REQUIRED,
+];
+
+// 기본값은 서버 기본값과 같다. 화면 주소에는 싣지 않고, 조회 요청은 이 값을 채운 모양 하나로 보내 캐시 항목이 갈리지 않게 한다
+export const DEFAULT_CLUB_SEARCH_REQUEST = {
+  online: false,
+  recruitOpenOnly: true,
+  clubSort: 'NEXT_MEETING',
+  page: 1,
+} as const satisfies ClubSearchRequest;
 
 // 코드로 참여 대화상자와 초대 코드 페이지가 같은 코드에 같은 문구를 보여야 하므로 여기에만 둔다
 export const CLUB_ERROR_MESSAGE: Readonly<Partial<Record<string, string>>> = {
@@ -149,6 +187,15 @@ export const REPEAT_TYPE_TEXT: Readonly<Record<RepeatType, string>> = {
   MONTHLY_NTH_WEEKDAY: '매월',
 };
 
+// 서버는 5 를 그 달의 마지막 요일로 센다(다섯째가 없는 달도 있다)
+export const WEEK_OF_MONTH_TEXT: Readonly<Partial<Record<number, string>>> = {
+  1: '첫째',
+  2: '둘째',
+  3: '셋째',
+  4: '넷째',
+  5: '마지막',
+};
+
 export const DAY_OF_WEEK_TEXT: Readonly<Record<DayOfWeek, string>> = {
   MONDAY: '월요일',
   TUESDAY: '화요일',
@@ -162,6 +209,11 @@ export const DAY_OF_WEEK_TEXT: Readonly<Record<DayOfWeek, string>> = {
 export const CLUB_TYPE_TEXT: Readonly<Record<ClubType, string>> = {
   REGULAR: '정기',
   ONE_TIME: '한 번',
+};
+
+export const RECRUIT_STAT_TEXT: Readonly<Record<RecruitStat, string>> = {
+  OPEN: '모집 중',
+  CLOSED: '모집 마감',
 };
 
 export const MEETING_STAT_TEXT: Readonly<Record<MeetingStat, string>> = {

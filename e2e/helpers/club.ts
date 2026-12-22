@@ -87,6 +87,8 @@ export interface ClubRegisterInput {
   clubType?: E2eClubType;
   visibility: '공개' | '비공개';
   joinApprovalEnabled?: boolean;
+  // 공개 모임과 가입 승인을 켠 비공개 모임에만 칸이 있다
+  joinQuestion?: string;
   maxMemberCount?: number;
   introduction?: string;
   region?: boolean;
@@ -155,6 +157,9 @@ export async function registerClubThroughScreen(page: Page, input: ClubRegisterI
     const joinApproval = main.getByRole('switch', { name: '가입 승인' });
     await joinApproval.click();
     await expect(joinApproval).toBeChecked();
+  }
+  if (input.joinQuestion !== undefined) {
+    await main.getByRole('textbox', { name: '신청 질문 (선택)' }).fill(input.joinQuestion);
   }
   if (input.openChatUri !== undefined) {
     await main.getByRole('textbox', { name: '오픈채팅 링크 (선택)' }).fill(input.openChatUri);

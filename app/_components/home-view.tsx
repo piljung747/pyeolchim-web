@@ -9,6 +9,7 @@ import { FaqSection } from './faq-section';
 import { HomeBanner } from './home-banner';
 import { HomeEmpty } from './home-empty';
 import { MyClubSection } from './my-club-section';
+import { RecommendedClubSection } from './recommended-club-section';
 import { RsvpTargetSection } from './rsvp-target-section';
 import { UpcomingMeetingSection } from './upcoming-meeting-section';
 
@@ -26,6 +27,7 @@ const toRsvpTargetMeetingList = ({ rsvpTargetMeetingIdList, upcomingMeetingList 
 export function HomeView({
   myClubList,
   myMeetings,
+  recommendedClubList,
   isFailed,
   myRsvpMutationOptions,
   onRetry,
@@ -57,6 +59,10 @@ export function HomeView({
       <div className={styles.container}>
         <HomeBanner />
         {renderBody()}
+        {/* 추천할 모임이 없거나 받지 못했으면 홈의 보조 구역이라 자리를 두지 않는다 */}
+        {recommendedClubList !== undefined && recommendedClubList.length > 0 && (
+          <RecommendedClubSection clubList={recommendedClubList} />
+        )}
         <FaqSection />
       </div>
     </main>

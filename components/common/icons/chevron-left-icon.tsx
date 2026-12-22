@@ -1,9 +1,20 @@
 import type { SVGProps } from 'react';
 
-export function ChevronLeftIcon(props: SVGProps<SVGSVGElement>) {
+const CHEVRON_LEFT_ICON_VARIANT = {
+  default: { size: 24, path: 'M14.5 6L8.5 12L14.5 18', strokeWidth: '2' },
+  pagination: { size: 16, path: 'M10 4L6 8L10 12', strokeWidth: '1.5' },
+} as const;
+
+type ChevronLeftIconVariant = keyof typeof CHEVRON_LEFT_ICON_VARIANT;
+
+export function ChevronLeftIcon({
+  variant = 'default',
+  ...props
+}: SVGProps<SVGSVGElement> & { variant?: ChevronLeftIconVariant }) {
+  const { size, path, strokeWidth } = CHEVRON_LEFT_ICON_VARIANT[variant];
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
-      <path d="M14.5 6L8.5 12L14.5 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none" aria-hidden="true" {...props}>
+      <path d={path} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

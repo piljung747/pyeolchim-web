@@ -15,19 +15,24 @@ import {
   confirmInviteCode,
   getClub,
   getClubHome,
+  getClubIntroduction,
   getClubInvite,
   getErrorCode,
   getInviteCodes,
   getInviteLink,
   getMyClubParticipation,
   getMyClubs,
+  getPublicClubIntroduction,
   getPublicClubInvite,
+  getRecommendedClubs,
   getRegions,
   getRegularScheduleNextDts,
   joinClubByInviteCode,
   joinClubByInviteLink,
   registerClub,
   registerInviteCode,
+  searchClubs,
+  type ClubSearchRequest,
   type InviteJoinResponse,
   type RegularScheduleNextDtParams,
 } from '@/services/club';
@@ -111,6 +116,35 @@ export const regionsQueryOptions = () =>
     queryFn: getRegions,
   });
 
+// 900004 는 주소의 질의가 틀린 것이라 다시 물어도 같다
+export const searchClubsQueryOptions = (params: ClubSearchRequest) =>
+  queryOptions({
+    queryKey: queryKeys.club.search(params),
+    queryFn: () => searchClubs(params),
+    retry: false,
+  });
+
+// 비공개·없는 모임(200014)은 다시 물어도 같고, 로그인 조회의 401 은 화면이 공개 조회로 바꿔 부르므로 재시도하지 않는다
+export const publicClubIntroductionQueryOptions = (clubId: number) =>
+  queryOptions({
+    queryKey: queryKeys.club.publicIntroduction(clubId),
+    queryFn: () => getPublicClubIntroduction(clubId),
+    retry: false,
+  });
+
+export const clubIntroductionQueryOptions = (clubId: number) =>
+  queryOptions({
+    queryKey: queryKeys.club.introduction(clubId),
+    queryFn: () => getClubIntroduction(clubId),
+    retry: false,
+  });
+
+export const recommendedClubsQueryOptions = () =>
+  queryOptions({
+    queryKey: queryKeys.club.recommendedClubs(),
+    queryFn: getRecommendedClubs,
+  });
+
 export const regularScheduleNextDtsQueryOptions = (params: RegularScheduleNextDtParams | null) =>
   queryOptions({
     queryKey: params ? queryKeys.club.regularScheduleNextDts(params) : queryKeys.club.regularScheduleNextDtsRoot(),
@@ -140,6 +174,18 @@ export const useInviteLink = (clubId: number) => useQuery(inviteLinkQueryOptions
 export const useInviteCodes = (clubId: number) => useQuery(inviteCodesQueryOptions(clubId));
 
 export const useRegions = () => useQuery(regionsQueryOptions());
+
+export const useSearchClubs = (params: ClubSearchRequest, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...searchClubsQueryOptions(params), enabled: options.enabled ?? true });
+
+export const usePublicClubIntroduction = (clubId: number, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...publicClubIntroductionQueryOptions(clubId), enabled: options.enabled ?? true });
+
+export const useClubIntroduction = (clubId: number, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...clubIntroductionQueryOptions(clubId), enabled: options.enabled ?? true });
+
+export const useRecommendedClubs = (options: RefetchOptions = {}) =>
+  useQuery({ ...recommendedClubsQueryOptions(), refetchInterval: options.refetchInterval });
 
 const isSameParams = (a: RegularScheduleNextDtParams | null, b: RegularScheduleNextDtParams | null): boolean =>
   a?.repeatType === b?.repeatType && a?.dayOfWeek === b?.dayOfWeek && a?.weekOfMonth === b?.weekOfMonth;
@@ -174,7 +220,11 @@ export const useRegisterClub = () => {
 const useInvalidateAfterJoin = () => {
   const queryClient = useQueryClient();
   return ({ clubId }: InviteJoinResponse) => {
-    cancelPreviousFetches(queryClient, [queryKeys.club.clubHome(clubId), queryKeys.club.myMeetings()]);
+    cancelPreviousFetches(queryClient, [
+      queryKeys.club.clubHome(clubId),
+      queryKeys.club.myMeetings(),
+      queryKeys.club.recommendedClubs(),
+    ]);
     return Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myParticipation() }),
@@ -183,6 +233,12 @@ const useInvalidateAfterJoin = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
+      // 서버가 같은 쓰기에서 이 모임의 승인 대기 신청을 지우므로 신청 상태를 보이는 조회도 다시 받는다
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.myJoinRequests() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.introductionRoot() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.publicIntroductionRoot() }),
+      // 추천 목록은 이미 들어간 모임을 빼므로 들어간 모임이 홈 추천에 남지 않게 다시 받는다
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.recommendedClubs() }),
     ]);
   };
 };

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { InviteCodeConfirmDialog } from '@/components/common/invite-code-confirm-dialog/invite-code-confirm-dialog';
-import { useMyClubs } from '@/hooks/queries/club/use-club-queries';
+import { useMyClubs, useRecommendedClubs } from '@/hooks/queries/club/use-club-queries';
 import { useMyMeetings } from '@/hooks/queries/club/use-meeting-queries';
 import { useRsvpResult } from '@/hooks/use-rsvp-result';
 import { isUnauthorizedError } from '@/services/auth';
@@ -19,6 +19,7 @@ const isLoadFailed = (data: unknown, error: Error | null): boolean =>
 export function HomeContent() {
   const { data: myClubList, error: myClubsError, refetch: refetchMyClubs } = useMyClubs(REFETCH_OPTIONS);
   const { data: myMeetings, error: myMeetingsError, refetch: refetchMyMeetings } = useMyMeetings(REFETCH_OPTIONS);
+  const { data: recommendedClubList } = useRecommendedClubs(REFETCH_OPTIONS);
   const { myRsvpMutationOptions } = useRsvpResult({ refetch: refetchMyMeetings });
   const [isInviteCodeConfirmDialogOpen, setIsInviteCodeConfirmDialogOpen] = useState(false);
 
@@ -38,6 +39,7 @@ export function HomeContent() {
       <HomeView
         myClubList={myClubList}
         myMeetings={myMeetings}
+        recommendedClubList={recommendedClubList}
         isFailed={isFailed}
         myRsvpMutationOptions={myRsvpMutationOptions}
         onRetry={handleRetry}

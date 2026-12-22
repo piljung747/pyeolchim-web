@@ -101,6 +101,26 @@ test('헤더가 로그인 상태를 보인다', async ({ page }, testInfo) => {
   }
   await expect(header.getByRole('link', { name: /^알림/ })).toHaveCount(0);
 
+  const search = header.getByRole('link', { name: '찾기', exact: true });
+  await expect(search).not.toHaveAttribute('aria-current');
+  await search.click();
+  await expect(page).toHaveURL((url) => url.pathname === '/search');
+  await expect(search, '찾기 화면의 찾기 메뉴 선택').toHaveAttribute('aria-current', 'page');
+  if (isBackendLive()) {
+    await expect(page.getByRole('main').getByRole('status').filter({ hasText: /^모임 \d+개$/ })).toBeVisible();
+    const introductionLink = page.getByRole('main').locator('a[href^="/introduction/"]').first();
+    if ((await introductionLink.count()) === 0) {
+      markPartUnjudged(testInfo, '찾기 결과에 모임이 없어 모임 소개 화면의 찾기 메뉴 선택 미판정');
+    } else {
+      await introductionLink.click();
+      await expect(page).toHaveURL((url) => /^\/introduction\/\d+$/.test(url.pathname));
+      await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(search, '모임 소개의 찾기 메뉴 선택').toHaveAttribute('aria-current', 'page');
+    }
+  } else {
+    markPartUnjudged(testInfo, `${BACKEND_SKIP_REASON} — 모임 소개 화면의 찾기 메뉴 선택 미판정`);
+  }
+
   const missing = getSeedPartSkipReason();
   if (missing !== null) return markPartUnjudged(testInfo, `${missing} — 로그인 뒤 구간 미판정`);
   const { nickname } = await loginAsSeed(page, readSeedAccount()!);
@@ -245,9 +265,10 @@ test('아직 없는 화면으로 가는 링크는 비활성이다', async ({ pag
   if (missing !== null) return markPartUnjudged(testInfo, `${missing} — 로그인 뒤 헤더·프로필 메뉴 미판정`);
   const { nickname } = await loginAsSeed(page, readSeedAccount()!);
   const header = page.getByRole('banner');
-  for (const name of ['찾기', '내 기록']) {
-    await expectDisabledLink(page, header.getByRole('link', { name }));
-  }
+  await expectDisabledLink(page, header.getByRole('link', { name: '내 기록' }));
+  const search = header.getByRole('link', { name: '찾기', exact: true });
+  await expect(search).toHaveAttribute('href', '/search');
+  await expect(search).not.toHaveAttribute('aria-disabled', 'true');
   await expect(header.getByRole('link', { name: '홈', exact: true })).toHaveAttribute('href', '/');
   await expect(header.getByRole('link', { name: '모임', exact: true })).toHaveAttribute('href', '/clubs/me');
   await expect(header.getByRole('link', { name: /^알림/ })).toHaveAttribute('href', '/notifications');

@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CLUB_VISIBILITY_TEXT, toClubImageProps } from '@/services/club';
+import { CLUB_VISIBILITY_TEXT, isClubManager, toClubImageProps } from '@/services/club';
 
 import { CLUB_HOME_TEXT } from '../constants';
 import type { ClubHeaderProps } from '../types';
@@ -47,7 +47,7 @@ export function ClubHeader({ club, selectedTab, onInviteClick }: ClubHeaderProps
           </Button>
         )}
       </div>
-      <ClubTabs clubId={club.clubId} selectedTab={selectedTab} />
+      <ClubTabs clubId={club.clubId} selectedTab={selectedTab} isManager={isClubManager(club.myMemberRole)} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 
 import type { MyRsvpMutationOptions } from '@/hooks/queries/club/use-meeting-queries';
-import type { MyClubResponse, MyMeetingListResponse, MyMeetingResponse } from '@/services/club';
+import type { ClubSearchItemResponse, MyClubResponse, MyMeetingListResponse, MyMeetingResponse } from '@/services/club';
 
 export type UpcomingMeetingViewType = 'list' | 'calendar';
 
@@ -13,6 +13,7 @@ export interface Faq {
 export interface HomeViewProps {
   myClubList: MyClubResponse[] | undefined;
   myMeetings: MyMeetingListResponse | undefined;
+  recommendedClubList: ClubSearchItemResponse[] | undefined;
   isFailed: boolean;
   myRsvpMutationOptions: MyRsvpMutationOptions;
   onRetry: () => void;
@@ -64,6 +65,10 @@ export interface UpcomingMeetingRowProps {
 
 export interface MyClubSectionProps {
   myClubList: MyClubResponse[];
+}
+
+export interface RecommendedClubSectionProps {
+  clubList: ClubSearchItemResponse[];
 }
 
 export interface HomeClubCardProps {

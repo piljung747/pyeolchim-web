@@ -32,6 +32,26 @@ export const queryKeys = {
     meeting: (clubId: number, meetingId: number) => [...queryKeys.club.meetingRoot(), clubId, meetingId] as const,
     booksRoot: () => [...queryKeys.club.all, 'books'] as const,
     books: (query: string) => [...queryKeys.club.booksRoot(), query] as const,
+    searchRoot: () => [...queryKeys.club.all, 'search'] as const,
+    search: (params: {
+      query?: string;
+      clubType?: string;
+      sidoName?: string;
+      sigunguName?: string;
+      online?: boolean;
+      dayOfWeekList?: readonly string[];
+      recruitOpenOnly?: boolean;
+      clubSort?: string;
+      page?: number;
+    }) => [...queryKeys.club.searchRoot(), params] as const,
+    publicIntroductionRoot: () => [...queryKeys.club.all, 'publicIntroduction'] as const,
+    publicIntroduction: (clubId: number) => [...queryKeys.club.publicIntroductionRoot(), clubId] as const,
+    introductionRoot: () => [...queryKeys.club.all, 'introduction'] as const,
+    introduction: (clubId: number) => [...queryKeys.club.introductionRoot(), clubId] as const,
+    joinRequestsRoot: () => [...queryKeys.club.all, 'joinRequests'] as const,
+    joinRequests: (clubId: number) => [...queryKeys.club.joinRequestsRoot(), clubId] as const,
+    myJoinRequests: () => [...queryKeys.club.all, 'me', 'joinRequests'] as const,
+    recommendedClubs: () => [...queryKeys.club.all, 'recommended'] as const,
   },
   notification: {
     all: ['notification'] as const,

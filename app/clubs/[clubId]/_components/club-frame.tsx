@@ -32,7 +32,7 @@ const styles = {
   spinner: 'size-6 animate-spin rounded-full border-2 border-current border-t-transparent text-text-tertiary',
 } as const;
 
-// 모임 홈은 모임원 얼굴(E42)을 4분마다 다시 받으므로, 머리의 모임원 수도 같은 주기로 받아야 둘이 어긋나지 않는다
+// 모임 홈은 모임원 얼굴을 4분마다 다시 받으므로, 머리의 모임원 수도 같은 주기로 받아야 둘이 어긋나지 않는다
 const CLUB_HOME_REFETCH_OPTIONS = { refetchInterval: HOME_REFETCH_INTERVAL_MS } as const;
 const NO_REFETCH_OPTIONS = {} as const;
 
@@ -134,7 +134,7 @@ export function ClubFrame({
         <div className={styles.container}>
           {isClubHome && <ClubCoverImage coverImage={club.data.coverImage} />}
           {isClubHeaderMobileHidden ? <div className={styles.clubHeaderMobileHidden}>{header}</div> : header}
-          {children(club.data)}
+          {children(club.data, openInviteShareDialog)}
         </div>
       </main>
       {isManager && (

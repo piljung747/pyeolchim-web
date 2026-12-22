@@ -69,6 +69,8 @@ export function AppHeader() {
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
   const isHomeMenuActive = pathname === ROUTES.HOME;
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
+  const isSearchMenuActive =
+    pathname === ROUTES.CLUB_SEARCH || pathname.startsWith(ROUTE_PREFIX.CLUB_INTRODUCTION);
 
   const handleLogout = () =>
     logoutMutation.mutate(undefined, {
@@ -100,17 +102,25 @@ export function AppHeader() {
                 <Link
                   href={ROUTES.HOME}
                   prefetch={false}
+                  aria-current={isHomeMenuActive ? 'page' : undefined}
                   className={cn(styles.menuItem, isHomeMenuActive && styles.activeMenuItem)}
                 >
                   {APP_HEADER_TEXT.HOME}
                 </Link>
               )}
-              <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.SEARCH}</DisabledLink>
+              <Link
+                href={ROUTES.CLUB_SEARCH}
+                aria-current={isSearchMenuActive ? 'page' : undefined}
+                className={cn(styles.menuItem, isSearchMenuActive && styles.activeMenuItem)}
+              >
+                {APP_HEADER_TEXT.SEARCH}
+              </Link>
               {nickname !== undefined && (
                 <>
                   <Link
                     href={ROUTES.MY_CLUBS}
                     prefetch={false}
+                    aria-current={isClubMenuActive ? 'page' : undefined}
                     className={cn(styles.menuItem, isClubMenuActive && styles.activeMenuItem)}
                   >
                     {APP_HEADER_TEXT.CLUB}

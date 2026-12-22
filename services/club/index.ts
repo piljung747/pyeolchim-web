@@ -9,13 +9,16 @@ import {
   CLUB_API,
   CLUB_ERROR_CODE,
   CLUB_ERROR_MESSAGE,
+  JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST,
   CLUB_FIELD_ERROR_MESSAGE,
   CLUB_MEMBER_ROLE_TEXT,
   DAY_OF_WEEK_TEXT,
   DEFAULT_IMAGE_SRC,
+  MEETING_METHOD_TEXT,
   REPEAT_TYPE_TEXT,
   RSVP_OPTION_TEXT,
   RSVP_STAT_TEXT,
+  WEEK_OF_MONTH_TEXT,
   type ClubFieldErrorKey,
   type ClubFieldErrorMessages,
   type MeetingFieldErrorKey,
@@ -27,12 +30,15 @@ import type {
   ClubHomeResponse,
   ClubImage,
   ClubImageFieldKey,
+  ClubIntroductionResponse,
   ClubInviteResponse,
   ClubMemberRole,
   ClubParticipationResponse,
   ClubRegisterRequest,
   ClubRegisterResponse,
   ClubResponse,
+  ClubSearchItemResponse,
+  ClubSearchRequest,
   ClubType,
   DayOfWeek,
   InviteCodeCancelParams,
@@ -41,6 +47,8 @@ import type {
   InviteCodeResponse,
   InviteJoinResponse,
   InviteLinkResponse,
+  JoinRequestListResponse,
+  JoinRequestRegisterRequest,
   MeetingCountResponse,
   MeetingFormResponse,
   MeetingItemResponse,
@@ -50,6 +58,7 @@ import type {
   MeetingResponse,
   MeetingUpdateRequest,
   MyClubResponse,
+  MyJoinRequestResponse,
   MyMeetingListResponse,
   RegionResponse,
   RegularScheduleNextDtParams,
@@ -232,6 +241,73 @@ export const searchBooks = async (query: string, page: number): Promise<BookSear
   return response.data;
 };
 
+// 한 쪽 개수는 서버가 24 로 고정해 보내지 않는다. dayOfWeekList 는 질의를 반복해 보낸다
+export const searchClubs = async ({
+  query,
+  clubType,
+  sidoName,
+  sigunguName,
+  online,
+  dayOfWeekList,
+  recruitOpenOnly,
+  clubSort,
+  page,
+}: ClubSearchRequest): Promise<PaginatedData<ClubSearchItemResponse>> => {
+  const response = await httpClient.get<ApiResponse<PaginatedData<ClubSearchItemResponse>>>(CLUB_API.PUBLIC_SEARCH, {
+    params: { query, clubType, sidoName, sigunguName, online, dayOfWeekList, recruitOpenOnly, clubSort, page },
+  });
+  return response.data;
+};
+
+export const getPublicClubIntroduction = async (clubId: number): Promise<ClubIntroductionResponse> => {
+  const response = await httpClient.get<ApiResponse<ClubIntroductionResponse>>(CLUB_API.PUBLIC_INTRODUCTION(clubId));
+  return response.data;
+};
+
+export const getClubIntroduction = async (clubId: number): Promise<ClubIntroductionResponse> => {
+  const response = await httpClient.get<ApiResponse<ClubIntroductionResponse>>(CLUB_API.INTRODUCTION(clubId));
+  return response.data;
+};
+
+export const registerJoinRequest = async (clubId: number, body: JoinRequestRegisterRequest): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.JOIN_REQUESTS(clubId), body);
+};
+
+export const registerJoinRequestByInviteLink = async (
+  inviteLinkToken: string,
+  body: JoinRequestRegisterRequest
+): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.INVITE_JOIN_REQUESTS(inviteLinkToken), body);
+};
+
+// 지울 승인 대기 신청이 없어도 성공이다. 그새 승인됐으면 200031 이다
+export const cancelMyJoinRequest = async (clubId: number): Promise<void> => {
+  await httpClient.delete<ApiResponse<null>>(CLUB_API.MY_JOIN_REQUEST(clubId));
+};
+
+export const getJoinRequests = async (clubId: number): Promise<JoinRequestListResponse> => {
+  const response = await httpClient.get<ApiResponse<JoinRequestListResponse>>(CLUB_API.JOIN_REQUESTS(clubId));
+  return response.data;
+};
+
+export const approveJoinRequest = async (clubId: number, joinRequestId: number): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.JOIN_REQUEST_APPROVE(clubId, joinRequestId));
+};
+
+export const rejectJoinRequest = async (clubId: number, joinRequestId: number): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.JOIN_REQUEST_REJECT(clubId, joinRequestId));
+};
+
+export const getMyJoinRequests = async (): Promise<MyJoinRequestResponse[]> => {
+  const response = await httpClient.get<ApiResponse<MyJoinRequestResponse[]>>(CLUB_API.MY_JOIN_REQUESTS);
+  return response.data;
+};
+
+export const getRecommendedClubs = async (): Promise<ClubSearchItemResponse[]> => {
+  const response = await httpClient.get<ApiResponse<ClubSearchItemResponse[]>>(CLUB_API.RECOMMENDED_CLUBS);
+  return response.data;
+};
+
 // 올린 이미지는 공개 파일 주소라 Next 이미지 최적화를 거치지 않는다
 export const toClubImageProps = (
   image: ClubImage,
@@ -262,8 +338,10 @@ export const TM_OPTION_LIST: readonly { value: string; label: string }[] = Array
 );
 
 export const toRegularScheduleText = ({ repeatType, dayOfWeek, weekOfMonth, startTm }: RegularScheduleResponse): string => {
-  const weekOfMonthText = repeatType === 'MONTHLY_NTH_WEEKDAY' && weekOfMonth !== null ? ` ${weekOfMonth}번째` : '';
-  return `${REPEAT_TYPE_TEXT[repeatType]}${weekOfMonthText} ${DAY_OF_WEEK_TEXT[dayOfWeek]} ${toTmText(startTm)}`;
+  const weekOfMonthText =
+    repeatType === 'MONTHLY_NTH_WEEKDAY' && weekOfMonth !== null ? WEEK_OF_MONTH_TEXT[weekOfMonth] : undefined;
+  const repeatText = [REPEAT_TYPE_TEXT[repeatType], weekOfMonthText].filter(Boolean).join(' ');
+  return `${repeatText} ${DAY_OF_WEEK_TEXT[dayOfWeek]} ${toTmText(startTm)}`;
 };
 
 // 회차 날짜는 모임 만들기의 다음 날짜 줄과 달리 괄호 앞을 띄우지 않는다('12월 23일(수)')
@@ -299,6 +377,18 @@ export const toMeetingDtmRangeText = (startDtm: string, endDtm: string): string 
   const endTmText = toTmText(endDtm.slice(11, 16));
   const isSamePeriod = startTmText.slice(0, TM_PERIOD_LENGTH) === endTmText.slice(0, TM_PERIOD_LENGTH);
   return `${toMeetingDtmText(startDtm)} ~ ${isSamePeriod ? endTmText.slice(TM_PERIOD_LENGTH) : endTmText}`;
+};
+
+// 정기 일정이 없는 정기 모임과 한 번 모임은 다음 회차 일시를 일정으로 보인다. 둘 다 없으면 지역만 남긴다
+export const toClubScheduleRegionText = ({
+  regularSchedule,
+  nextMeeting,
+  regionName,
+}: Pick<ClubSearchItemResponse, 'regularSchedule' | 'nextMeeting' | 'regionName'>): string => {
+  const regionText = regionName ?? MEETING_METHOD_TEXT.ONLINE;
+  if (regularSchedule !== null) return `${toRegularScheduleText(regularSchedule)} · ${regionText}`;
+  if (nextMeeting !== null) return `${toMeetingDtmText(nextMeeting.startDtm)} · ${regionText}`;
+  return regionText;
 };
 
 // 한 시간 전도 지났으면 그대로 돌려주고 칸 검사가 지난 시간 문구를 낸다
@@ -388,6 +478,27 @@ const REMINDER_REJECTED_ERROR_CODE_LIST: readonly string[] = [
 
 export const isReminderRejectedError = (error: unknown): boolean =>
   error instanceof HttpError && REMINDER_REJECTED_ERROR_CODE_LIST.includes(error.code);
+
+export const isParticipatingClubCountExceededError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.PARTICIPATING_CLUB_COUNT_EXCEEDED;
+
+export const isClubMemberCountExceededError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.CLUB_MEMBER_COUNT_EXCEEDED;
+
+export const isRecruitClosedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.RECRUIT_CLOSED;
+
+export const isJoinRequestAlreadyExistsError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.JOIN_REQUEST_ALREADY_EXISTS;
+
+export const isJoinRequestAlreadyApprovedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.JOIN_REQUEST_ALREADY_APPROVED;
+
+export const isJoinRequestNotFoundError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.JOIN_REQUEST_NOT_FOUND;
+
+export const isJoinRequestRegisterRejectedError = (error: unknown): boolean =>
+  error instanceof HttpError && JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST.includes(error.code);
 
 // 900004 는 6자를 채운 뒤에도 서버 글자 집합 밖의 글자(O·I·0·1 등)를 넣으면 나오므로 틀린 코드와 같은 문구를 쓴다
 export const getInviteCodeErrorMessage = (error: unknown): string | null => {

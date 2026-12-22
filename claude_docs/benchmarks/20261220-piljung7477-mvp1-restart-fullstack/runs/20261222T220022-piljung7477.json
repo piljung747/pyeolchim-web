@@ -1,0 +1,66 @@
+{
+  "_형식": "벤치마크 Run 한 건 (ADR 0023·0059). 케이스 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 한 파일이 Run 하나다 — benchmark-ledger.sh new 가 ts·author 를 채워 만든다. Run 순번은 파일 이름 순서에서 파생하므로 적지 않는다. 모르는 값은 null 로 둔다. escaped_defects 는 게이트가 못 본 결함의 사후 기록이다(스펙 0016·이슈 #57) — 결함을 **만든 run** 에 소급해 {issue, desc, found} 원소를 붙인다(수집 지점: 오케스트레이터 Phase 3 이슈 초안). Score 에는 반영하지 않는다 — 결정론 파생(ADR 0037)을 지키고 렌더러가 별도 열로 보인다. 필드 부재는 미기록, [] 는 '기록했고 없음' 이다. missed_steps 와 rework_rounds 는 절차 감축의 전후 비교 축이다(스펙 0022) — missed_steps 는 그 실행에서 **실제로 건너뛰어진 필수 단계**를 {step, where, detail} 로 적고, rework_rounds 는 **같은 자리를 다시 고친 회차**를 {what, gate, why} 로 적는다. 둘 다 escaped_defects 와 같은 규율이며 Score 에는 반영하지 않는다. overall_score 와 judged_gates(게이트 6종 중 pass·fail 로 판정된 수)는 채점기가 채운다. unrun 은 분모에서 빠지므로 Score 는 judged_gates 와 함께 읽는다(스펙 0211).",
+  "author": "piljung7477",
+  "ts": "2026-12-22T22:00:22+0900",
+  "mode": "fullstack-dev-team",
+  "model": "claude-opus-5-5",
+  "start_commit": "b57e85f",
+  "harness_rev": "1d1c042e",
+  "overall_score": 83,
+  "judged_gates": 6,
+  "duration_ms": null,
+  "tokens": {
+    "input": null,
+    "output": null
+  },
+  "human_interventions": 16,
+  "changed_files": 185,
+  "results": {
+    "build": "pass",
+    "test": "pass",
+    "contract_check": "pass",
+    "convention_check": "pass",
+    "regression_check": "pass",
+    "machine_gate": "fail"
+  },
+  "fail_reason": "슬라이스 0015. fe-check 실패 2건은 미추적 .agents/ 하네스 자산이다(이슈 #490, 앱 코드 실패 0). Phase 5 1차 e2e 에서 club-search.spec.ts 2건(A15 · A16)이 실패했고, 찾기 필터의 선택 상자에 aria-label 을 준 뒤 실서버 재실행(spec=club-search)에서 4건 모두 통과했다. 전체 e2e 는 그 뒤 다시 돌리지 않았다. security-check 는 BE WARN 3(@Valid 없음 2, 공개 경로 ID 조회 1)이고 FE 는 PASS 다. changed_files 는 git status --porcelain 의 BE 102 + FE 83 이다. human_interventions 는 요청자에게 질문을 올려 답을 받은 차례 수다(§4 5 · Phase 2 6 · Phase 4 4 · Phase 5 1). start_commit 은 FE 기준이고 BE 는 425b46c 다.",
+  "escaped_defects": [],
+  "missed_steps": [],
+  "rework_rounds": [
+    {
+      "what": "BE 재작업 1: 찾기 검색어 LIKE 를 CONCAT 꼴로 바꿈",
+      "gate": "convention-auditor",
+      "why": "규약 감사 경고 3(security.md 의 LIKE 규칙)"
+    },
+    {
+      "what": "BE 재작업 2: 찾기 검색어 이스케이프를 MySQL 시험으로 확인",
+      "gate": "convention-auditor",
+      "why": "재작업 1 의 미검증(찾기 · 추천을 부르는 mysql 시험 없음)을 닫음"
+    },
+    {
+      "what": "BE 재작업 3: E48 page 상한 10,000",
+      "gate": "요청자 결정",
+      "why": "공통 jar 의 int 곱으로 pagination.offset 이 음수가 되는 것을 막음"
+    },
+    {
+      "what": "FE 재작업 1: 누름 영역 · alert variant · 쪽 번호 · 참여 뒤 무효화 등 5건",
+      "gate": "convention-auditor, defect-hunter",
+      "why": "첫 감사 · 결함 검토 · e2e 담당의 지적"
+    },
+    {
+      "what": "FE 재작업 2: 신청 영역 누름 영역 · 추천 무효화 등 7건 처리",
+      "gate": "design-comparer, defect-hunter",
+      "why": "디자인 대조와 재판정의 지적"
+    },
+    {
+      "what": "FE 요청자 결정 반영: 쪽 번호 · 신청 답 · [거절] 누름 영역 44",
+      "gate": "요청자 결정",
+      "why": "Phase 4 누름 영역 질문의 답"
+    },
+    {
+      "what": "FE Phase 5 재작업: 찾기 지역 · 요일 선택 상자에 aria-label",
+      "gate": "e2e-check",
+      "why": "A15 · A16 시험이 이름 없는 combobox 를 찾지 못함"
+    }
+  ]
+}

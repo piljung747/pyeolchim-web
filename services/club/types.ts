@@ -22,12 +22,21 @@ export type MeetingPeriod = 'UPCOMING' | 'PAST';
 
 // 버튼과 문구는 이 값 하나로 고른다. 참여 가능 여부를 화면이 다시 계산하지 않는다
 export type JoinAvailability =
-  | 'AVAILABLE'
   | 'CLUB_MEMBER_ALREADY_EXISTS'
-  | 'JOIN_APPROVAL_REQUIRED'
-  | 'CLUB_MEMBER_COUNT_EXCEEDED'
+  | 'JOIN_REQUEST_ALREADY_EXISTS'
+  | 'RECRUIT_CLOSED'
+  | 'JOIN_REQUEST_RECENTLY_REJECTED'
+  | 'PENDING_JOIN_REQUEST_COUNT_EXCEEDED'
   | 'PARTICIPATING_CLUB_COUNT_EXCEEDED'
-  | 'RECRUIT_CLOSED';
+  | 'CLUB_MEMBER_COUNT_EXCEEDED'
+  | 'AVAILABLE';
+
+export type ApproveAvailability = 'AVAILABLE' | 'RECRUIT_CLOSED' | 'CLUB_MEMBER_COUNT_EXCEEDED';
+
+// 모집 마감(CLOSED)은 정원이 찬 것이고, 시작한 한 번 모임의 RECRUIT_CLOSED 와 다르다. 인원 수로 다시 계산하지 않는다
+export type RecruitStat = 'OPEN' | 'CLOSED';
+
+export type ClubSort = 'NEXT_MEETING' | 'NEWEST';
 
 export type InviteCodeStat = 'UNUSED' | 'USED' | 'EXPIRED' | 'CANCELLED';
 
@@ -124,6 +133,10 @@ export interface ClubInviteResponse {
   joinAvailability: JoinAvailability;
   nextMeeting: InviteNextMeetingResponse | null;
   clubType: ClubType;
+  joinQuestion: string | null;
+  // 로그인 조회에서 승인 대기 신청이 있을 때만 값이다
+  requestDtm: string | null;
+  hasJoinAnswer: boolean;
 }
 
 // 공개 초대 응답이라 장소·링크·안내문·회차 번호를 싣지 않는다
@@ -184,6 +197,8 @@ export interface MyClubResponse {
   representativeImage: ClubImage;
   memberCount: number;
   nextMeeting: MyClubNextMeetingResponse | null;
+  // 내 역할이 모임 관리자인 모임만 수이고 그 밖은 null 이다
+  pendingJoinRequestCount: number | null;
 }
 
 export interface MyClubNextMeetingResponse {
@@ -376,4 +391,93 @@ export interface BookSearchResponse {
   hasNext: boolean;
   // 카카오가 준 전체 결과 수라 쪽마다 같다
   bookCount: number;
+}
+
+// 질의 이름이 곧 서버 질의 키다. 값이 없는 칸은 보내지 않고 서버 기본값을 쓴다
+export interface ClubSearchRequest {
+  query?: string;
+  clubType?: ClubType;
+  sidoName?: string;
+  sigunguName?: string;
+  online?: boolean;
+  dayOfWeekList?: DayOfWeek[];
+  recruitOpenOnly?: boolean;
+  clubSort?: ClubSort;
+  page?: number;
+}
+
+// 찾기 응답은 표지를 찾지 않아 nextMeeting.bookCoverUri 가 늘 null 이고, 추천 모임 응답은 표지를 싣는다
+export interface ClubSearchItemResponse {
+  clubId: number;
+  clubName: string;
+  clubType: ClubType;
+  recruitStat: RecruitStat;
+  representativeImage: ClubImage;
+  regularSchedule: RegularScheduleResponse | null;
+  meetingMethod: MeetingMethod;
+  regionName: string | null;
+  memberCount: number;
+  maxMemberCount: number;
+  attendeeCount: number | null;
+  nextMeeting: InviteNextMeetingResponse | null;
+}
+
+export interface ReadBookResponse {
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookCoverUri: string | null;
+}
+
+// 공개 조회와 로그인 조회가 같은 모양이다. 장소·링크·명단은 모임원에게도 싣지 않는다
+export interface ClubIntroductionResponse {
+  clubId: number;
+  clubName: string;
+  clubType: ClubType;
+  visibility: ClubVisibility;
+  registerDtm: string;
+  introduction: string | null;
+  leaderNickname: string | null;
+  representativeImage: ClubImage;
+  coverImage: ClubImage;
+  regularSchedule: RegularScheduleResponse | null;
+  meetingMethod: MeetingMethod;
+  regionName: string | null;
+  memberCount: number;
+  maxMemberCount: number;
+  attendeeCount: number | null;
+  recruitStat: RecruitStat;
+  nextMeeting: InviteNextMeetingResponse | null;
+  joinQuestion: string | null;
+  readBookCount: number;
+  readBookList: ReadBookResponse[];
+  joinAvailability: JoinAvailability;
+}
+
+// 질문이 없는 모임이면 서버가 답을 무시한다
+export interface JoinRequestRegisterRequest {
+  joinAnswer: string | null;
+}
+
+export interface JoinRequestItemResponse {
+  joinRequestId: number;
+  nickname: string | null;
+  requestDtm: string;
+  joinAnswer: string | null;
+}
+
+export interface JoinRequestListResponse {
+  joinRequestList: JoinRequestItemResponse[];
+  approveAvailability: ApproveAvailability;
+}
+
+export interface MyJoinRequestResponse {
+  clubId: number;
+  clubName: string;
+  visibility: ClubVisibility;
+  clubType: ClubType;
+  memberCount: number;
+  regularSchedule: RegularScheduleResponse | null;
+  representativeImage: ClubImage;
+  nextMeeting: MyClubNextMeetingResponse | null;
+  requestDtm: string;
 }

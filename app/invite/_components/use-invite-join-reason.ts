@@ -13,7 +13,12 @@ export const useInviteJoinReason = (
   const participation = useMyClubParticipation({ enabled: isParticipatingClubCountExceeded });
 
   if (inviteCodeErrorMessage !== null) return { message: inviteCodeErrorMessage, isDanger: true };
-  if (joinAvailability === 'JOIN_APPROVAL_REQUIRED') return { message: INVITE_TEXT.JOIN_APPROVAL_REQUIRED, isDanger: false };
+  if (joinAvailability === 'JOIN_REQUEST_RECENTLY_REJECTED') {
+    return { message: INVITE_TEXT.JOIN_REQUEST_RECENTLY_REJECTED, isDanger: false };
+  }
+  if (joinAvailability === 'PENDING_JOIN_REQUEST_COUNT_EXCEEDED') {
+    return { message: INVITE_TEXT.PENDING_JOIN_REQUEST_COUNT_EXCEEDED, isDanger: false };
+  }
   if (joinAvailability === 'CLUB_MEMBER_COUNT_EXCEEDED') {
     return { message: INVITE_TEXT.CLUB_MEMBER_COUNT_EXCEEDED, isDanger: false };
   }
