@@ -1,31 +1,51 @@
 'use client';
 
-import { useToast } from '@/components/common/toast/use-toast';
-import { COMMON_MESSAGE } from '@/constants/messages';
-import { useEndSession } from '@/features/auth';
-import { useLogout } from '@/hooks/queries/auth/use-auth-queries';
-import { useSession } from '@/hooks/queries/session/use-session-queries';
+import { useState } from 'react';
+
+import { InviteCodeConfirmDialog } from '@/components/common/invite-code-confirm-dialog/invite-code-confirm-dialog';
+import { useMyClubs } from '@/hooks/queries/club/use-club-queries';
+import { useMyMeetings } from '@/hooks/queries/club/use-meeting-queries';
+import { useRsvpResult } from '@/hooks/use-rsvp-result';
 import { isUnauthorizedError } from '@/services/auth';
+import { HOME_REFETCH_INTERVAL_MS } from '@/services/club';
 
 import { HomeView } from './home-view';
 
+const REFETCH_OPTIONS = { refetchInterval: HOME_REFETCH_INTERVAL_MS } as const;
+
+const isLoadFailed = (data: unknown, error: Error | null): boolean =>
+  data === undefined && error !== null && !isUnauthorizedError(error);
+
 export function HomeContent() {
-  // 조회는 감싼 세션 게이트가 이미 마쳤다. 여기서 다시 실행하면 종료 직후 캐시를 지운 자리에 조회가 한 번 더 나간다
-  const { data } = useSession({ enabled: false });
-  const endSession = useEndSession();
-  const logoutMutation = useLogout();
-  const { showToast } = useToast();
+  const { data: myClubList, error: myClubsError, refetch: refetchMyClubs } = useMyClubs(REFETCH_OPTIONS);
+  const { data: myMeetings, error: myMeetingsError, refetch: refetchMyMeetings } = useMyMeetings(REFETCH_OPTIONS);
+  const { myRsvpMutationOptions } = useRsvpResult({ refetch: refetchMyMeetings });
+  const [isInviteCodeConfirmDialogOpen, setIsInviteCodeConfirmDialogOpen] = useState(false);
 
-  const handleLogout = () =>
-    logoutMutation.mutate(undefined, {
-      onSuccess: endSession,
-      onError: (error) => {
-        if (isUnauthorizedError(error)) return;
-        showToast({ message: COMMON_MESSAGE.REQ_FAILED });
-      },
-    });
+  const isMyClubsFailed = isLoadFailed(myClubList, myClubsError);
+  const isMyMeetingsFailed = isLoadFailed(myMeetings, myMeetingsError);
+  // 참여한 모임이 있을 때만 회차 조회를 쓴다. 모임이 없거나 아직 받지 못했으면 회차 조회의 실패를 보이지 않는다
+  const hasClub = myClubList !== undefined && myClubList.length > 0;
+  const isFailed = isMyClubsFailed || (hasClub && isMyMeetingsFailed);
 
-  if (!data) return null;
+  const handleRetry = () => {
+    if (isMyClubsFailed) void refetchMyClubs();
+    if (isMyMeetingsFailed) void refetchMyMeetings();
+  };
 
-  return <HomeView nickname={data.nickname} isLoggingOut={logoutMutation.isPending} onLogout={handleLogout} />;
+  return (
+    <>
+      <HomeView
+        myClubList={myClubList}
+        myMeetings={myMeetings}
+        isFailed={isFailed}
+        myRsvpMutationOptions={myRsvpMutationOptions}
+        onRetry={handleRetry}
+        onInviteCodeJoinClick={() => setIsInviteCodeConfirmDialogOpen(true)}
+      />
+      {isInviteCodeConfirmDialogOpen && (
+        <InviteCodeConfirmDialog onClose={() => setIsInviteCodeConfirmDialogOpen(false)} />
+      )}
+    </>
+  );
 }

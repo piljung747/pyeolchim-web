@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
 // 글자 스타일 토큰(text-label-16-semibold 등)을 알려 주지 않으면 tailwind-merge 가 글자색으로 보고 text-text-primary 와 합칠 때 지운다
-const isTextStyleToken = (value: string) => /^(heading|body|label|caption)-\d+-(regular|medium|semibold|bold)$/.test(value);
+const isTextStyleToken = (value: string) => /^(display|heading|body|label|caption|special)-\d+-(regular|medium|semibold|bold)(-\d+)?$/.test(value);
 
 const twMerge = extendTailwindMerge({ extend: { theme: { text: [isTextStyleToken] } } });
 

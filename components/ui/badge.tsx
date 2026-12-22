@@ -12,6 +12,9 @@ const badgeVariants = cva("inline-flex w-fit shrink-0 items-center justify-cente
       neutral: "bg-bg-table-header px-2 py-0.5 text-caption-12-semibold text-text-secondary",
       subtle: "bg-bg-subtle px-2.5 py-0.75 text-label-14-semibold text-text-secondary",
       muted: "bg-bg-muted px-2.5 py-0.75 text-label-14-semibold text-text-tertiary",
+      accentSubtle: "bg-bg-accent-subtle px-2.5 py-0.75 text-label-14-semibold text-text-accent",
+      brandSubtle: "bg-bg-brand-subtle px-2.5 py-0.75 text-label-14-semibold text-text-brand",
+      accent: "gap-0.75 bg-bg-accent-subtle px-2 py-0.5 text-caption-12-semibold text-text-accent",
     },
   },
   defaultVariants: {

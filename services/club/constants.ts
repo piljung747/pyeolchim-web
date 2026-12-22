@@ -35,8 +35,13 @@ export const CLUB_API = {
   MEMBER_RSVP: (clubId: number, meetingId: number, accountId: number) =>
     `/v1/clubs/${clubId}/meetings/${meetingId}/rsvps/${accountId}`,
   REMINDERS: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/reminders`,
+  CLUB_HOME: (clubId: number) => `/v1/clubs/${clubId}/home`,
+  MY_MEETINGS: '/v1/clubs/me/meetings',
   BOOKS: '/v1/clubs/books',
 } as const;
+
+// 표지 주소를 응답마다 외부에서 새로 찾는 조회라 회차 화면보다 뜸하게 다시 받는다
+export const HOME_REFETCH_INTERVAL_MS = 4 * 60_000;
 
 export const CLUB_ERROR_CODE = {
   PARTICIPATING_CLUB_COUNT_EXCEEDED: '200001',
@@ -74,6 +79,7 @@ export const CLUB_ERROR_MESSAGE: Readonly<Partial<Record<string, string>>> = {
   [CLUB_ERROR_CODE.INVITE_CODE_EXPIRED]: '기간이 지난 코드예요. 모임 관리자에게 새 코드를 받아 주세요',
   [CLUB_ERROR_CODE.INVITE_CODE_CANCELLED]: '취소된 코드예요. 모임 관리자에게 새 코드를 받아 주세요',
   [CLUB_ERROR_CODE.INVITE_CODE_LOCKED]: '10분 뒤에 다시 입력해 주세요',
+  [CLUB_ERROR_CODE.MEETING_RSVP_NOT_OPEN]: '응답이 마감됐어요. 바꾸려면 모임 관리자에게 알려 주세요',
   [CLUB_ERROR_CODE.RSVP_REQ_SEQ_MISMATCH]: '응답이 그사이 바뀌었어요. 다시 골라 주세요',
   [CLUB_ERROR_CODE.ATTENDEE_COUNT_EXCEEDED]: '정원이 찼어요',
 };

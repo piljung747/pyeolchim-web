@@ -1,4 +1,5 @@
 import { BookCover } from '@/components/common/book-cover/book-cover';
+import { SectionFrame } from '@/components/common/section-frame/section-frame';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
@@ -21,7 +22,6 @@ import { MeetingCancelledBanner } from './meeting-cancelled-banner';
 import { MeetingHeader } from './meeting-header';
 import { MeetingMobileHeader } from './meeting-mobile-header';
 import { MeetingNotice } from './meeting-notice';
-import { MeetingSection } from './meeting-section';
 import { MeetingSidePanel } from './meeting-side-panel';
 import { MemberRsvpSection } from './member-rsvp-section';
 import { RsvpBottomBar } from './rsvp-bottom-bar';
@@ -154,9 +154,9 @@ export function MeetingView({
             infoRowList={webInfoRowList}
           />
           {notice !== null && (
-            <MeetingSection title={MEETING_TEXT.NOTICE_TITLE} className={styles.webSection}>
+            <SectionFrame title={MEETING_TEXT.NOTICE_TITLE} className={styles.webSection}>
               <MeetingNotice notice={notice} variant="web" />
-            </MeetingSection>
+            </SectionFrame>
           )}
           <MemberRsvpSection
             attendeeCount={attendeeCount}

@@ -3,6 +3,7 @@ import { expect, test, type Page, type Response, type TestInfo } from '@playwrig
 import {
   buildTestAccount,
   buildTestEmail,
+  expectLoggedIn,
   loginThroughScreen,
   logoutThroughScreen,
   signupWithEmailThroughScreen,
@@ -272,7 +273,7 @@ test('비밀번호를 바꾸면 새 비밀번호로 로그인된다', async ({ p
   const newLogin = await loginThroughScreen(page, { email: account.email, password: NEW_PASSWORD });
   expect(newLogin.status()).toBe(200);
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 });
 
 test('서버 오류에도 입력이 남는다', async ({ page }, testInfo) => {

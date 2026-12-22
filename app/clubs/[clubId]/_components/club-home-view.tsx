@@ -1,38 +1,71 @@
-import Image from 'next/image';
+import Link from 'next/link';
 
-import { toClubImageProps } from '@/services/club';
+import { SectionEmpty } from '@/components/common/section-empty/section-empty';
+import { SectionFrame } from '@/components/common/section-frame/section-frame';
+import { Button } from '@/components/ui/button';
+import { ROUTES } from '@/constants/routes';
+import { isClubManager, type MeetingRegisterAvailability } from '@/services/club';
 
-import { CLUB_HOME_TEXT } from '../constants';
+import { CLUB_HOME_TEXT, NEXT_MEETING_EMPTY_TEXT } from '../constants';
 import type { ClubHomeViewProps } from '../types';
-import { ClubHeader } from './club-header';
+import { ClubHomeNextMeetingCard } from './club-home-next-meeting-card';
+import { ClubMemberSection } from './club-member-section';
+import { RecentRecordSection } from './recent-record-section';
 
 const styles = {
-  main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-0 md:pt-10 md:pb-30',
-  container: 'mx-auto w-full md:max-w-360',
-  cover: 'relative aspect-[24/7] w-full overflow-hidden rounded-xl bg-bg-subtle md:rounded-2xl',
+  root: 'flex flex-col gap-12.25 pt-10 lg:flex-row lg:items-start lg:gap-12',
+  main: 'flex min-w-0 flex-col gap-12.25 lg:flex-1',
+  side: 'lg:w-100 lg:shrink-0',
+  meetingRegister: 'before:absolute before:inset-x-0 before:-inset-y-1.75',
 } as const;
 
-export function ClubHomeView({ club, onInviteClick }: ClubHomeViewProps) {
-  const cover = toClubImageProps(club.coverImage, 'coverImage');
+const getNextMeetingEmptyText = (
+  meetingRegisterAvailability: MeetingRegisterAvailability,
+  isManager: boolean
+): { title: string; description?: string } => {
+  if (meetingRegisterAvailability === 'ONE_TIME_CLUB_MEETING_ALREADY_EXISTS') {
+    return { title: NEXT_MEETING_EMPTY_TEXT.UPCOMING_EMPTY };
+  }
+  if (!isManager) return { title: NEXT_MEETING_EMPTY_TEXT.MEMBER };
+  if (meetingRegisterAvailability === 'NEXT_REGISTER_AVAILABLE') return { title: NEXT_MEETING_EMPTY_TEXT.NEXT_REGISTER };
+  return { title: NEXT_MEETING_EMPTY_TEXT.FIRST_REGISTER, description: NEXT_MEETING_EMPTY_TEXT.FIRST_REGISTER_GUIDE };
+};
+
+export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHomeViewProps) {
+  const { nextMeeting, meetingRegisterAvailability, memberList } = clubHome;
+  const isManager = isClubManager(club.myMemberRole);
+  const isMeetingRegisterVisible =
+    isManager && meetingRegisterAvailability !== 'ONE_TIME_CLUB_MEETING_ALREADY_EXISTS';
 
   return (
-    <main className={styles.main}>
-      <div className={styles.container}>
-        <div className={styles.cover}>
-          {cover && (
-            <Image
-              src={cover.src}
-              alt={CLUB_HOME_TEXT.COVER_IMAGE}
-              fill
-              priority
-              sizes="(min-width: 768px) 1440px, 100vw"
-              unoptimized={cover.unoptimized}
-              className="object-cover"
+    <div className={styles.root}>
+      <div className={styles.main}>
+        <SectionFrame
+          title={CLUB_HOME_TEXT.NEXT_MEETING_TITLE}
+          action={
+            isMeetingRegisterVisible && (
+              <Button asChild variant="secondary" size="sm" className={styles.meetingRegister}>
+                <Link href={ROUTES.MEETING_REGISTER(club.clubId)}>{CLUB_HOME_TEXT.MEETING_REGISTER}</Link>
+              </Button>
+            )
+          }
+        >
+          {nextMeeting ? (
+            // 저장하는 동안 다음 회차가 바뀌면 진행 중인 요청의 결과가 새 회차에 적히지 않게 카드를 새로 만든다
+            <ClubHomeNextMeetingCard
+              key={nextMeeting.meetingId}
+              nextMeeting={nextMeeting}
+              myRsvpMutationOptions={myRsvpMutationOptions}
             />
+          ) : (
+            <SectionEmpty {...getNextMeetingEmptyText(meetingRegisterAvailability, isManager)} />
           )}
-        </div>
-        <ClubHeader club={club} selectedTab="home" onInviteClick={onInviteClick} />
+        </SectionFrame>
+        <RecentRecordSection />
       </div>
-    </main>
+      <div className={styles.side}>
+        <ClubMemberSection memberCount={club.memberCount} memberList={memberList} />
+      </div>
+    </div>
   );
 }

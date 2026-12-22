@@ -1,7 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { logoutThroughScreen } from './helpers/account';
-import { markPartUnjudged } from './helpers/annotation';
+import { logoutThroughScreen, waitForAccessExpired } from './helpers/account';
 import { BACKEND_SKIP_REASON, isBackendLive, isPost } from './helpers/backend';
 import { registerClubThroughScreen, registerClubsByApi, signupClubTestAccountThroughScreen } from './helpers/club';
 import { waitForHydration } from './helpers/hydration';
@@ -30,7 +29,6 @@ const TEXT = {
 } as const;
 
 const MAX_PARTICIPATING_CLUB_COUNT = 10;
-const SHORT_ACCESS_TTL_SECONDS = 60;
 
 test.beforeEach(() => {
   test.skip(!isBackendLive(), BACKEND_SKIP_REASON);
@@ -128,16 +126,10 @@ test('내 모임은 로그인 뒤 열리고 만료 뒤 새로고침으로 복구
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   const login = await loginPromise;
   expect(login.status()).toBe(200);
-  const { data } = (await login.json()) as { data: { accessExpiresInSeconds: number } };
   await expect(page).toHaveURL((url) => url.pathname === '/clubs/me');
   await expect(page.getByRole('heading', { name: TEXT.TITLE, level: 1 })).toBeVisible();
 
-  // 짧은 액세스 TTL 로 띄운 백엔드에서만 만료를 기다릴 수 있다. 긴 TTL 이면 새로고침이 메모리 토큰을 잃는 경우만 본다
-  if (data.accessExpiresInSeconds <= SHORT_ACCESS_TTL_SECONDS) {
-    await page.waitForTimeout((data.accessExpiresInSeconds + 2) * 1000);
-  } else {
-    markPartUnjudged(testInfo, `액세스 TTL 이 길어 만료 대기 구간 미판정 (accessExpiresInSeconds=${data.accessExpiresInSeconds})`);
-  }
+  await waitForAccessExpired(page, testInfo, login);
 
   let refreshCount = 0;
   page.on('request', (request) => {

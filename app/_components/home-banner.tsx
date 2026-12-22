@@ -1,0 +1,41 @@
+import Image from 'next/image';
+import Link from 'next/link';
+
+import { Button } from '@/components/ui/button';
+import { ROUTES } from '@/constants/routes';
+
+import { HOME_TEXT } from '../constants';
+
+const styles = {
+  root: 'relative overflow-hidden rounded-2xl bg-status-warning-subtle px-6 py-10 md:flex md:h-87.5 md:items-center md:px-34.25 md:py-0',
+  body: 'relative flex flex-col items-start',
+  title: 'text-heading-28-bold break-keep text-text-primary md:text-display-40-bold',
+  description: 'mt-2.25 text-label-16-regular break-keep text-text-primary md:text-label-18-regular',
+  clubRegister: 'mt-7.5',
+  book: 'absolute top-6.75 left-198.5 h-95.5 w-140.5 max-w-none max-md:hidden',
+  ribbon: 'absolute -top-7.75 left-309.25 max-w-none max-md:hidden',
+};
+
+export function HomeBanner() {
+  return (
+    <section className={styles.root}>
+      <Image
+        src="/design/home-banner-book.png"
+        alt=""
+        width={562}
+        height={382}
+        sizes="(min-width: 768px) 562px, 1px"
+        priority
+        className={styles.book}
+      />
+      <Image src="/design/home-banner-ribbon.svg" alt="" width={75} height={171} unoptimized className={styles.ribbon} />
+      <div className={styles.body}>
+        <h1 className={styles.title}>{HOME_TEXT.BANNER_TITLE}</h1>
+        <p className={styles.description}>{HOME_TEXT.BANNER_DESCRIPTION}</p>
+        <Button asChild variant="secondary" size="lg" className={styles.clubRegister}>
+          <Link href={ROUTES.CLUB_REGISTER}>{HOME_TEXT.CLUB_REGISTER}</Link>
+        </Button>
+      </div>
+    </section>
+  );
+}

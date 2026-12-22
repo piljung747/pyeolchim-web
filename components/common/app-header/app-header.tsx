@@ -33,7 +33,7 @@ const APP_HEADER_TEXT = {
 // 768 미만은 모바일 헤더다. 서버 HTML 과 첫 렌더가 같도록 화면 폭을 JS 로 재지 않고 CSS 중단점으로만 가른다
 const styles = {
   root: 'h-14.25 border-b border-border-default bg-bg-page md:h-18',
-  inner: 'mx-auto flex h-full w-full items-center gap-3 px-5 md:max-w-360 md:justify-between md:gap-0 md:px-0',
+  inner: 'mx-auto flex h-full w-full items-center gap-3 px-5 md:max-w-380 md:justify-between md:gap-0 md:px-10',
   left: 'flex h-full flex-1 items-center gap-7.5 md:flex-none',
   logo: 'flex items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
   nav: 'hidden h-full items-center gap-4 md:flex',
@@ -59,6 +59,7 @@ export function AppHeader() {
   const nickname = session.data?.nickname;
   const accountId = Number(session.data?.userId);
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
+  const isHomeMenuActive = pathname === ROUTES.HOME;
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
 
   const handleLogout = () =>
@@ -87,7 +88,15 @@ export function AppHeader() {
           )}
           {!isSessionLoading && (
             <nav className={styles.nav}>
-              {nickname !== undefined && <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.HOME}</DisabledLink>}
+              {nickname !== undefined && (
+                <Link
+                  href={ROUTES.HOME}
+                  prefetch={false}
+                  className={cn(styles.menuItem, isHomeMenuActive && styles.activeMenuItem)}
+                >
+                  {APP_HEADER_TEXT.HOME}
+                </Link>
+              )}
               <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.SEARCH}</DisabledLink>
               {nickname !== undefined && (
                 <>

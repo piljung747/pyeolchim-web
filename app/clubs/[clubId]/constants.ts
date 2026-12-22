@@ -6,6 +6,32 @@ export const CLUB_HOME_TEXT = {
   COVER_IMAGE: '커버 이미지',
   INVITE: '초대하기',
   CLUB_TABS_LABEL: '모임 탭',
+  NEXT_MEETING_TITLE: '다음 모임',
+  MEETING_REGISTER: '회차 만들기',
+  MEETING_TITLE: (meetingNo: number, bookTitle: string) => `${meetingNo}회차 · ${bookTitle}`,
+  DTM_AND_PLACE: (startDtmText: string, place: string) => `${startDtmText} · ${place}`,
+  ATTENDEE_COUNT_AND_RSVP_DEADLINE: (
+    attendeeCount: number,
+    maxAttendeeCount: number | null,
+    rsvpDeadlineDtmText: string
+  ) =>
+    `참석 ${attendeeCount}${maxAttendeeCount === null ? '' : `/${maxAttendeeCount}`}명 · 응답 마감 ${rsvpDeadlineDtmText}`,
+  MY_RSVP: '내 응답',
+  RECENT_RECORD_TITLE: '최근 기록',
+  RECENT_RECORD_EMPTY: '아직 남긴 기록이 없어요',
+  RECENT_RECORD_EMPTY_GUIDE: '첫 모임이 끝나면 발제와 후기가 여기에 모여요',
+  CLUB_MEMBER_TITLE: '모임원',
+  REMAINING_MEMBER_COUNT: (count: number) => `+${count}`,
+  MEMBER_AVATAR_LIST_LABEL: (nicknameList: string[], remainingMemberCount: number) =>
+    remainingMemberCount > 0 ? `${nicknameList.join(', ')} 외 ${remainingMemberCount}명` : nicknameList.join(', '),
+} as const;
+
+export const NEXT_MEETING_EMPTY_TEXT = {
+  FIRST_REGISTER: '첫 회차를 만들어 보세요',
+  FIRST_REGISTER_GUIDE: '첫 회차를 만들면 여기에 다음 모임이 보여요',
+  NEXT_REGISTER: '다음 회차를 만들어 보세요',
+  MEMBER: '다음 회차가 정해지면 알려 드릴게요',
+  UPCOMING_EMPTY: '예정된 회차가 없어요',
 } as const;
 
 export const CLUB_TAB_TEXT: Readonly<Record<ClubTab, string>> = {

@@ -4,23 +4,26 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 
 import { ChevronLeftIcon } from '@/components/common/icons/chevron-left-icon';
+import { SectionFailed } from '@/components/common/section-failed/section-failed';
+import { SectionSkeleton } from '@/components/common/section-skeleton/section-skeleton';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
 import { clearInviteShareClubId, readInviteShareClubId } from '@/features/club';
 import { useClub } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
-import { isClubManager, isClubNotFoundError } from '@/services/club';
+import { HOME_REFETCH_INTERVAL_MS, isClubManager, isClubNotFoundError } from '@/services/club';
 
 import { NotFoundView } from '../../../_components/not-found-view';
 import { CLUB_FRAME_TEXT } from '../constants';
 import type { ClubFrameMobileHeaderProps, ClubFrameProps } from '../types';
+import { ClubCoverImage } from './club-cover-image';
 import { ClubHeader } from './club-header';
 import { InviteDialogs } from './invite-dialogs';
 
 const styles = {
-  main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-0 md:pt-10 md:pb-30',
-  mainClubHeaderMobileHidden: 'flex-1 bg-bg-page md:pt-10 md:pb-30',
+  main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-10 md:pt-10 md:pb-30',
+  mainClubHeaderMobileHidden: 'flex-1 bg-bg-page md:px-10 md:pt-10 md:pb-30',
   container: 'mx-auto w-full md:max-w-360',
   clubHeaderMobileHidden: 'max-md:hidden',
   mobileHeader: 'flex h-14 items-center border-b border-border-default bg-bg-page px-2 md:hidden',
@@ -28,6 +31,10 @@ const styles = {
   spinnerArea: 'flex justify-center pt-20',
   spinner: 'size-6 animate-spin rounded-full border-2 border-current border-t-transparent text-text-tertiary',
 } as const;
+
+// 모임 홈은 모임원 얼굴(E42)을 4분마다 다시 받으므로, 머리의 모임원 수도 같은 주기로 받아야 둘이 어긋나지 않는다
+const CLUB_HOME_REFETCH_OPTIONS = { refetchInterval: HOME_REFETCH_INTERVAL_MS } as const;
+const NO_REFETCH_OPTIONS = {} as const;
 
 export function ClubFrameSpinner() {
   return (
@@ -48,21 +55,22 @@ export function ClubFrameMobileHeader({ clubId }: ClubFrameMobileHeaderProps) {
   );
 }
 
-// 회차 라우트에서는 모임 조회의 200003 도 404 가 아니라 모임원 전용 화면이다(최소 모임 홈은 그대로 404)
+// 모임 조회의 200003 은 없는 페이지가 아니라 모임원 전용 화면이다. 비공개 모임이 있는지 드러내지 않는다
 export function ClubFrame({
   clubId,
+  selectedTab = 'meetings',
   isClubManagerRequired = false,
   isClubHeaderMobileHidden = false,
   children,
 }: ClubFrameProps) {
-  const club = useClub(clubId);
+  const isClubHome = selectedTab === 'home';
+  const club = useClub(clubId, isClubHome ? CLUB_HOME_REFETCH_OPTIONS : NO_REFETCH_OPTIONS);
   const { showToast } = useToast();
   const [isInviteShareDialogOpen, setIsInviteShareDialogOpen] = useState(() => readInviteShareClubId() === clubId);
   const isClubMemberRequired = club.isError && isClubNotFoundError(club.error);
-  const failedDtm =
-    club.isError && !isClubMemberRequired && !isUnauthorizedError(club.error) && club.data === undefined
-      ? club.errorUpdatedAt
-      : 0;
+  const isFailed =
+    club.isError && !isClubMemberRequired && !isUnauthorizedError(club.error) && club.data === undefined;
+  const failedDtm = isFailed && !isClubHome ? club.errorUpdatedAt : 0;
 
   // 개발 모드의 엄격 모드는 초기값 함수를 두 번 부르므로, 신호는 초기값에서가 아니라 마운트 뒤에 지운다
   useEffect(() => {
@@ -90,6 +98,15 @@ export function ClubFrame({
 
   const mainClassName = isClubHeaderMobileHidden ? styles.mainClubHeaderMobileHidden : styles.main;
   if (!club.data) {
+    if (isClubHome && (club.isPending || isFailed)) {
+      return (
+        <main className={mainClassName}>
+          <div className={styles.container}>
+            {isFailed ? <SectionFailed onRetry={() => void club.refetch()} /> : <SectionSkeleton variant="card" />}
+          </div>
+        </main>
+      );
+    }
     if (!club.isPending) return withMobileHeader(null);
     return withMobileHeader(
       <main className={mainClassName}>
@@ -106,7 +123,7 @@ export function ClubFrame({
   const header = (
     <ClubHeader
       club={club.data}
-      selectedTab="meetings"
+      selectedTab={selectedTab}
       onInviteClick={isManager ? openInviteShareDialog : undefined}
     />
   );
@@ -115,6 +132,7 @@ export function ClubFrame({
     <>
       <main className={mainClassName}>
         <div className={styles.container}>
+          {isClubHome && <ClubCoverImage coverImage={club.data.coverImage} />}
           {isClubHeaderMobileHidden ? <div className={styles.clubHeaderMobileHidden}>{header}</div> : header}
           {children(club.data)}
         </div>

@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 
+import { MonthCalendar } from '@/components/common/month-calendar/month-calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { toDtText, toMeetingDtmText } from '@/services/club';
 
 import { MEETING_FORM_TEXT } from './constants';
 import { MeetingDtTrigger } from './meeting-dt-field';
 import { MeetingTmSelect } from './meeting-tm-select';
-import { MonthCalendar } from './month-calendar';
 import type { MeetingRsvpDeadlineFieldProps } from './types';
 
 const styles = {

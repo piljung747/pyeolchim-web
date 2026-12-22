@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from 'react';
 
+import { InviteCodeConfirmDialog } from '@/components/common/invite-code-confirm-dialog/invite-code-confirm-dialog';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { useMyClubParticipation, useMyClubs } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
 
-import { InviteCodeConfirmDialog } from './invite-code-confirm-dialog';
 import { MyClubsView } from './my-clubs-view';
 
 export function MyClubsContent() {

@@ -11,17 +11,3 @@ export interface MyClubsViewProps {
 export interface ClubCardProps {
   myClub: MyClubResponse;
 }
-
-export interface InviteCodeConfirmDialogProps {
-  onClose: () => void;
-}
-
-export type InviteCodeFieldVariant = 'default' | 'invalid' | 'locked';
-
-export interface InviteCodeFieldProps {
-  id: string;
-  value: string;
-  variant: InviteCodeFieldVariant;
-  describedBy: string;
-  onChange: (value: string) => void;
-}

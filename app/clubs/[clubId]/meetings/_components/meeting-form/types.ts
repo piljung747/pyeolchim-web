@@ -104,12 +104,6 @@ export interface BookSearchDialogProps {
   onClose: () => void;
 }
 
-export interface MonthCalendarProps {
-  value: string | null;
-  today: string;
-  onValueChange: (dt: string) => void;
-}
-
 export interface MeetingDtTriggerProps extends ComponentProps<'button'> {
   placeholder: string;
   text: string | null;

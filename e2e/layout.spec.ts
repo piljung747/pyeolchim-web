@@ -1,5 +1,6 @@
 import { expect, test, type Frame, type Locator, type Page, type Response, type TestInfo } from '@playwright/test';
 
+import { expectLoggedIn } from './helpers/account';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured, readVerificationMail } from './helpers/mailpit';
 
 const BACKEND_SKIP_REASON = '페어 백엔드 필요 (E2E_BACKEND=live 아님)';
@@ -199,14 +200,14 @@ test('연결이 끊기면 띠가 보이고 다시 연결되면 다시 불러온�
   const missing = getSeedPartSkipReason();
   if (missing !== null) return markPartUnjudged(testInfo, `${missing} — 다시 불러오기 구간 미판정`);
   await loginAsSeed(page, readSeedAccount()!);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
   await context.setOffline(true);
   await expect(banner).toBeVisible();
   const refetched = page.waitForResponse(isSessionOk);
   await context.setOffline(false);
   await refetched;
   await expect(banner).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 });
 
 test('없는 주소는 페이지를 찾을 수 없다고 한다', async ({ page }) => {
@@ -244,9 +245,10 @@ test('아직 없는 화면으로 가는 링크는 비활성이다', async ({ pag
   if (missing !== null) return markPartUnjudged(testInfo, `${missing} — 로그인 뒤 헤더·프로필 메뉴 미판정`);
   const { nickname } = await loginAsSeed(page, readSeedAccount()!);
   const header = page.getByRole('banner');
-  for (const name of ['홈', '찾기', '내 기록']) {
+  for (const name of ['찾기', '내 기록']) {
     await expectDisabledLink(page, header.getByRole('link', { name }));
   }
+  await expect(header.getByRole('link', { name: '홈', exact: true })).toHaveAttribute('href', '/');
   await expect(header.getByRole('link', { name: '모임', exact: true })).toHaveAttribute('href', '/clubs/me');
   const bell = header.getByRole('button', { name: '알림' });
   await expect(bell).toHaveAttribute('aria-disabled', 'true');

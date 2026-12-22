@@ -1,6 +1,7 @@
+import { RsvpButtonGroup } from '@/components/common/rsvp-button-group/rsvp-button-group';
+
 import { MEETING_TEXT } from '../constants';
 import type { RsvpBottomBarProps } from '../types';
-import { RsvpButtonGroup } from './rsvp-button-group';
 
 const styles = {
   root: 'sticky bottom-0 border-t border-border-default bg-bg-page px-4 pt-3 pb-[calc(8px+env(safe-area-inset-bottom))]',

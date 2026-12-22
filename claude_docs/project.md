@@ -39,8 +39,9 @@ pyeolchim-web/
 
 | 라우트 | 상수 | 화면 | 근거 |
 |---|---|---|---|
+| `/` | `ROUTES.HOME` | SC-003 홈 | 스펙 0013. `PROTECTED_ROUTES` 가 막는다 |
 | `/clubs/new` | `ROUTES.CLUB_REGISTER` | 모임 만들기 | 스펙 0009 |
-| `/clubs/[clubId]` | `ROUTES.CLUB_HOME(clubId)` | 최소 모임 홈 | 스펙 0009 |
+| `/clubs/[clubId]` | `ROUTES.CLUB_HOME(clubId)` | SC-006 모임 홈 | 스펙 0013. 모임원만 본다 |
 | `/clubs/[clubId]/meetings` | `ROUTES.MEETINGS(clubId)` | SC-007 회차 목록 | 스펙 0011. 모임원만 본다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/[clubId]/meetings/new` | `ROUTES.MEETING_REGISTER(clubId)` | SC-008 회차 만들기 | 스펙 0011. 모임 관리자만 연다 |
 | `/clubs/[clubId]/meetings/[meetingId]` | `ROUTES.MEETING(clubId, meetingId)` | SC-009 회차 상세(768 미만은 SC-010) | 스펙 0011. 모임원만 본다 |
@@ -148,6 +149,12 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-5581` | SC-009 취소됨 · `디자인/SC-009 · 취소됨` · 프레임 1920x1615 · 참조 `meeting-detail-canceled.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2534-16580` | SC-010 회차 상세 모바일 · `디자인/SC-010` · 프레임 375x812 · 참조 `meeting-detail__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2534-16682` | SC-010 시작 뒤 모바일 · `디자인/SC-010 · 끝남` · 프레임 375x812 · 참조 `meeting-detail-ended__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/` | `2380-108388` | SC-003 홈 [목록] · `디자인/SC-003` · 프레임 1920x2462 · 참조 `home.png` (스펙 0013) |
+| `/` | `2387-109091` | SC-003 홈 [달력] · `디자인/SC-003 · 달력` · 프레임 1920x2495 · 참조 `home-calendar.png` (스펙 0013, 배너는 목록 프레임의 것으로 고정, 12_design_spec K111) |
+| `/` | `2408-110220` | SC-003 홈 처음 · `디자인/SC-003 · 처음` · 프레임 1920x2093 · 참조 `home-empty.png` (스펙 0013, 참여한 모임이 없는 계정으로 렌더) |
+| `/clubs/[clubId]` | `2456-2786` | SC-006 모임 홈(모임 관리자) · `디자인/SC-006` · 프레임 1920x2186 · 참조 `club-home.png` (스펙 0013) |
+| `/clubs/[clubId]` | `2461-2776` | SC-006 모임 홈(막 만든 모임) · `디자인/SC-006 · 처음` · 프레임 1920x1942 · 참조 `club-home-empty.png` (스펙 0013, 시작 안내 카드는 두지 않음) |
+| `/clubs/[clubId]` | `2664-97122` | SC-006 모임 홈(모임원) · `디자인/SC-006 · 모임원` · 프레임 1920x2116 · 참조 `club-home-member.png` (스펙 0013) |
 
 ### 공통 요소 ↔ 노드
 
@@ -160,8 +167,9 @@ pyeolchim-web/
 | 모바일 헤더 | `2437:1799` | `디자인/SC-004 · 모바일` 안의 프레임. 375 폭 (슬라이스 0009) |
 | 모바일 푸터 | `2437:1893` | `디자인/SC-004 · 모바일` 안의 프레임. 375 폭 (슬라이스 0009) |
 
-토스트·연결 끊김 띠·없는 페이지·임시 `/` 화면은 Figma 에 프레임이 없다. 토큰 안에서 임의로 정했다 (슬라이스 0006, 스펙 `0006-email-signup-login`).
-만든 뒤 가는 최소 모임 홈(`/clubs/[clubId]`, `ROUTES.CLUB_HOME`)도 프레임이 없어 `디자인/SC-006 · 처음`(`2461:2776`)의 머리 모양으로 임의로 정했다 (슬라이스 0009, `_workspace/12_design_spec.md` 11-7).
+토스트·연결 끊김 띠·없는 페이지는 Figma 에 프레임이 없다. 토큰 안에서 임의로 정했다 (슬라이스 0006, 스펙 `0006-email-signup-login`).
+홈(`/`)과 모임 홈(`/clubs/[clubId]`)은 스펙 0013 에서 프레임이 생겨 위 화면 ↔ 노드 표에 등록했다.
+홈과 모임 홈의 보기 화면 실패(SC-C12)와 자리 표시(SC-C11)도 프레임이 없어 토큰 안에서 정했다 (스펙 0013).
 
 
 ### 공통 컴포넌트 ↔ 노드
@@ -177,6 +185,7 @@ pyeolchim-web/
 | `ImageOption` | `2495-9626` | Code Connect `components/common/image-option/image-option.figma.ts` |
 | `SocialButton` | `2463-2909` | Code Connect `components/common/social-button/social-button.figma.ts`. 로그인 · 초대 공유 팝업 · 회차 옆 패널이 쓴다(스펙 0011) |
 | `ClubMemberRoleBadge` | `2424-772` | Code Connect `components/common/club-member-role-badge/club-member-role-badge.figma.ts` |
+| `SectionEmpty` | `2461-2773` | Code Connect `components/common/section-empty/section-empty.figma.ts`. 스펙 0013 |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.
 추출은 메인/오케스트레이터 단계에서 하고 **확정 텍스트로 하달한다** (로스터 서브에이전트는

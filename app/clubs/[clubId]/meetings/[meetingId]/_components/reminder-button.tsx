@@ -1,8 +1,8 @@
 import { Button } from '@/components/ui/button';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 
 import { MEETING_TEXT } from '../constants';
 import type { ReminderButtonProps } from '../types';
-import { useReturnFocus } from './use-return-focus';
 
 const REMINDER_REASON_ID = 'meeting-reminder-reason';
 

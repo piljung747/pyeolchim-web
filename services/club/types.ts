@@ -182,6 +182,7 @@ export interface MyClubResponse {
   myMemberRole: ClubMemberRole;
   regularSchedule: RegularScheduleResponse | null;
   representativeImage: ClubImage;
+  memberCount: number;
   nextMeeting: MyClubNextMeetingResponse | null;
 }
 
@@ -309,6 +310,50 @@ export interface MeetingResponse {
   presenterNickname: string | null;
   notice: string | null;
   cancelDtm: string | null;
+}
+
+// 온라인 회차의 place 는 null 이다. 온라인 링크는 회차 상세만 준다
+export interface MyMeetingResponse {
+  meetingId: number;
+  clubId: number;
+  clubName: string;
+  clubType: ClubType;
+  meetingNo: number;
+  meetingStat: Extract<MeetingStat, 'RSVP_OPEN' | 'RSVP_CLOSED'>;
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookCoverUri: string | null;
+  startDtm: string;
+  endDtm: string;
+  rsvpDeadlineDtm: string;
+  meetingMethod: Exclude<MeetingMethod, 'BOTH'>;
+  place: string | null;
+  attendeeCount: number;
+  maxAttendeeCount: number | null;
+  myRsvp: RsvpResponse;
+}
+
+// rsvpTargetMeetingIdList 의 순서가 응답할 회차의 순서다
+export interface MyMeetingListResponse {
+  rsvpTargetMeetingIdList: number[];
+  upcomingMeetingList: MyMeetingResponse[];
+}
+
+export type MeetingRegisterAvailability =
+  | 'FIRST_REGISTER_AVAILABLE'
+  | 'NEXT_REGISTER_AVAILABLE'
+  | 'ONE_TIME_CLUB_MEETING_ALREADY_EXISTS';
+
+export interface ClubHomeMemberResponse {
+  accountId: number;
+  nickname: string | null;
+}
+
+// memberList 는 50명까지만 온다. 전체 수는 모임 조회의 memberCount 다
+export interface ClubHomeResponse {
+  nextMeeting: MyMeetingResponse | null;
+  meetingRegisterAvailability: MeetingRegisterAvailability;
+  memberList: ClubHomeMemberResponse[];
 }
 
 export interface MeetingCountResponse {

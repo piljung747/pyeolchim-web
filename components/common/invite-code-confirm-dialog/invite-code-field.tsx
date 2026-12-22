@@ -4,8 +4,17 @@ import { useState, type ChangeEvent, type SyntheticEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { INVITE_CODE_CONFIRM_DIALOG_TEXT, INVITE_CODE_LENGTH } from '../constants';
-import type { InviteCodeFieldProps } from '../types';
+import { INVITE_CODE_CONFIRM_DIALOG_TEXT, INVITE_CODE_LENGTH } from './constants';
+
+export type InviteCodeFieldVariant = 'default' | 'invalid' | 'locked';
+
+interface InviteCodeFieldProps {
+  id: string;
+  value: string;
+  variant: InviteCodeFieldVariant;
+  describedBy: string;
+  onChange: (value: string) => void;
+}
 
 const CELL_INDEX_LIST = Array.from({ length: INVITE_CODE_LENGTH }, (_, index) => index);
 

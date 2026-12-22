@@ -1,54 +1,49 @@
 'use client';
 
-import { notFound } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-
-import { useToast } from '@/components/common/toast/use-toast';
-import { COMMON_MESSAGE } from '@/constants/messages';
-import { clearInviteShareClubId, readInviteShareClubId } from '@/features/club';
-import { useClub } from '@/hooks/queries/club/use-club-queries';
+import { SectionFailed } from '@/components/common/section-failed/section-failed';
+import { SectionSkeleton } from '@/components/common/section-skeleton/section-skeleton';
+import { useClubHome } from '@/hooks/queries/club/use-club-queries';
+import { useRsvpResult } from '@/hooks/use-rsvp-result';
 import { isUnauthorizedError } from '@/services/auth';
-import { isClubManager, isClubNotFoundError } from '@/services/club';
+import { HOME_REFETCH_INTERVAL_MS, isClubMemberRequiredError } from '@/services/club';
 
+import { NotFoundView } from '../../../_components/not-found-view';
+import { CLUB_FRAME_TEXT } from '../constants';
 import type { ClubHomeContentProps } from '../types';
+import { ClubFrame } from './club-frame';
 import { ClubHomeView } from './club-home-view';
-import { InviteDialogs } from './invite-dialogs';
+
+const REFETCH_OPTIONS = { refetchInterval: HOME_REFETCH_INTERVAL_MS } as const;
+
+const styles = {
+  placeholder: 'pt-10',
+} as const;
 
 export function ClubHomeContent({ clubId }: ClubHomeContentProps) {
-  const club = useClub(clubId);
-  const { showToast } = useToast();
-  const [isInviteShareDialogOpen, setIsInviteShareDialogOpen] = useState(() => readInviteShareClubId() === clubId);
-  const isNotFound = club.isError && isClubNotFoundError(club.error);
-  const failedDtm =
-    club.isError && !isNotFound && !isUnauthorizedError(club.error) && club.data === undefined ? club.errorUpdatedAt : 0;
+  const { data: clubHome, error, isPending, refetch } = useClubHome(clubId, REFETCH_OPTIONS);
+  const { myRsvpMutationOptions } = useRsvpResult({ refetch, isInaccessibleError: isClubMemberRequiredError });
 
-  // 개발 모드의 엄격 모드는 초기값 함수를 두 번 부르므로, 신호는 초기값에서가 아니라 마운트 뒤에 지운다
-  useEffect(() => {
-    clearInviteShareClubId();
-  }, []);
-
-  useEffect(() => {
-    if (failedDtm > 0) showToast({ message: COMMON_MESSAGE.REQ_FAILED });
-  }, [failedDtm, showToast]);
-
-  const openInviteShareDialog = useCallback(() => setIsInviteShareDialogOpen(true), []);
-  const closeInviteShareDialog = useCallback(() => setIsInviteShareDialogOpen(false), []);
-
-  if (isNotFound) notFound();
-  if (!club.data) return null;
-
-  const isManager = isClubManager(club.data.myMemberRole);
+  if (isClubMemberRequiredError(error)) return <NotFoundView title={CLUB_FRAME_TEXT.CLUB_MEMBER_REQUIRED} />;
 
   return (
-    <>
-      <ClubHomeView club={club.data} onInviteClick={isManager ? openInviteShareDialog : undefined} />
-      {isManager && (
-        <InviteDialogs
-          clubId={clubId}
-          isInviteShareDialogOpen={isInviteShareDialogOpen}
-          onInviteShareDialogClose={closeInviteShareDialog}
-        />
-      )}
-    </>
+    <ClubFrame clubId={clubId} selectedTab="home">
+      {(club) => {
+        if (clubHome) {
+          return <ClubHomeView club={club} clubHome={clubHome} myRsvpMutationOptions={myRsvpMutationOptions} />;
+        }
+        if (isPending || isUnauthorizedError(error)) {
+          return (
+            <div className={styles.placeholder}>
+              <SectionSkeleton variant="card" />
+            </div>
+          );
+        }
+        return (
+          <div className={styles.placeholder}>
+            <SectionFailed onRetry={() => void refetch()} />
+          </div>
+        );
+      }}
+    </ClubFrame>
   );
 }

@@ -1,7 +1,78 @@
+import type { RefObject } from 'react';
+
+import type { MyRsvpMutationOptions } from '@/hooks/queries/club/use-meeting-queries';
+import type { MyClubResponse, MyMeetingListResponse, MyMeetingResponse } from '@/services/club';
+
+export type UpcomingMeetingViewType = 'list' | 'calendar';
+
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
 export interface HomeViewProps {
-  nickname: string;
-  isLoggingOut: boolean;
-  onLogout: () => void;
+  myClubList: MyClubResponse[] | undefined;
+  myMeetings: MyMeetingListResponse | undefined;
+  isFailed: boolean;
+  myRsvpMutationOptions: MyRsvpMutationOptions;
+  onRetry: () => void;
+  onInviteCodeJoinClick: () => void;
+}
+
+export interface HomeEmptyProps {
+  onInviteCodeJoinClick: () => void;
+}
+
+export interface RsvpTargetSectionProps {
+  meetingList: MyMeetingResponse[];
+  myRsvpMutationOptions: MyRsvpMutationOptions;
+  focusFallbackRef: RefObject<HTMLElement | null>;
+}
+
+export interface RsvpTargetCardProps {
+  meeting: MyMeetingResponse;
+  myRsvpMutationOptions: MyRsvpMutationOptions;
+  onRsvpSelect: () => void;
+}
+
+export interface UpcomingMeetingCardBodyProps {
+  meeting: MyMeetingResponse;
+  variant: 'rsvpTarget' | 'selectedDt';
+}
+
+export interface UpcomingMeetingSectionProps {
+  meetingList: MyMeetingResponse[];
+  titleRef: RefObject<HTMLHeadingElement | null>;
+}
+
+export interface UpcomingMeetingViewTypeGroupProps {
+  value: UpcomingMeetingViewType;
+  onValueChange: (value: UpcomingMeetingViewType) => void;
+}
+
+export interface UpcomingMeetingCalendarProps {
+  meetingList: MyMeetingResponse[];
+}
+
+export interface UpcomingMeetingCardProps {
+  meeting: MyMeetingResponse;
+}
+
+export interface UpcomingMeetingRowProps {
+  meeting: MyMeetingResponse;
+}
+
+export interface MyClubSectionProps {
+  myClubList: MyClubResponse[];
+}
+
+export interface HomeClubCardProps {
+  myClub: MyClubResponse;
+}
+
+export interface FaqItemProps {
+  faq: Faq;
+  isInitiallyOpen: boolean;
 }
 
 export interface NotFoundViewProps {
