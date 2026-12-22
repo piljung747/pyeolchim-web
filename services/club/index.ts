@@ -10,9 +10,12 @@ import {
   CLUB_ERROR_CODE,
   CLUB_ERROR_MESSAGE,
   CLUB_FIELD_ERROR_MESSAGE,
+  CLUB_MEMBER_ROLE_TEXT,
   DAY_OF_WEEK_TEXT,
   DEFAULT_IMAGE_SRC,
   REPEAT_TYPE_TEXT,
+  RSVP_OPTION_TEXT,
+  RSVP_STAT_TEXT,
   type ClubFieldErrorKey,
   type ClubFieldErrorMessages,
   type MeetingFieldErrorKey,
@@ -29,6 +32,7 @@ import type {
   ClubRegisterRequest,
   ClubRegisterResponse,
   ClubResponse,
+  ClubType,
   InviteCodeCancelParams,
   InviteCodeListResponse,
   InviteCodeRequest,
@@ -48,6 +52,11 @@ import type {
   RegularScheduleNextDtParams,
   RegularScheduleNextDtResponse,
   RegularScheduleResponse,
+  ReminderResponse,
+  RsvpOption,
+  RsvpResponse,
+  RsvpStat,
+  RsvpUpdateRequest,
 } from './types';
 
 export * from './constants';
@@ -182,6 +191,29 @@ export const cancelMeeting = async (clubId: number, meetingId: number): Promise<
   await httpClient.post<ApiResponse<null>>(CLUB_API.MEETING_CANCEL(clubId, meetingId));
 };
 
+export const updateMyRsvp = async (clubId: number, meetingId: number, body: RsvpUpdateRequest): Promise<RsvpResponse> => {
+  const response = await httpClient.put<ApiResponse<RsvpResponse>>(CLUB_API.MY_RSVP(clubId, meetingId), body);
+  return response.data;
+};
+
+export const updateMemberRsvp = async (
+  clubId: number,
+  meetingId: number,
+  accountId: number,
+  body: RsvpUpdateRequest
+): Promise<RsvpResponse> => {
+  const response = await httpClient.put<ApiResponse<RsvpResponse>>(
+    CLUB_API.MEMBER_RSVP(clubId, meetingId, accountId),
+    body
+  );
+  return response.data;
+};
+
+export const sendReminder = async (clubId: number, meetingId: number): Promise<ReminderResponse> => {
+  const response = await httpClient.post<ApiResponse<ReminderResponse>>(CLUB_API.REMINDERS(clubId, meetingId));
+  return response.data;
+};
+
 export const searchBooks = async (query: string, page: number): Promise<BookSearchResponse> => {
   const response = await httpClient.get<ApiResponse<BookSearchResponse>>(CLUB_API.BOOKS, { params: { query, page } });
   return response.data;
@@ -253,6 +285,45 @@ export const getDefaultRsvpDeadlineDtm = (startDtm: string, now: string): string
 export const isClubManager = (memberRole: ClubMemberRole): boolean =>
   memberRole === 'LEADER' || memberRole === 'SUB_LEADER';
 
+export const isMeetingFull = ({
+  attendeeCount,
+  maxAttendeeCount,
+}: Pick<MeetingResponse, 'attendeeCount' | 'maxAttendeeCount'>): boolean =>
+  maxAttendeeCount !== null && attendeeCount >= maxAttendeeCount;
+
+export const toRsvpStatText = ({ rsvpStat, waitingNo }: Pick<RsvpResponse, 'rsvpStat' | 'waitingNo'>): string =>
+  rsvpStat === 'WAITING' ? `${RSVP_STAT_TEXT.WAITING} ${waitingNo}번` : RSVP_STAT_TEXT[rsvpStat];
+
+export const toMemberNickname = (nickname: string | null): string => nickname ?? CLUB_MEMBER_ROLE_TEXT.MEMBER;
+
+export const getRsvpOptionList = ({
+  clubType,
+  rsvpStat,
+  isMeetingFull,
+}: {
+  clubType: ClubType;
+  rsvpStat: RsvpStat;
+  isMeetingFull: boolean;
+}): RsvpOption[] => {
+  const isAttendingOrWaiting = rsvpStat === 'ATTENDING' || rsvpStat === 'WAITING';
+  if (clubType === 'ONE_TIME') {
+    if (isAttendingOrWaiting) return [{ value: 'ABSENT', label: RSVP_OPTION_TEXT.ABSENT_UPDATE, isSelected: false }];
+    const label = isMeetingFull ? RSVP_OPTION_TEXT.WAITING : RSVP_OPTION_TEXT.ATTENDING_AGAIN;
+    return [{ value: 'ATTENDING', label, isSelected: false }];
+  }
+  const absentOption: RsvpOption = { value: 'ABSENT', label: RSVP_STAT_TEXT.ABSENT, isSelected: rsvpStat === 'ABSENT' };
+  if (rsvpStat === 'WAITING') return [absentOption];
+  const isWaitingOption = isMeetingFull && rsvpStat !== 'ATTENDING';
+  return [
+    absentOption,
+    {
+      value: 'ATTENDING',
+      label: isWaitingOption ? RSVP_OPTION_TEXT.WAITING : RSVP_STAT_TEXT.ATTENDING,
+      isSelected: rsvpStat === 'ATTENDING',
+    },
+  ];
+};
+
 export const isClubNotFoundError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.CLUB_NOT_FOUND;
 
@@ -270,6 +341,27 @@ export const isMeetingNotFoundError = (error: unknown): boolean =>
 
 export const isMeetingNotUpdatableError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_NOT_UPDATABLE;
+
+export const isMeetingRsvpNotOpenError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_RSVP_NOT_OPEN;
+
+export const isMeetingRsvpNotClosedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_RSVP_NOT_CLOSED;
+
+export const isRsvpReqSeqMismatchError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.RSVP_REQ_SEQ_MISMATCH;
+
+export const isAttendeeCountExceededError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.ATTENDEE_COUNT_EXCEEDED;
+
+const REMINDER_REJECTED_ERROR_CODE_LIST: readonly string[] = [
+  CLUB_ERROR_CODE.MEETING_RSVP_NOT_OPEN,
+  CLUB_ERROR_CODE.REMINDER_ALREADY_SENT,
+  CLUB_ERROR_CODE.REMINDER_TARGET_EMPTY,
+];
+
+export const isReminderRejectedError = (error: unknown): boolean =>
+  error instanceof HttpError && REMINDER_REJECTED_ERROR_CODE_LIST.includes(error.code);
 
 // 900004 는 6자를 채운 뒤에도 서버 글자 집합 밖의 글자(O·I·0·1 등)를 넣으면 나오므로 틀린 코드와 같은 문구를 쓴다
 export const getInviteCodeErrorMessage = (error: unknown): string | null => {

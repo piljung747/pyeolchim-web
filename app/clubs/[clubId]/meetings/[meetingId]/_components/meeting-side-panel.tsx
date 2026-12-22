@@ -6,17 +6,28 @@ import { Separator } from '@/components/ui/separator';
 
 import { MEETING_TEXT } from '../constants';
 import type { MeetingSidePanelProps } from '../types';
+import { MyRsvp } from './my-rsvp';
+
+const MY_RSVP_TITLE_ID = 'meeting-my-rsvp-title';
 
 const styles = {
   root: 'flex w-100 shrink-0 flex-col gap-4',
   panel: 'flex flex-col gap-3.5 rounded-lg border border-border-default bg-bg-page p-6',
+  title: 'text-label-18-bold text-text-primary',
   attendeeCount: 'text-label-15-semibold text-text-primary',
+  rsvpMessage: 'text-label-13-regular text-text-tertiary',
   separator: 'bg-border-default',
   meetingUpdate:
     'relative self-start text-label-14-medium text-text-secondary outline-none before:absolute before:inset-x-0 before:-inset-y-3.25 focus-visible:ring-2 focus-visible:ring-border-focus',
 } as const;
 
-export function MeetingSidePanel({ attendeeCountText, meetingUpdateHref, onKakaoShare }: MeetingSidePanelProps) {
+export function MeetingSidePanel({
+  myRsvpProps,
+  rsvpMessage,
+  attendeeCountText,
+  meetingUpdateHref,
+  onKakaoShare,
+}: MeetingSidePanelProps) {
   const kakaoShareButton = onKakaoShare && (
     <SocialButton variant="kakao" onClick={onKakaoShare}>
       <KakaoSymbolIcon />
@@ -27,8 +38,13 @@ export function MeetingSidePanel({ attendeeCountText, meetingUpdateHref, onKakao
 
   return (
     <div className={styles.root}>
-      <div className={styles.panel}>
+      <section aria-labelledby={MY_RSVP_TITLE_ID} className={styles.panel}>
+        <h2 id={MY_RSVP_TITLE_ID} className={styles.title}>
+          {MEETING_TEXT.MY_RSVP}
+        </h2>
+        <MyRsvp {...myRsvpProps} />
         <p className={styles.attendeeCount}>{attendeeCountText}</p>
+        {rsvpMessage !== null && <p className={styles.rsvpMessage}>{rsvpMessage}</p>}
         {isPanelActionVisible && (
           <>
             <Separator className={styles.separator} />
@@ -38,7 +54,7 @@ export function MeetingSidePanel({ attendeeCountText, meetingUpdateHref, onKakao
             </Link>
           </>
         )}
-      </div>
+      </section>
       {!isPanelActionVisible && kakaoShareButton}
     </div>
   );

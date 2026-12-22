@@ -4,30 +4,36 @@ import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
 import {
+  getRsvpOptionList,
+  isMeetingFull,
   MEETING_STAT_TEXT,
   toMeetingDtmRangeText,
   toMeetingDtmText,
+  toRsvpStatText,
   type MeetingResponse,
 } from '@/services/club';
 
 import { MEETING_STAT_BADGE_VARIANT } from '../../constants';
 import { MEETING_TEXT } from '../constants';
-import type { MeetingInfoRow, MeetingViewProps } from '../types';
+import type { MeetingInfoRow, MeetingViewProps, MyRsvpProps, ReminderProps } from '../types';
+import { AttendeeMobileAvatarList } from './attendee-mobile-avatar-list';
 import { MeetingCancelledBanner } from './meeting-cancelled-banner';
 import { MeetingHeader } from './meeting-header';
 import { MeetingMobileHeader } from './meeting-mobile-header';
 import { MeetingNotice } from './meeting-notice';
 import { MeetingSection } from './meeting-section';
 import { MeetingSidePanel } from './meeting-side-panel';
+import { MemberRsvpSection } from './member-rsvp-section';
+import { RsvpBottomBar } from './rsvp-bottom-bar';
 
 // 웹과 모바일은 줄의 순서와 종류가 달라 한 트리의 클래스로 바꿀 수 없어서 두 트리를 형제로 두고 768 에서 하나만 보인다
 const styles = {
   web: 'flex items-start gap-12 pt-10 max-md:hidden',
   webMain: 'flex min-w-0 flex-1 flex-col',
   webBanner: 'mb-6',
-  webNotice: 'mt-12.25',
-  mobile: 'md:hidden',
-  mobileBody: 'flex flex-col gap-6 px-5 pt-2 pb-6',
+  webSection: 'mt-12.25',
+  mobile: 'flex min-h-dvh flex-col md:hidden',
+  mobileBody: 'flex flex-1 flex-col gap-6 px-5 pt-2 pb-6',
   mobileBodyCancelled: 'pt-6',
   mobileStatusRow: 'flex items-center gap-2',
   mobileMeetingNo: 'text-label-13-semibold text-text-secondary',
@@ -64,10 +70,27 @@ const toPlaceRow = ({ meetingMethod, place, onlineUri }: MeetingResponse, isOnli
   };
 };
 
-export function MeetingView({ clubId, clubName, meeting, isClubManager, isOnlineJoinable, onKakaoShare }: MeetingViewProps) {
+export function MeetingView({
+  clubId,
+  clubName,
+  clubType,
+  meeting,
+  isClubManager,
+  isOnlineJoinable,
+  isMyRsvpPending,
+  isMemberRsvpPending,
+  isReminderPending,
+  onKakaoShare,
+  onMyRsvpUpdate,
+  onMemberRsvpUpdate,
+  onReminderSend,
+}: MeetingViewProps) {
   const { meetingStat, meetingNo, bookTitle, bookCoverUri, bookAuthor, publisherName, notice } = meeting;
+  const { attendeeCount, maxAttendeeCount, waitingCount, myRsvp, memberRsvpList } = meeting;
+  const isRsvpOpen = meetingStat === 'RSVP_OPEN';
+  const isRsvpClosed = meetingStat === 'RSVP_CLOSED';
   const isCancelled = meetingStat === 'CANCELLED';
-  const isBeforeStart = meetingStat === 'RSVP_OPEN' || meetingStat === 'RSVP_CLOSED';
+  const isBeforeStart = isRsvpOpen || isRsvpClosed;
   const meetingUpdateHref = isClubManager && isBeforeStart ? ROUTES.MEETING_UPDATE(clubId, meeting.meetingId) : null;
   const kakaoShareHandler = isClubManager && !isCancelled ? onKakaoShare : undefined;
   const bookAuthorText = bookAuthor === null ? null : MEETING_TEXT.BOOK_AUTHOR(bookAuthor, publisherName);
@@ -88,6 +111,31 @@ export function MeetingView({ clubId, clubName, meeting, isClubManager, isOnline
   const isStarted = !isBeforeStart && !isCancelled;
   const mobileInfoRowList = isStarted ? [dtmRow, placeRow, ...presenterRowList] : [dtmRow, placeRow, rsvpDeadlineRow];
 
+  const isFull = isMeetingFull(meeting);
+  const rsvpOptionList = getRsvpOptionList({ clubType, rsvpStat: myRsvp.rsvpStat, isMeetingFull: isFull });
+  // 응답 마감 상태에서는 고른 버튼이 있는 정기 모임의 참석·불참만 버튼 모양으로 남기고 나머지는 응답 글자로 보인다
+  const isRsvpOptionVisible = isRsvpOpen || (isRsvpClosed && rsvpOptionList.some(({ isSelected }) => isSelected));
+  const isRsvpTextVisible = isRsvpOpen
+    ? clubType === 'ONE_TIME' || myRsvp.rsvpStat === 'WAITING'
+    : !isRsvpOptionVisible;
+  const myRsvpProps: MyRsvpProps = {
+    rsvpText: isRsvpTextVisible ? toRsvpStatText(myRsvp) : null,
+    optionList: isRsvpOptionVisible ? rsvpOptionList : [],
+    disabled: isRsvpClosed,
+    isPending: isMyRsvpPending,
+    onSelect: onMyRsvpUpdate,
+  };
+  const rsvpClosedMessage = isRsvpClosed ? MEETING_TEXT.RSVP_CLOSED_GUIDE : null;
+  const rsvpMessage = isRsvpOpen
+    ? MEETING_TEXT.RSVP_OPEN_GUIDE(toMeetingDtmText(meeting.rsvpDeadlineDtm))
+    : rsvpClosedMessage;
+  const waitingCountText = isBeforeStart && maxAttendeeCount !== null ? MEETING_TEXT.WAITING_COUNT(waitingCount) : '';
+  const reminderProps: ReminderProps = {
+    reminderAvailability: meeting.reminderAvailability,
+    isReminderPending,
+    onReminderSend,
+  };
+
   return (
     <>
       <div className={styles.web}>
@@ -106,14 +154,26 @@ export function MeetingView({ clubId, clubName, meeting, isClubManager, isOnline
             infoRowList={webInfoRowList}
           />
           {notice !== null && (
-            <MeetingSection title={MEETING_TEXT.NOTICE_TITLE} className={styles.webNotice}>
+            <MeetingSection title={MEETING_TEXT.NOTICE_TITLE} className={styles.webSection}>
               <MeetingNotice notice={notice} variant="web" />
             </MeetingSection>
           )}
+          <MemberRsvpSection
+            attendeeCount={attendeeCount}
+            memberRsvpList={memberRsvpList}
+            isMeetingFull={isFull}
+            isMemberRsvpUpdatable={isClubManager && isRsvpClosed}
+            isMemberRsvpPending={isMemberRsvpPending}
+            onMemberRsvpUpdate={onMemberRsvpUpdate}
+            className={styles.webSection}
+            {...reminderProps}
+          />
         </div>
         {!isCancelled && (
           <MeetingSidePanel
-            attendeeCountText={MEETING_TEXT.ATTENDEE_COUNT(meeting.attendeeCount, meeting.maxAttendeeCount)}
+            myRsvpProps={myRsvpProps}
+            rsvpMessage={rsvpMessage}
+            attendeeCountText={`${MEETING_TEXT.ATTENDEE_COUNT(attendeeCount, maxAttendeeCount)}${waitingCountText}`}
             meetingUpdateHref={meetingUpdateHref}
             onKakaoShare={kakaoShareHandler}
           />
@@ -125,6 +185,7 @@ export function MeetingView({ clubId, clubName, meeting, isClubManager, isOnline
           backHref={ROUTES.CLUB_HOME(clubId)}
           meetingUpdateHref={meetingUpdateHref}
           onKakaoShare={kakaoShareHandler}
+          {...reminderProps}
         />
         {isCancelled && <MeetingCancelledBanner cancelDtm={meeting.cancelDtm} variant="mobile" />}
         <div className={cn(styles.mobileBody, isCancelled && styles.mobileBodyCancelled)}>
@@ -148,7 +209,14 @@ export function MeetingView({ clubId, clubName, meeting, isClubManager, isOnline
             ))}
           </dl>
           {notice !== null && <MeetingNotice notice={notice} variant="mobile" />}
+          <AttendeeMobileAvatarList
+            attendeeCount={attendeeCount}
+            waitingCount={waitingCount}
+            memberRsvpList={memberRsvpList}
+            isStarted={isStarted}
+          />
         </div>
+        {isBeforeStart && <RsvpBottomBar rsvpMessage={rsvpClosedMessage} {...myRsvpProps} />}
       </div>
     </>
   );

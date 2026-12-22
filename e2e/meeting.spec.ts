@@ -105,7 +105,7 @@ const TEXT = {
   PAST_EMPTY: '아직 지난 회차가 없어요',
   ATTENDEE_COUNT: (attendeeCount: number) => `참석 ${attendeeCount}`,
   ATTENDEE_COUNT_WITH_MAX: (attendeeCount: number, maxAttendeeCount: number | null) =>
-    maxAttendeeCount === null ? `참석 ${attendeeCount}명` : `참석 ${attendeeCount}/${maxAttendeeCount}명`,
+    maxAttendeeCount === null ? `참석 ${attendeeCount}명` : `참석 ${attendeeCount}/${maxAttendeeCount}명 · 대기 0명`,
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',

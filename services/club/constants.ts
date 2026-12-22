@@ -6,6 +6,7 @@ import type {
   MeetingMethod,
   MeetingStat,
   RepeatType,
+  RsvpStat,
 } from './types';
 
 // 백엔드가 경로를 바꿨을 때 고칠 곳이 하나여야 하므로 경로는 여기에만 쓴다
@@ -30,6 +31,10 @@ export const CLUB_API = {
   MEETING_COUNT: (clubId: number) => `/v1/clubs/${clubId}/meetings/count`,
   MEETING: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}`,
   MEETING_CANCEL: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/cancel`,
+  MY_RSVP: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/rsvps/me`,
+  MEMBER_RSVP: (clubId: number, meetingId: number, accountId: number) =>
+    `/v1/clubs/${clubId}/meetings/${meetingId}/rsvps/${accountId}`,
+  REMINDERS: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/reminders`,
   BOOKS: '/v1/clubs/books',
 } as const;
 
@@ -53,6 +58,13 @@ export const CLUB_ERROR_CODE = {
   MEETING_NOT_UPDATABLE: '200017',
   MAX_ATTENDEE_COUNT_BELOW_ATTENDEE_COUNT: '200018',
   BOOK_SEARCH_FAILED: '200019',
+  MEETING_RSVP_NOT_OPEN: '200020',
+  MEETING_RSVP_NOT_CLOSED: '200021',
+  RSVP_REQ_SEQ_MISMATCH: '200022',
+  ATTENDEE_COUNT_EXCEEDED: '200023',
+  REMINDER_ALREADY_SENT: '200024',
+  REMINDER_TARGET_EMPTY: '200025',
+  RECRUIT_CLOSED: '200026',
 } as const;
 
 // 코드로 참여 대화상자와 초대 코드 페이지가 같은 코드에 같은 문구를 보여야 하므로 여기에만 둔다
@@ -62,6 +74,8 @@ export const CLUB_ERROR_MESSAGE: Readonly<Partial<Record<string, string>>> = {
   [CLUB_ERROR_CODE.INVITE_CODE_EXPIRED]: '기간이 지난 코드예요. 모임 관리자에게 새 코드를 받아 주세요',
   [CLUB_ERROR_CODE.INVITE_CODE_CANCELLED]: '취소된 코드예요. 모임 관리자에게 새 코드를 받아 주세요',
   [CLUB_ERROR_CODE.INVITE_CODE_LOCKED]: '10분 뒤에 다시 입력해 주세요',
+  [CLUB_ERROR_CODE.RSVP_REQ_SEQ_MISMATCH]: '응답이 그사이 바뀌었어요. 다시 골라 주세요',
+  [CLUB_ERROR_CODE.ATTENDEE_COUNT_EXCEEDED]: '정원이 찼어요',
 };
 
 // 900004 의 errors[].field 별 칸 문구다. 서버 reason 은 화면에 쓰지 않는다. regularSchedule 은 defaultPlace 를 뺀 regularSchedule.* 를 모두 받는다
@@ -150,6 +164,25 @@ export const MEETING_STAT_TEXT: Readonly<Record<MeetingStat, string>> = {
   RECORD_OPEN: '기록 받는 중',
   PAST: '지난 회차',
   CANCELLED: '취소됨',
+};
+
+export const RSVP_STAT_TEXT: Readonly<Record<RsvpStat, string>> = {
+  ATTENDING: '참석',
+  WAITING: '대기',
+  ABSENT: '불참',
+  NO_RSVP: '미응답',
+};
+
+export const RSVP_OPTION_TEXT = {
+  WAITING: '대기 신청',
+  ATTENDING_AGAIN: '다시 참석',
+  ABSENT_UPDATE: '불참으로 바꾸기',
+} as const;
+
+export const RSVP_UPDATED_MESSAGE: Readonly<Record<Exclude<RsvpStat, 'NO_RSVP'>, string>> = {
+  ATTENDING: '참석으로 응답했어요',
+  WAITING: '대기로 응답했어요. 자리가 나면 참석으로 바뀌어요',
+  ABSENT: '불참으로 응답했어요',
 };
 
 export const EMPTY_BOOK_IMAGE_SRC = '/design/illust-empty-book.svg';

@@ -14,6 +14,10 @@ export type ClubType = 'REGULAR' | 'ONE_TIME';
 // 응답 마감·기록 받는 중·지난 회차는 서버가 조회 시각으로 판정한 값이라 화면이 일시로 다시 계산하지 않는다
 export type MeetingStat = 'RSVP_OPEN' | 'RSVP_CLOSED' | 'RECORD_OPEN' | 'PAST' | 'CANCELLED';
 
+export type RsvpStat = 'ATTENDING' | 'WAITING' | 'ABSENT' | 'NO_RSVP';
+
+export type ReminderAvailability = 'AVAILABLE' | 'REMINDER_ALREADY_SENT' | 'REMINDER_TARGET_EMPTY';
+
 export type MeetingPeriod = 'UPCOMING' | 'PAST';
 
 // 버튼과 문구는 이 값 하나로 고른다. 참여 가능 여부를 화면이 다시 계산하지 않는다
@@ -22,7 +26,8 @@ export type JoinAvailability =
   | 'CLUB_MEMBER_ALREADY_EXISTS'
   | 'JOIN_APPROVAL_REQUIRED'
   | 'CLUB_MEMBER_COUNT_EXCEEDED'
-  | 'PARTICIPATING_CLUB_COUNT_EXCEEDED';
+  | 'PARTICIPATING_CLUB_COUNT_EXCEEDED'
+  | 'RECRUIT_CLOSED';
 
 export type InviteCodeStat = 'UNUSED' | 'USED' | 'EXPIRED' | 'CANCELLED';
 
@@ -244,6 +249,38 @@ export interface MeetingItemResponse {
   attendeeCount: number;
 }
 
+// rsvpReqSeq 는 서버가 준 nextRsvpReqSeq 를 그대로 싣는다. 참석이 될지 대기가 될지는 서버가 정한다
+export interface RsvpUpdateRequest {
+  rsvpStat: Exclude<RsvpStat, 'WAITING' | 'NO_RSVP'>;
+  rsvpReqSeq: number;
+}
+
+export interface RsvpResponse {
+  rsvpStat: RsvpStat;
+  waitingNo: number | null;
+  nextRsvpReqSeq: number;
+}
+
+export interface MemberRsvpResponse {
+  accountId: number;
+  nickname: string | null;
+  myself: boolean;
+  memberRole: ClubMemberRole;
+  rsvpStat: RsvpStat;
+  waitingNo: number | null;
+  nextRsvpReqSeq: number;
+}
+
+export interface RsvpOption {
+  value: RsvpUpdateRequest['rsvpStat'];
+  label: string;
+  isSelected: boolean;
+}
+
+export interface ReminderResponse {
+  reminderTargetCount: number;
+}
+
 // 장소·링크·안내문은 모임원에게만 실린다. 한 번 모임의 maxAttendeeCount 는 모임 정원이다
 export interface MeetingResponse {
   meetingId: number;
@@ -264,6 +301,10 @@ export interface MeetingResponse {
   maxAttendeeCount: number | null;
   attendeeCount: number;
   rsvpCount: number;
+  waitingCount: number;
+  myRsvp: RsvpResponse;
+  memberRsvpList: MemberRsvpResponse[];
+  reminderAvailability: ReminderAvailability | null;
   presenterAccountId: number;
   presenterNickname: string | null;
   notice: string | null;

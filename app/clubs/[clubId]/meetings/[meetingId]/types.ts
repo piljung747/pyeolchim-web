@@ -1,6 +1,13 @@
 import type { ReactNode } from 'react';
 
-import type { MeetingResponse, MeetingStat } from '@/services/club';
+import type {
+  ClubType,
+  MeetingResponse,
+  MeetingStat,
+  MemberRsvpResponse,
+  ReminderAvailability,
+  RsvpOption,
+} from '@/services/club';
 
 export interface MeetingContentProps {
   clubId: number;
@@ -10,12 +17,26 @@ export interface MeetingContentProps {
 export interface MeetingViewProps {
   clubId: number;
   clubName: string;
+  clubType: ClubType;
   meeting: MeetingResponse;
   isClubManager: boolean;
   // 온라인 회차가 시작 30분 전에 들어섰는지다. 한국 시각 '지금' 으로 content 가 판정한다
   isOnlineJoinable: boolean;
+  isMyRsvpPending: boolean;
+  isMemberRsvpPending: boolean;
+  isReminderPending: boolean;
   onKakaoShare: () => void;
+  onMyRsvpUpdate: (rsvpStat: RsvpOption['value']) => void;
+  onMemberRsvpUpdate: MemberRsvpUpdateHandler;
+  onReminderSend: () => void;
 }
+
+// onUpdated 는 명단을 다시 받은 뒤에 불린다
+export type MemberRsvpUpdateHandler = (
+  memberRsvp: MemberRsvpResponse,
+  rsvpStat: RsvpOption['value'],
+  onUpdated: () => void
+) => void;
 
 export interface MeetingInfoRow {
   label: string;
@@ -33,6 +54,8 @@ export interface MeetingHeaderProps {
 
 export interface MeetingSectionProps {
   title: string;
+  titleId?: string;
+  action?: ReactNode;
   className?: string;
   children: ReactNode;
 }
@@ -49,14 +72,82 @@ export interface MeetingCancelledBannerProps {
   variant: MeetingLayoutVariant;
 }
 
+export interface RsvpButtonGroupProps {
+  optionList: RsvpOption[];
+  variant: MeetingLayoutVariant;
+  disabled?: boolean;
+  isPending: boolean;
+  attendingDisabledReasonId?: string;
+  onSelect: (rsvpStat: RsvpOption['value']) => void;
+}
+
+export interface MyRsvpProps {
+  rsvpText: string | null;
+  optionList: RsvpOption[];
+  disabled: boolean;
+  isPending: boolean;
+  onSelect: (rsvpStat: RsvpOption['value']) => void;
+}
+
+export interface RsvpBottomBarProps extends MyRsvpProps {
+  rsvpMessage: string | null;
+}
+
+export interface ReminderProps {
+  reminderAvailability: ReminderAvailability | null;
+  isReminderPending: boolean;
+  onReminderSend: () => void;
+}
+
+export interface ReminderButtonProps {
+  reminderAvailability: ReminderAvailability;
+  isPending: boolean;
+  onSend: () => void;
+  onFocusFallback: () => void;
+}
+
+export interface MemberRsvpSectionProps extends ReminderProps {
+  attendeeCount: number;
+  memberRsvpList: MemberRsvpResponse[];
+  isMeetingFull: boolean;
+  isMemberRsvpUpdatable: boolean;
+  isMemberRsvpPending: boolean;
+  onMemberRsvpUpdate: MemberRsvpUpdateHandler;
+  className?: string;
+}
+
+export interface MemberAvatarListProps {
+  label: string;
+  memberRsvpList: MemberRsvpResponse[];
+}
+
+export interface MemberRsvpRowProps {
+  memberRsvp: MemberRsvpResponse;
+  isMeetingFull: boolean;
+  isOpen: boolean;
+  isPending: boolean;
+  onOpen: () => void;
+  onClose: () => void;
+  onSelect: (rsvpStat: RsvpOption['value']) => void;
+}
+
+export interface AttendeeMobileAvatarListProps {
+  attendeeCount: number;
+  waitingCount: number;
+  memberRsvpList: MemberRsvpResponse[];
+  isStarted: boolean;
+}
+
 export interface MeetingSidePanelProps {
+  myRsvpProps: MyRsvpProps;
+  rsvpMessage: string | null;
   attendeeCountText: string;
   // 둘 다 모임 관리자에게만 준다. 시작한 회차에는 수정 주소가 없다
   meetingUpdateHref: string | null;
   onKakaoShare?: () => void;
 }
 
-export interface MeetingMobileHeaderProps {
+export interface MeetingMobileHeaderProps extends ReminderProps {
   clubName: string;
   backHref: string;
   // 아래 둘은 모임 관리자이고 취소되지 않은 회차에만 준다. 시작한 회차에는 수정 주소가 없다

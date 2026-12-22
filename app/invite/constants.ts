@@ -13,6 +13,7 @@ export const INVITE_TEXT = {
   JOINED: (clubName: string) => `${clubName}에 들어왔어요`,
   JOIN_APPROVAL_REQUIRED: '이 모임은 모임 관리자의 승인이 필요해요. 신청은 곧 열려요',
   CLUB_MEMBER_COUNT_EXCEEDED: '모임 인원이 가득 찼어요. 모임장에게 문의해 주세요',
+  RECRUIT_CLOSED: '모집이 마감됐어요',
   PARTICIPATING_CLUB_COUNT_EXCEEDED: (maxParticipatingClubCount: number) =>
     `모임은 ${maxParticipatingClubCount}개까지 참여할 수 있어요`,
 } as const;
@@ -23,4 +24,5 @@ export const JOIN_ERROR_JOIN_AVAILABILITY: Readonly<Partial<Record<string, JoinA
   [CLUB_ERROR_CODE.JOIN_APPROVAL_REQUIRED]: 'JOIN_APPROVAL_REQUIRED',
   [CLUB_ERROR_CODE.PARTICIPATING_CLUB_COUNT_EXCEEDED]: 'PARTICIPATING_CLUB_COUNT_EXCEEDED',
   [CLUB_ERROR_CODE.CLUB_MEMBER_COUNT_EXCEEDED]: 'CLUB_MEMBER_COUNT_EXCEEDED',
+  [CLUB_ERROR_CODE.RECRUIT_CLOSED]: 'RECRUIT_CLOSED',
 };

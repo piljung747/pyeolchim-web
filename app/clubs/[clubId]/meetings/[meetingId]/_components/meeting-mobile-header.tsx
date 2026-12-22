@@ -9,9 +9,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 
 import { MEETING_TEXT } from '../constants';
 import type { MeetingMobileHeaderProps } from '../types';
+
+const REMINDER_REASON_ID = 'meeting-mobile-reminder-reason';
 
 // 뒤로 아이콘은 Figma 대로 왼쪽 8 에 두고 제목을 바로 붙인다. 누르는 영역은 화면 왼쪽 끝까지와 위아래로만 넓혀 32x44 다.
 // 오른쪽으로 넓히면 제목 글자 위로 올라타서 넓히지 않았다. 아이콘 칸 36 은 누르는 영역만 세로 44 로 넓힌다
@@ -23,10 +26,30 @@ const styles = {
   iconButton:
     'relative flex size-9 items-center justify-center rounded-md text-icon-primary outline-none before:absolute before:inset-x-0 before:-inset-y-1 focus-visible:ring-2 focus-visible:ring-border-focus',
   menuContent: 'min-w-40 rounded-md border-border-default bg-bg-page p-1',
-  menuItem: 'px-3 py-2 text-label-15-medium text-text-primary focus:bg-bg-sunken focus:text-text-primary',
+  menuItem: 'px-3 py-3 text-label-15-medium text-text-primary focus:bg-bg-sunken focus:text-text-primary',
+  menuItemDisabled: 'text-text-disabled focus:text-text-disabled',
+  reminderReason: 'px-3 pb-2 text-label-13-regular text-text-tertiary',
 } as const;
 
-export function MeetingMobileHeader({ clubName, backHref, meetingUpdateHref, onKakaoShare }: MeetingMobileHeaderProps) {
+export function MeetingMobileHeader({
+  clubName,
+  backHref,
+  meetingUpdateHref,
+  onKakaoShare,
+  reminderAvailability,
+  isReminderPending,
+  onReminderSend,
+}: MeetingMobileHeaderProps) {
+  const reminderReason =
+    reminderAvailability === null || reminderAvailability === 'AVAILABLE' ? null : MEETING_TEXT[reminderAvailability];
+  const isReminderDisabled = reminderReason !== null || isReminderPending;
+
+  // disabled 를 주면 키보드로 닿지 않아 이유를 들을 수 없으므로, 닿게 두고 선택만 막는다
+  const handleReminderSelect = (event: Event) => {
+    if (isReminderDisabled) return event.preventDefault();
+    onReminderSend();
+  };
+
   return (
     <div className={styles.root}>
       <Link href={backHref} aria-label={MEETING_TEXT.BACK} className={styles.back}>
@@ -44,6 +67,21 @@ export function MeetingMobileHeader({ clubName, backHref, meetingUpdateHref, onK
                 <EllipsisHorizontalIcon />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className={styles.menuContent}>
+                {reminderAvailability !== null && (
+                  <DropdownMenuItem
+                    aria-disabled={isReminderDisabled || undefined}
+                    aria-describedby={reminderReason === null ? undefined : REMINDER_REASON_ID}
+                    className={cn(styles.menuItem, isReminderDisabled && styles.menuItemDisabled)}
+                    onSelect={handleReminderSelect}
+                  >
+                    {MEETING_TEXT.REMINDER_SEND}
+                  </DropdownMenuItem>
+                )}
+                {reminderReason !== null && (
+                  <p id={REMINDER_REASON_ID} className={styles.reminderReason}>
+                    {reminderReason}
+                  </p>
+                )}
                 <DropdownMenuItem asChild className={styles.menuItem}>
                   <Link href={meetingUpdateHref}>{MEETING_TEXT.MEETING_UPDATE}</Link>
                 </DropdownMenuItem>

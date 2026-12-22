@@ -15,7 +15,7 @@ const styles = {
 
 export function InviteBottomBar({ joinLabel, isJoinDisabled, isJoinPending, joinReason, onJoin }: InviteBottomBarProps) {
   return (
-    <div className={styles.root}>
+    <div data-bottom-bar="always" className={styles.root}>
       <Button
         size="lg"
         className={styles.join}

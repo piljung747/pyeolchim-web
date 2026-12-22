@@ -143,6 +143,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings/new` | `2480-4492` | SC-008-P01 직접 입력 · `디자인/SC-008-P01 · 직접 입력` · 대조 1920x1068(K34) · 참조 `book-search-manual.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]/edit` | `2477-4450` | SC-008-A01 회차 취소 알럿 · `디자인/SC-008-A01` · 대조 1920x1068(K34, 알럿은 세로 가운데 K83) · 참조 `meeting-cancel-alert.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2481-4823` | SC-009 회차 상세 · `디자인/SC-009` · 프레임 1920x1500 · 참조 `meeting-detail.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2484-6038` | SC-009 응답 마감 · `디자인/SC-009 · 응답 마감` · 프레임 1920x1733 · 참조 `meeting-detail-closed.png` (스펙 0012) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-5345` | SC-009 시작 뒤 · `디자인/SC-009 · 끝남` · 프레임 1920x1761 · 참조 `meeting-detail-ended.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-5581` | SC-009 취소됨 · `디자인/SC-009 · 취소됨` · 프레임 1920x1615 · 참조 `meeting-detail-canceled.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2534-16580` | SC-010 회차 상세 모바일 · `디자인/SC-010` · 프레임 375x812 · 참조 `meeting-detail__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
@@ -175,6 +176,7 @@ pyeolchim-web/
 | `SettingRow` | `2653-31223` | Code Connect `components/common/setting-card/setting-row.figma.ts` |
 | `ImageOption` | `2495-9626` | Code Connect `components/common/image-option/image-option.figma.ts` |
 | `SocialButton` | `2463-2909` | Code Connect `components/common/social-button/social-button.figma.ts`. 로그인 · 초대 공유 팝업 · 회차 옆 패널이 쓴다(스펙 0011) |
+| `ClubMemberRoleBadge` | `2424-772` | Code Connect `components/common/club-member-role-badge/club-member-role-badge.figma.ts` |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.
 추출은 메인/오케스트레이터 단계에서 하고 **확정 텍스트로 하달한다** (로스터 서브에이전트는
