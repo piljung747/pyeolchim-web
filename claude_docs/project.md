@@ -47,6 +47,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings/[meetingId]` | `ROUTES.MEETING(clubId, meetingId)` | SC-009 회차 상세(768 미만은 SC-010) | 스펙 0011. 모임원만 본다 |
 | `/clubs/[clubId]/meetings/[meetingId]/edit` | `ROUTES.MEETING_UPDATE(clubId, meetingId)` | 회차 수정(SC-008 틀, 취소 알럿 SC-008-A01) | 스펙 0011. 모임 관리자만 연다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
+| `/notifications` | `ROUTES.NOTIFICATIONS` | SC-005 알림 | 스펙 0014. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
 | `/invite/code` | `ROUTES.INVITE_CODE` | SC-002 코드로 옴 | 스펙 0010. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다. 코드는 주소에 싣지 않는다 |
 
 로그인이 필요 없는 공개 라우트는 이 표에 넣지 않고 아래 문단에 적는다. 지금은 `/invite/[inviteLinkToken]`(`ROUTES.INVITE(token)`, SC-002 링크로 옴, 스펙 0010) 하나다. `/clubs/` 밖에 두어 보호 접두에 걸리지 않는다. 비로그인 방문자도 열 수 있고, [참여하기] 를 누르면 `returnTo` 를 달아 `/login` 으로 보낸다.
@@ -155,6 +156,7 @@ pyeolchim-web/
 | `/clubs/[clubId]` | `2456-2786` | SC-006 모임 홈(모임 관리자) · `디자인/SC-006` · 프레임 1920x2186 · 참조 `club-home.png` (스펙 0013) |
 | `/clubs/[clubId]` | `2461-2776` | SC-006 모임 홈(막 만든 모임) · `디자인/SC-006 · 처음` · 프레임 1920x1942 · 참조 `club-home-empty.png` (스펙 0013, 시작 안내 카드는 두지 않음) |
 | `/clubs/[clubId]` | `2664-97122` | SC-006 모임 홈(모임원) · `디자인/SC-006 · 모임원` · 프레임 1920x2116 · 참조 `club-home-member.png` (스펙 0013) |
+| `/notifications` | `2415-19614` | SC-005 알림 · `디자인/SC-005` · 프레임 1920x1138 · 참조 `notification.png` (스펙 0014, 라우트 확정 `ROUTES.NOTIFICATIONS`. 빈 상태 · 모바일 웹 프레임 없음, 12_design_spec 16절) |
 
 ### 공통 요소 ↔ 노드
 

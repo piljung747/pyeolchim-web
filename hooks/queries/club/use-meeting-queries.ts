@@ -137,6 +137,7 @@ const useInvalidateAfterMeetingChange = (clubId: number) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() }),
     ]);
   };
 };
@@ -233,6 +234,7 @@ export const useUpdateMyRsvp = (
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) });
       void queryClient.invalidateQueries({ queryKey: clubHomeKey });
       void queryClient.invalidateQueries({ queryKey: myMeetingsKey });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
       onSuccess?.(myRsvp);
     },
     onError,
@@ -264,6 +266,7 @@ export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: 
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
       return queryClient.invalidateQueries({ queryKey });
     },
     onError,
@@ -274,7 +277,10 @@ export const useSendReminder = (clubId: number, meetingId: number, onError: Muta
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () => sendReminder(clubId, meetingId),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.club.meeting(clubId, meetingId) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.club.meeting(clubId, meetingId) });
+    },
     onError,
   });
 };

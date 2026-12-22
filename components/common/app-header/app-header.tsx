@@ -12,6 +12,7 @@ import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTE_PREFIX, ROUTES } from '@/constants/routes';
 import { isProtectedRoute, useEndSession } from '@/features/auth';
 import { useLogout } from '@/hooks/queries/auth/use-auth-queries';
+import { useNotificationUnreadCount } from '@/hooks/queries/notification/use-notification-queries';
 import { useSession } from '@/hooks/queries/session/use-session-queries';
 import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
@@ -25,6 +26,7 @@ const APP_HEADER_TEXT = {
   CLUB: '모임',
   MY_RECORD: '내 기록',
   NOTIFICATION: '알림',
+  NOTIFICATION_WITH_UNREAD_COUNT: (unreadCount: number) => `알림, 안 읽은 알림 ${unreadCount}개`,
   MENU: '메뉴',
   LOGIN: '로그인',
 } as const;
@@ -43,7 +45,10 @@ const styles = {
   guestRight: 'flex items-center gap-4',
   loginLink: 'text-label-15-medium text-text-primary',
   memberRight: 'flex items-center gap-3 md:gap-5',
-  bell: 'relative flex cursor-default items-center before:absolute before:-inset-x-1.5 before:-inset-y-2.5 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+  bell: 'relative flex items-center before:absolute before:-inset-x-1.5 before:-inset-y-2.5 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
+  // 점 둘레의 바탕색 띠가 종 선을 가려 점과 선 사이에 틈을 만든다. border 는 1px 로 반올림돼 1.2 를 그리지 못해 그림자로 두른다
+  unreadDot:
+    'absolute top-[4.4px] left-[14.9px] size-[5.2px] rounded-full bg-status-danger shadow-[0_0_0_1.2px_var(--color-bg-page)]',
   profile: 'hidden md:block',
   menu: 'relative flex cursor-default items-center before:absolute before:-inset-x-1.5 before:-inset-y-2.5 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus md:hidden',
 };
@@ -58,6 +63,9 @@ export function AppHeader() {
   const { showToast } = useToast();
   const nickname = session.data?.nickname;
   const accountId = Number(session.data?.userId);
+  const notificationUnreadCount = useNotificationUnreadCount({ enabled: nickname !== undefined });
+  // 안 읽은 수를 받지 못했으면 지난 값의 점도 숨긴다
+  const unreadCount = notificationUnreadCount.isError ? 0 : (notificationUnreadCount.data?.unreadCount ?? 0);
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
   const isHomeMenuActive = pathname === ROUTES.HOME;
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
@@ -115,9 +123,19 @@ export function AppHeader() {
         </div>
         {nickname !== undefined ? (
           <div className={styles.memberRight}>
-            <button type="button" aria-disabled="true" aria-label={APP_HEADER_TEXT.NOTIFICATION} className={styles.bell}>
+            <Link
+              href={ROUTES.NOTIFICATIONS}
+              prefetch={false}
+              aria-label={
+                unreadCount > 0
+                  ? APP_HEADER_TEXT.NOTIFICATION_WITH_UNREAD_COUNT(unreadCount)
+                  : APP_HEADER_TEXT.NOTIFICATION
+              }
+              className={styles.bell}
+            >
               <BellIcon />
-            </button>
+              {unreadCount > 0 && <span aria-hidden="true" className={styles.unreadDot} />}
+            </Link>
             <div className={styles.profile}>
               <ProfileMenu
                 accountId={accountId}

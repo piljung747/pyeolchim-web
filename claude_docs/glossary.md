@@ -88,7 +88,9 @@
 | 순서 값 | 접수 순서, 저장 순서 | `sequence` | `seq` | 접미어. 앞뒤나 최신 여부를 가리려고 서버가 매기는 정수이고 화면에 보이지 않는다(`rsvpReqSeq`). 화면에 보이는 순서 번호는 `순번`(`no`), 행이나 요청 한 건을 가리키는 값은 `식별자`(`id`)다. `order`·`version`·`revision` 을 이 뜻으로 쓰지 않는다 |
 | 검색 | 찾기 | `search` | - | 검색어로 목록을 찾는 동작. 서비스 함수 `search{대상 복수}`(`searchBooks`, 훅 `useSearchBooks`), 타입 `{대상}SearchResponse`(`BookSearchResponse`). 검색어 질의 이름은 `query` 다. `find`·`lookup` 을 이 뜻으로 쓰지 않는다 |
 | 한국 시간 | KST, 서울 시간 | `kst` | - | 접두어. 브라우저 시간대와 상관없이 `Asia/Seoul` 로 읽은 벽시계 값. 서버 일시 문자열은 오프셋 없는 한국 시간이다. 지금 일시를 구하는 함수는 `getKstNow` 다. `seoul`·`korea`·`local` 을 이 뜻으로 쓰지 않는다 |
-| 한국 일시 계산 | 일시 더하기 | `kstDtm` | - | 공통 `한국 시간`. 모듈 `shared/lib/kst-dtm.ts`. 분 더하기 `addMinutesToDtm(dtm, minutes)`(빼기는 음수), 요일 번호 `getDayOfWeekIndex(dt)`(0=일요일). `plusMinutes`·`shiftDtm`·`getWeekday` 금지. 19자 일시 문자열(`YYYY-MM-DDTHH:mm:ss`)을 `Date` 상태 없이 다루고 비교는 문자열 `<` 다. 요일 값 타입은 `요일` 행의 `DayOfWeek` 다(ADR 0135) |
+| 이어 불러오기 | 더 보기, 무한 스크롤 | `loadMore` | - | 목록 끝에서 다음 묶음을 부르는 동작. `infiniteScroll`·`{…}Trigger`·`useInView` 금지. 끝 요소가 화면에 보이면 부르는 훅은 `useLoadMoreOnVisible`(`hooks/use-load-more-on-visible.ts`)이고, 다음 묶음 조회는 TanStack `fetchNextPage` 다. 버튼으로 부르는 처리기는 `handleMoreClick` 이다(회차 목록) |
+| 캐시 반영 | 캐시 직접 수정 | `inCache` | - | 접미어. 서버 요청 없이 TanStack 쿼리 캐시(`setQueryData`)만 바꾸는 함수. 같은 일을 하는 서비스 함수 이름 뒤에 붙인다(`markNotificationReadInCache` ↔ 서비스 `markNotificationRead`). `optimistic{…}`·`update{…}Cache`·`set{…}Cache` 금지 |
+| 한국 일시 계산 | 일시 더하기 | `kstDtm` | - | 공통 `한국 시간`. 모듈 `shared/lib/kst-dtm.ts`. `plusMinutes`·`shiftDtm`·`getWeekday`·`diffMinutes` 금지. 분 더하기 `addMinutesToDtm(dtm, minutes)`(빼기는 음수), 요일 번호 `getDayOfWeekIndex(dt)`(0=일요일), 분 차이 `getMinutesBetweenDtms(fromDtm, toDtm)`(내림 정수). 19자 일시 문자열(`YYYY-MM-DDTHH:mm:ss`)을 `Date` 상태 없이 다루고 비교는 문자열 `<` 다. 요일 값 타입은 `요일` 행의 `DayOfWeek` 다(ADR 0135) |
 | 이탈 경고 | 나가기 경고 | `leaveWarning` | - | 문서를 떠나려 할 때 브라우저가 묻는 확인(`beforeunload`). 훅 `useLeaveWarning(isDirty)`, 끄기 함수 `disableLeaveWarning`. `exitWarning`·`unsavedWarning`·`useBeforeUnload`·`usePrompt` 금지. 파일은 `hooks/use-leave-warning.ts` 다. 저장 성공 뒤 이동 전에 끈다. 앱 안 링크 이동은 막지 않는다 |
 | 경로 식별자 | 경로 ID | `routeId` | - | 공통 `해석`. 동적 세그먼트 값(`[clubId]`·`[meetingId]`)을 1 이상 안전 정수로 확정하는 함수 `resolveRouteId`(`shared/lib/route-id.ts`)이고 맞지 않으면 `null` 이다. `parseRouteId`·`toRouteId`·`validateRouteId` 금지. page 마다 정규식을 따로 쓰지 않는다 |
 | 권한 없음 | 403 | `forbidden` | - | 서버가 403 과 `COMMON_ERROR_CODE.FORBIDDEN`(`'900005'`)을 돌려준 상태. 판정 함수 `isForbiddenError`. `isPermissionError`·`isAccessDeniedError`·`notAllowed` 금지. 키는 서버 상수 `FORBIDDEN` 그대로다. 401 은 `unauthorized` 다 |
@@ -281,6 +283,22 @@
 | 자르기 | 크롭 | `crop` | - | 비율 틀에 맞춰 그림 일부를 잘라 내는 동작. 원본 픽셀 좌표의 자를 사각형은 `cropRect`(계산 함수 `toCropRect`), 끌기·확대 화면은 `ImageCropArea`, 잘라 줄인 뒤 JPEG 로 만드는 함수는 `cropImageToJpeg` 다. `trim`·`clip`·`Cropper` 금지. 사각형 타입은 `CropRect`, 끌기로 옮긴 거리는 `offset`, 그 값을 사진 안으로 되돌리는 함수는 `clampCropOffset` 이다. 화면 좌표의 영역 크기는 `area`(`CROP_AREA`), 비율 틀은 `frame`(`CROP_FRAME`)이고 `CROP_AREA_SIZE` 금지 |
 | 공개 이미지 | 공개 파일 | `public` | - | 접두어. 로그인 없이 여는 파일 주소 `${NEXT_PUBLIC_API_BASE_URL}/v1/files/public/{fileId}`. 만드는 함수는 `toPublicFileUri(fileId)` 이고 공통 `주소`(`uri`)를 따른다. 라우트 묶음 이름 `public` 금지(`비로그인 화면` 행)와 다르다 |
 | 확대 | 줌, 배율 | `zoom` | - | 자르기 화면에서 사진을 키우는 배율. 배수 값은 `zoom`(1 이 영역을 덮는 크기), 백분율 값은 `zoomPercent`, 범위 상수는 `ZOOM_PERCENT`(`MIN`·`MAX`·`STEP`)다. `magnification`·`zoomLevel` 금지. `scale` 을 이 뜻으로 쓰지 않는다(화면에 맞춰 줄이는 비는 `viewScale`) |
+
+### 알림
+
+> 알림 화면(`/notifications`)·헤더 알림 종과 `services/notification` 의 용어다. 백엔드(`pyeolchim-server`) 용어사전에 같은 물리명으로 등록돼 있다. `types.ts` 의 타입명과 필드명은 서버 DTO 이름을 그대로 쓴다. 근거는 스펙 0014 다.
+
+| 논리명 | 동의어 | 물리명 | 약어 | 비고 |
+|---|---|---|---|---|
+| 알림 | 알림 센터 | `notification` | - | 받는 사람 한 명에게 쌓인 알림 한 건. `noti`·`alarm` 금지. 라우트 `/notifications`(`ROUTES.NOTIFICATIONS`), 서비스 디렉터리 `services/notification`, 상수 `NOTIFICATION_API`, 서비스 `getNotifications`(훅 `useNotifications`, 이어 불러오기), 쿼리 키 `queryKeys.notification.list()`. 목록 `NotificationList`, 목록 행 `NotificationRow`(`NotificationItem` 금지), 빈 상자 `NotificationEmpty`. 행의 모임 사진은 `representativeImage`(`clubImage` 금지). 종 아이콘은 `BellIcon` 이다 |
+| 알림 종류 | 종류 | `notificationType` | - | 공통 `유형`. 서버 enum 의 뜻 이름 값 문자열(`'MEETING_RSVP_OPENED'`·`'REMINDER_SENT'` 등, 목록은 백엔드 용어사전)이고 프론트는 분기에 쓰지 않는다. `'NT01'` 같은 번호 값·`kind`·`category` 금지 |
+| 알림 문구 | 내용 | `notificationText` | - | 서버가 완성해 준 글자이고 화면은 그대로 보인다. `message`·`content`·`body` 금지 |
+| 이동 화면 | 누르면 가는 화면 | `screenType` | - | 공통 `유형`. 값 `'MEETING'`·`'MEETING_RECORD'`·`'CLUB_MEMBER'`(타입 `NotificationScreenType`). `toNotificationRoute`·`linkType` 금지. 이동 경로는 공통 `해석` 함수 `resolveNotificationRoute(screenType, clubId, meetingId)` 하나가 만들고, 모르는 값이면 `null` 이라 읽음만 한다 |
+| 알림 일시 | 생긴 일시 | `notificationDtm` | - | 공통 `일시`. `createdAt`·`sentDtm` 금지. `Asia/Seoul` 문자열로 읽어 '방금'·'{n}분 전' 같은 글로 바꾼다. 바꾸는 함수는 `toNotificationDtmText(notificationDtm, now)`(`services/notification`)이고 `now` 는 `getKstNow()` 다. `new Date(notificationDtm)` 금지. 그 함수가 쓰는 글 묶음은 `NOTIFICATION_DTM_TEXT`(`JUST_NOW`·`MINUTES_AGO` 등)이고 `RELATIVE_TIME_TEXT`·`TIME_AGO_TEXT` 는 쓰지 않는다 |
+| 읽음 | - | `read` | - | 응답 boolean `read`. `isRead`·`seen`·`checked` 금지. 서버 경로 마디는 `/read` 다(하나는 `/v1/notifications/{notificationId}/read`, 모두는 `/v1/notifications/read`) |
+| 읽음 표시 | 읽음 처리 | `markRead` | - | 알림을 읽음으로 바꾸는 서버 요청. 서비스 `markNotificationRead`·`markAllNotificationsRead`, 훅 `useMarkNotificationRead`·`useMarkAllNotificationsRead`. `readNotification`(`read{키}` 는 저장 키를 읽는 함수다)·`readAll`·`check` 금지. 캐시만 바꾸는 함수는 공통 `캐시 반영`(`markNotificationReadInCache`·`markAllNotificationsReadInCache`)이다 |
+| 안 읽은 수 | 안 읽은 알림 수 | `unreadCount` | - | 공통 `횟수`. `badgeCount`·`newCount` 금지. 서비스 `getNotificationUnreadCount`(훅 `useNotificationUnreadCount`), 쿼리 키 `queryKeys.notification.unreadCount()`, 주기 `NOTIFICATION_UNREAD_COUNT_REFETCH_INTERVAL_MS`. 헤더 종은 1 이상이면 점만 보이고 수는 `aria-label` 에만 싣는다(`APP_HEADER_TEXT.NOTIFICATION_WITH_UNREAD_COUNT(unreadCount)`, 0 이면 `APP_HEADER_TEXT.NOTIFICATION`) |
+| 마지막 알림 ID | - | `lastNotificationId` | - | 이어 불러오기의 다음 쪽 인자. `cursor`·`offset`·`page` 금지. 마지막 행의 `notificationId` 이고 `hasNext` 가 false 면 `undefined` 다 |
 
 ## 등록 규칙
 
