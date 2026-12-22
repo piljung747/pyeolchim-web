@@ -1,0 +1,26 @@
+import type { ClubImage } from '@/services/club';
+
+export type NotificationScreenType = 'MEETING' | 'MEETING_RECORD' | 'CLUB_MEMBER';
+
+export interface NotificationResponse {
+  notificationId: number;
+  notificationType: string;
+  notificationText: string;
+  // 서버가 나중에 더한 값이 이 화면에 올 수 있어서 NotificationScreenType 으로 좁히지 않는다
+  screenType: string;
+  clubId: number | null;
+  meetingId: number | null;
+  clubName: string | null;
+  representativeImage: ClubImage | null;
+  notificationDtm: string;
+  read: boolean;
+}
+
+export interface NotificationListResponse {
+  notificationList: NotificationResponse[];
+  hasNext: boolean;
+}
+
+export interface NotificationUnreadCountResponse {
+  unreadCount: number;
+}

@@ -75,6 +75,10 @@
 | `/v1/clubs/{clubId}/meetings/{meetingId}/rsvps/me` | pyeolchim-server `club-service` | `data.rsvpStat`·`waitingNo`·`nextRsvpReqSeq`, 실패 `code` 200020·200022·200014·200015 | PUT(E39). 본문 `rsvpStat`·`rsvpReqSeq`. 성공하면 상세를 다시 받기 전에 응답 값으로 회차 상세의 `myRsvp` 를 바로 바꾼다(슬라이스 0012). 슬라이스 0013 부터 모임 홈(E42)과 홈(E43)도 같은 뮤테이션을 쓰고 그 둘의 `myRsvp` 도 바꾼다. 실서버 실측 일치(2026-12-21, 0012 범위) |
 | `/v1/clubs/{clubId}/meetings/{meetingId}/rsvps/{accountId}` | pyeolchim-server `club-service` | `data.rsvpStat`, `data.waitingNo`, `data.nextRsvpReqSeq`, 실패 `code` 200021·200022·200023·900004·200014·200015·900005 | PUT(E40). 본문 `rsvpStat`·`rsvpReqSeq`. 관리자가 모임원 응답을 대신 바꾼다(슬라이스 0012). 실서버 e2e 로 확인(2026-12-21) |
 | `/v1/clubs/{clubId}/meetings/{meetingId}/reminders` | pyeolchim-server `club-service` | `data.reminderTargetCount`, 실패 `code` 200020·200024·200025·200014·200015·900005 | POST(E41). 본문 없음. 슬라이스 0012 가 더했다. 실서버 실측 일치(2026-12-21) |
+| `/v1/notifications` | pyeolchim-server `club-service` | `data.notificationList[].notificationId`·`notificationText`·`screenType`·`clubId`·`meetingId`·`clubName`·`representativeImage`(`defaultImageId`·`fileId`)·`notificationDtm`·`read`, `data.hasNext`, 실패 `code` | GET(E44). 질의 `lastNotificationId`(선택, 첫 요청은 보내지 않는다). `notificationType` 은 받지만 분기에 쓰지 않는다. `/contract-check` 대상. 확정 계약 문서 기준(2026-12-22, 실측 전. 실측은 Phase 5 contract-check) |
+| `/v1/notifications/unread-count` | pyeolchim-server `club-service` | `data.unreadCount`, 실패 `code` | GET(E45). 로그인 헤더가 60초 주기·창 복귀·주소 변경 때 부른다. `/contract-check` 대상. 확정 계약 문서 기준(2026-12-22, 실측 전. 실측은 Phase 5 contract-check) |
+| `/v1/notifications/{notificationId}/read` | pyeolchim-server `club-service` | 실패 `code`(200027 포함, 갈래 없이 다시 받기만) | PUT(E46). 본문 없음, 성공 `data` 는 `null`. 확정 계약 문서 기준(2026-12-22, 실측 전. 실측은 Phase 5 contract-check) |
+| `/v1/notifications/read` | pyeolchim-server `club-service` | 실패 `code` | PUT(E47). 본문 없음, 성공 `data` 는 `null`. 확정 계약 문서 기준(2026-12-22, 실측 전. 실측은 Phase 5 contract-check) |
 | `/v1/clubs/books` | pyeolchim-server `club-service` | `data.bookList[].bookTitle`·`bookAuthor`·`publisherName`·`publishYear`·`bookCoverUri`·`bookIsbn`, `data.bookCount`, `data.hasNext`, 실패 `code` 200019·900004 | GET(E37). 질의 `query`·`page`. `/contract-check` 대상. 200019 는 직접 입력 안내로 넘기고 재시도하지 않는다. `bookCoverUri` 는 E33 과 같은 간접 소비다. 확정 계약 문서 기준(2026-12-21, 실측 전. 실측은 Phase 5 contract-check·e2e) |
 
 슬라이스 0006 근거는 페어 백엔드의 스펙 `0006-email-signup-login` 이다. 현재 코드는 `accessExpiresInSeconds` 를 아직 읽지 않지만 e2e 가 읽을 예정이라 표에 둔다. 소셜 로그인 세 행의 근거는 슬라이스 0007 이다. 비밀번호 재설정 세 행의 근거는 슬라이스 0008(페어 백엔드 스펙 `0008-password-reset`, BE ADR 0111·0112)이다. 모임 만들기 일곱 행의 근거는 슬라이스 0009(페어 백엔드 스펙 `0009-club-create`)이다. 초대 링크·코드·내 모임 열 행과 `/v1/clubs/{clubId}` 의 `data.myMemberRole` 의 근거는 슬라이스 0010(페어 백엔드 스펙 `0010-invite-link-code-my-clubs`)이다. 이 열 행은 확정 계약 문서 기준이고 실서버 실측 전이다.
@@ -84,6 +88,8 @@
 참석 응답 세 행(E39~E41)과 회차 상세 · 초대 · `/v1/session/me` 행의 슬라이스 0012 추가분의 근거는 슬라이스 0012(페어 백엔드 스펙 `0012-attendance-response-reminder`)이다. 2026-12-21 에 실서버 응답과 대조해 필드 유무 · 타입 · 봉투가 모두 맞았다(E40 의 성공 응답은 e2e 로만 봤다).
 
 모임 홈과 홈 두 행(E42 · E43)과 `/v1/clubs/me` 의 `memberCount` 의 근거는 슬라이스 0013(페어 백엔드 스펙 `0013-club-home-and-home`)이다. 이 행들은 확정 계약 문서 기준이고 실서버 실측 전이다.
+
+알림 네 행(E44~E47)의 근거는 슬라이스 0014(페어 백엔드 스펙 `0014-notification-center-mail`)이다. 이 행들은 확정 계약 문서 기준이고 실서버 실측 전이다.
 
 `fe-check` 는 이 표 행의 **첫 칸(엔드포인트)** 만 소비 계약으로 센다. 비고·표 밖 각주의 경로와 취소선(`~~…~~`)으로 남긴 삭제 행은 세지 않는다.
 

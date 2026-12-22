@@ -99,7 +99,7 @@ test('헤더가 로그인 상태를 보인다', async ({ page }, testInfo) => {
   for (const name of ['홈', '모임', '내 기록']) {
     await expect(header.getByRole('link', { name })).toHaveCount(0);
   }
-  await expect(header.getByRole('button', { name: '알림' })).toHaveCount(0);
+  await expect(header.getByRole('link', { name: /^알림/ })).toHaveCount(0);
 
   const missing = getSeedPartSkipReason();
   if (missing !== null) return markPartUnjudged(testInfo, `${missing} — 로그인 뒤 구간 미판정`);
@@ -107,7 +107,7 @@ test('헤더가 로그인 상태를 보인다', async ({ page }, testInfo) => {
   for (const name of ['홈', '찾기', '모임', '내 기록']) {
     await expect(header.getByRole('link', { name })).toBeVisible();
   }
-  await expect(header.getByRole('button', { name: '알림' })).toBeVisible();
+  await expect(header.getByRole('link', { name: /^알림/ })).toBeVisible();
   await expect(header.getByRole('link', { name: '로그인' })).toHaveCount(0);
 
   const profile = header.getByRole('button', { name: `${nickname} 님` });
@@ -250,9 +250,7 @@ test('아직 없는 화면으로 가는 링크는 비활성이다', async ({ pag
   }
   await expect(header.getByRole('link', { name: '홈', exact: true })).toHaveAttribute('href', '/');
   await expect(header.getByRole('link', { name: '모임', exact: true })).toHaveAttribute('href', '/clubs/me');
-  const bell = header.getByRole('button', { name: '알림' });
-  await expect(bell).toHaveAttribute('aria-disabled', 'true');
-  await expectNoNavigationOnClick(page, bell);
+  await expect(header.getByRole('link', { name: /^알림/ })).toHaveAttribute('href', '/notifications');
 
   await header.getByRole('button', { name: `${nickname} 님` }).click();
   const myInfo = page.getByRole('menuitem', { name: '내 정보' });

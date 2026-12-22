@@ -1,0 +1,50 @@
+'use client';
+
+import { useToast } from '@/components/common/toast/use-toast';
+import { COMMON_MESSAGE } from '@/constants/messages';
+import {
+  useMarkAllNotificationsRead,
+  useMarkNotificationRead,
+  useNotifications,
+} from '@/hooks/queries/notification/use-notification-queries';
+import { useLoadMoreOnVisible } from '@/hooks/use-load-more-on-visible';
+import { isUnauthorizedError } from '@/services/auth';
+import type { NotificationResponse } from '@/services/notification';
+import { getKstNow } from '@/shared/lib/kst-dtm';
+
+import { NotificationsView } from './notifications-view';
+
+export function NotificationsContent() {
+  const { data, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useNotifications();
+  const markNotificationReadMutation = useMarkNotificationRead();
+  const { showToast } = useToast();
+  const markAllNotificationsReadMutation = useMarkAllNotificationsRead((markAllError) => {
+    if (isUnauthorizedError(markAllError)) return;
+    showToast({ message: COMMON_MESSAGE.REQ_FAILED });
+  });
+  const loadMoreRef = useLoadMoreOnVisible(
+    () => void fetchNextPage(),
+    hasNextPage && !isFetchingNextPage && !isFetchNextPageError
+  );
+
+  const handleNotificationClick = (notification: NotificationResponse) => {
+    if (!notification.read) markNotificationReadMutation.mutate(notification.notificationId);
+  };
+
+  return (
+    <NotificationsView
+      notificationList={data?.pages.flatMap((page) => page.notificationList)}
+      now={getKstNow()}
+      isFailed={data === undefined && error !== null && !isUnauthorizedError(error)}
+      hasNextPage={hasNextPage}
+      isLoadingMore={isFetchingNextPage}
+      isLoadMoreFailed={isFetchNextPageError && !isFetchingNextPage}
+      loadMoreRef={loadMoreRef}
+      onRetry={() => void refetch()}
+      onLoadMoreRetry={() => void fetchNextPage()}
+      onAllReadClick={() => markAllNotificationsReadMutation.mutate()}
+      onNotificationClick={handleNotificationClick}
+    />
+  );
+}

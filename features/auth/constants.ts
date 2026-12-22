@@ -25,7 +25,7 @@ export const SOCIAL_LOGIN_STORAGE_KEY = {
 export const GUEST_ROUTES: readonly string[] = [ROUTES.LOGIN, ROUTES.SIGNUP, ROUTES.PASSWORD_RESET];
 
 // 초대 페이지는 비로그인도 열어야 하므로 /invite/ 앞부분이 아니라 코드로 온 초대 하나만 정확히 막는다
-export const PROTECTED_ROUTES: readonly string[] = [ROUTES.HOME, ROUTES.INVITE_CODE];
+export const PROTECTED_ROUTES: readonly string[] = [ROUTES.HOME, ROUTES.INVITE_CODE, ROUTES.NOTIFICATIONS];
 
 // /clubs/[clubId] 처럼 목록으로 다 적을 수 없는 보호 화면은 경로 앞부분으로 판정한다
 export const PROTECTED_ROUTE_PREFIXES: readonly string[] = [ROUTE_PREFIX.CLUB];

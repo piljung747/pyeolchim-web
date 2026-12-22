@@ -17,6 +17,7 @@ export const ROUTES = {
   MEETING_UPDATE: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}/edit`,
   INVITE: (inviteLinkToken: string) => `/invite/${inviteLinkToken}`,
   INVITE_CODE: '/invite/code',
+  NOTIFICATIONS: '/notifications',
 } as const;
 
 // 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다

@@ -33,6 +33,11 @@ export const queryKeys = {
     booksRoot: () => [...queryKeys.club.all, 'books'] as const,
     books: (query: string) => [...queryKeys.club.booksRoot(), query] as const,
   },
+  notification: {
+    all: ['notification'] as const,
+    list: () => [...queryKeys.notification.all, 'list'] as const,
+    unreadCount: () => [...queryKeys.notification.all, 'unreadCount'] as const,
+  },
   session: {
     all: ['session'] as const,
     me: () => [...queryKeys.session.all, 'me'] as const,

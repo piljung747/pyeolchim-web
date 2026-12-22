@@ -1,0 +1,8 @@
+{
+  "_형식": "벤치마크 케이스 메타 (ADR 0023·0059). 케이스 하나 = 장부 디렉토리 <케이스id>/ 하나이고, 이 파일은 그 안의 case.json 이다. Run 은 이 파일에 넣지 않고 같은 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 에 하나씩 둔다(형식은 benchmark-run.template.json). 직접 복사하지 말고 benchmark-ledger.sh new 로 만든다 — id·created 를 채워 준다. 케이스 id 는 <YYYYMMDD>-<작성자>-<작업슬러그> 다(일련번호를 쓰지 않는다 — 팀원끼리 겹치지 않게). 모르는 값은 null 로 둔다 — 렌더러가 '–' 로 표시한다. 지어내지 않는다.",
+  "id": "20261222-piljung7477-0014-notification-fe",
+  "example": false,
+  "request": "당신은 펼침 슬라이스 0014(알림 센터와 메일 알림)의 FE 트랙 오케스트레이터입니다. 풀스택 Phase 4 의 FE 쪽을 맡습니다.",
+  "created": "2026-12-22",
+  "notes": "풀스택 하위 트랙(FE). 실서버 e2e·contract-check 는 Phase 5(부모) 몫이라 test·contract_check·regression_check 는 unrun. 대조는 모의 데이터 렌더(notification-shot.cjs)."
+}

@@ -24,15 +24,22 @@ export const getKstNow = (): string => {
   return `${parts.year}-${parts.month}-${parts.day}T${hour}:${parts.minute}:${parts.second}`;
 };
 
+const toUtcMs = (dtm: string): number => {
+  const [year, month, day, hour, minute, second] = dtm.split(/[-T:]/).map(Number);
+  return Date.UTC(year, month - 1, day, hour, minute, second);
+};
+
 // 한국은 일광 절약 시간이 없어서 UTC 계산 공간에서 분을 더해도 벽시계 값이 맞다
 export const addMinutesToDtm = (dtm: string, minutes: number): string => {
-  const [year, month, day, hour, minute, second] = dtm.split(/[-T:]/).map(Number);
-  const shifted = new Date(Date.UTC(year, month - 1, day, hour, minute, second) + minutes * MS_PER_MINUTE);
+  const shifted = new Date(toUtcMs(dtm) + minutes * MS_PER_MINUTE);
   return (
     `${shifted.getUTCFullYear()}-${pad2(shifted.getUTCMonth() + 1)}-${pad2(shifted.getUTCDate())}` +
     `T${pad2(shifted.getUTCHours())}:${pad2(shifted.getUTCMinutes())}:${pad2(shifted.getUTCSeconds())}`
   );
 };
+
+export const getMinutesBetweenDtms = (fromDtm: string, toDtm: string): number =>
+  Math.floor((toUtcMs(toDtm) - toUtcMs(fromDtm)) / MS_PER_MINUTE);
 
 // 0 이 일요일이다. YYYY-MM-DD 로 시작하는 값이면 일시도 받는다
 export const getDayOfWeekIndex = (dt: string): number => {
