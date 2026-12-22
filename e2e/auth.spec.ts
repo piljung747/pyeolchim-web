@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Response, type TestInfo } from '@playwright/test';
 
+import { expectLoggedIn, logoutThroughScreen } from './helpers/account';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured, readVerificationMail } from './helpers/mailpit';
 
 const BACKEND_SKIP_REASON = '페어 백엔드 필요 (E2E_BACKEND=live 아님)';
@@ -12,7 +13,6 @@ const API_PATH = {
   SIGNUP: '/v1/auth/signup',
   LOGIN: '/v1/auth/login',
   REFRESH: '/v1/auth/refresh',
-  LOGOUT: '/v1/auth/logout',
   SESSION: '/v1/session/me',
 } as const;
 
@@ -287,7 +287,7 @@ test('가입 응답이 끊기면 다시 확인으로 이어 간다', async ({ pa
   await retry.click();
   expect((await retried).status()).toBe(200);
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 });
 
 test('틀린 자격증명은 같은 문구로 실패한다', async ({ page }, testInfo) => {
@@ -498,8 +498,7 @@ test('이메일 인증 뒤 가입하면 로그인된 채 홈에 도착한다', a
   await signupThroughScreen(page, account);
   await expect(page).toHaveURL((url) => url.pathname === '/');
   await expect(page.getByText(TEXT.SIGNUP_SUCCEEDED, { exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: `${account.nickname} 님` })).toBeVisible();
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page, account.nickname);
 });
 
 test('로그인 화면에서 가입 화면으로 간다', async ({ page }) => {
@@ -640,12 +639,12 @@ test('로그인 뒤 원래 화면으로 돌아간다', async ({ page }) => {
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   expect((await loginResponse).status()).toBe(200);
   await expect(page).toHaveURL((url) => url.pathname === '/' && url.search === '?from=e2e');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 
   await page.context().clearCookies();
   expect((await loginThroughScreen(page, seed!)).status).toBe(200);
   await expect(page).toHaveURL((url) => url.pathname === '/' && url.search === '');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 });
 
 test('만료 뒤 머문 화면이 복구된다', async ({ page }) => {
@@ -657,7 +656,7 @@ test('만료 뒤 머문 화면이 복구된다', async ({ page }) => {
   expect(login.status).toBe(200);
   const accessExpiresInSeconds = login.body.data?.accessExpiresInSeconds ?? Number.POSITIVE_INFINITY;
   test.skip(accessExpiresInSeconds > 60, `액세스 TTL 이 길어 만료를 만들 수 없다 (accessExpiresInSeconds=${accessExpiresInSeconds})`);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 
   const refreshCount = countPosts(page, API_PATH.REFRESH);
   await page.waitForTimeout((Math.max(accessExpiresInSeconds, SESSION_STALE_SECONDS) + 2) * 1000);
@@ -670,7 +669,7 @@ test('만료 뒤 머문 화면이 복구된다', async ({ page }) => {
 
   expect(refreshCount()).toBe(1);
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 });
 
 test('만료 뒤 새로고침이 로그인 상태로 복구된다', async ({ page }) => {
@@ -678,13 +677,13 @@ test('만료 뒤 새로고침이 로그인 상태로 복구된다', async ({ pag
   const seed = readSeedAccount();
   test.skip(seed === null, SEED_SKIP_REASON);
   expect((await loginThroughScreen(page, seed!)).status).toBe(200);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 
   // 액세스 토큰은 메모리에만 있어 새로고침이 곧 액세스 만료 상태다
   const refreshCount = countPosts(page, API_PATH.REFRESH);
   await page.reload();
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
   expect(refreshCount()).toBe(1);
 });
 
@@ -693,7 +692,7 @@ test('리프레시가 죽으면 루프 없이 비로그인으로 수렴한다', 
   const seed = readSeedAccount();
   test.skip(seed === null, SEED_SKIP_REASON);
   expect((await loginThroughScreen(page, seed!)).status).toBe(200);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
   expect((await context.cookies()).some((cookie) => cookie.name === 'session_marker')).toBe(true);
   await context.addCookies([
     { name: 'refresh_token', value: 'e2e-dead-refresh-token', domain: 'localhost', path: '/v1/auth' },
@@ -720,13 +719,9 @@ test('로그아웃하면 보호 화면이 닫힌다', async ({ page }) => {
   const seed = readSeedAccount();
   test.skip(seed === null, SEED_SKIP_REASON);
   expect((await loginThroughScreen(page, seed!)).status).toBe(200);
-  const logout = page.getByRole('button', { name: '로그아웃' });
-  await expect(logout).toBeVisible();
+  await expectLoggedIn(page);
 
-  const logoutResponse = page.waitForResponse((response) => isPost(response, API_PATH.LOGOUT));
-  await logout.click();
-  expect((await logoutResponse).status()).toBe(200);
-  await expect(page).toHaveURL((url) => url.pathname === '/login');
+  await logoutThroughScreen(page);
   await expect(page.getByRole('banner').getByRole('link', { name: '로그인' })).toBeVisible();
 
   await page.goto('/');
@@ -764,10 +759,9 @@ test('첫 주소는 로그인 상태에 따라 갈린다', async ({ page }, test
   expect((await loginThroughScreen(page, seed)).status).toBe(200);
   const { data } = (await (await sessionResponse).json()) as ApiResponse<{ nickname: string }>;
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('heading', { name: `${data!.nickname} 님` })).toBeVisible();
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page, data!.nickname);
 
   await page.getByRole('banner').getByRole('link', { name: '펼침' }).click();
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('heading', { name: `${data!.nickname} 님` })).toBeVisible();
+  await expectLoggedIn(page, data!.nickname);
 });

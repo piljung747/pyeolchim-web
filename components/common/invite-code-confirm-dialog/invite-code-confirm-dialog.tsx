@@ -14,9 +14,12 @@ import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
 import { CLUB_ERROR_CODE, getErrorCode, getInviteCodeErrorMessage, isUnknownResultError } from '@/services/club';
 
-import { INVITE_CODE_CONFIRM_DIALOG_TEXT, INVITE_CODE_LENGTH } from '../constants';
-import type { InviteCodeConfirmDialogProps, InviteCodeFieldVariant } from '../types';
-import { InviteCodeField } from './invite-code-field';
+import { INVITE_CODE_CONFIRM_DIALOG_TEXT, INVITE_CODE_LENGTH } from './constants';
+import { InviteCodeField, type InviteCodeFieldVariant } from './invite-code-field';
+
+interface InviteCodeConfirmDialogProps {
+  onClose: () => void;
+}
 
 const ID = {
   DESCRIPTION: 'invite-code-confirm-description',

@@ -14,6 +14,7 @@ import {
   getMeetingCount,
   getMeetingForm,
   getMeetings,
+  getMyMeetings,
   BOOK_SEARCH_QUERY_MIN_LENGTH,
   isMeetingNotUpdatableError,
   registerMeeting,
@@ -25,15 +26,14 @@ import {
   type MeetingPeriod,
   type MeetingRegisterRequest,
   type MeetingUpdateRequest,
+  type RsvpResponse,
   type RsvpUpdateRequest,
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
-const FIRST_PAGE = 1;
+import { cancelPreviousFetches, clubHomeQueryOptions, type RefetchOptions } from './use-club-queries';
 
-interface RefetchOptions {
-  refetchInterval?: number;
-}
+const FIRST_PAGE = 1;
 
 // 회차 조회의 4xx(200014·200015 등)는 다시 물어도 같아서 재시도로 오류 화면을 늦추지 않는다
 export const meetingFormQueryOptions = (clubId: number) =>
@@ -63,6 +63,14 @@ export const meetingQueryOptions = (clubId: number, meetingId: number) =>
   queryOptions({
     queryKey: queryKeys.club.meeting(clubId, meetingId),
     queryFn: () => getMeeting(clubId, meetingId),
+    retry: false,
+  });
+
+// 응답이 거부된 뒤의 재조회가 끝날 때까지 카드의 버튼이 막히므로, 재시도로 그 시간을 늘리지 않는다
+export const myMeetingsQueryOptions = () =>
+  queryOptions({
+    queryKey: queryKeys.club.myMeetings(),
+    queryFn: getMyMeetings,
     retry: false,
   });
 
@@ -102,6 +110,9 @@ export const useMeeting = (clubId: number, meetingId: number, options: RefetchOp
   });
 };
 
+export const useMyMeetings = (options: RefetchOptions = {}) =>
+  useQuery({ ...myMeetingsQueryOptions(), refetchInterval: options.refetchInterval });
+
 // 확정한 검색어를 받는다. 앞뒤 공백을 지워 2자가 안 되면 부르지 않고, 남은 캐시도 보이지 않게 렌더 게이트를 건다
 export const useSearchBooks = (query: string | null) => {
   const trimmedQuery = query?.trim() ?? '';
@@ -116,14 +127,18 @@ const SCREEN_BOUND_INVALIDATION = { refetchType: 'none' } as const;
 
 const useInvalidateAfterMeetingChange = (clubId: number) => {
   const queryClient = useQueryClient();
-  return () =>
-    Promise.all([
+  return () => {
+    cancelPreviousFetches(queryClient, [queryKeys.club.clubHome(clubId), queryKeys.club.myMeetings()]);
+    return Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingForm(clubId), ...SCREEN_BOUND_INVALIDATION }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
     ]);
+  };
 };
 
 // 바꾼 회차와 시작했거나 취소된 회차(200017)의 상세 캐시는 낡았다. 낡음 표시만 하면 이동한 상세가 옛 값을 먼저 그리고,
@@ -174,16 +189,51 @@ export const useCancelMeeting = (clubId: number, meetingId: number) => {
 // 돌려준 약속이 끝날 때까지 isPending 이 이어진다. 화면을 떠난 뒤에도 불린다
 type MutationErrorHandler = (error: Error) => Promise<void> | void;
 
-// 상세를 다시 받는 동안 누른 요청이 옛 요청 번호를 싣지 않게 먼저 캐시를 바꾸고, 무효화로 진행 중이던 재조회를 끊는다
-export const useUpdateMyRsvp = (clubId: number, meetingId: number, onError: MutationErrorHandler) => {
+// 홈의 응답할 회차 카드는 캐시가 바뀌면 사라지고, mutate 에 준 콜백은 사라진 컴포넌트에서 불리지 않으므로 콜백을 훅 옵션으로 받는다
+export interface MyRsvpMutationOptions {
+  onMutate?: () => void;
+  onSuccess?: (myRsvp: RsvpResponse) => void;
+  onError: MutationErrorHandler;
+}
+
+// 화면을 다시 받는 동안 누른 요청이 옛 요청 번호를 싣지 않게 먼저 캐시를 바꾸고, 무효화로 진행 중이던 재조회를 끊는다
+export const useUpdateMyRsvp = (
+  clubId: number,
+  meetingId: number,
+  { onMutate, onSuccess, onError }: MyRsvpMutationOptions
+) => {
   const queryClient = useQueryClient();
-  const { queryKey } = meetingQueryOptions(clubId, meetingId);
+  const { queryKey: meetingKey } = meetingQueryOptions(clubId, meetingId);
+  const { queryKey: clubHomeKey } = clubHomeQueryOptions(clubId);
+  const { queryKey: myMeetingsKey } = myMeetingsQueryOptions();
   return useMutation({
     mutationFn: (body: RsvpUpdateRequest) => updateMyRsvp(clubId, meetingId, body),
+    onMutate,
     onSuccess: (myRsvp) => {
-      queryClient.setQueryData(queryKey, (meeting) => meeting && { ...meeting, myRsvp });
-      void queryClient.invalidateQueries({ queryKey });
+      cancelPreviousFetches(queryClient, [meetingKey, clubHomeKey, myMeetingsKey]);
+      queryClient.setQueryData(meetingKey, (meeting) => meeting && { ...meeting, myRsvp });
+      queryClient.setQueryData(clubHomeKey, (clubHome) =>
+        clubHome?.nextMeeting?.meetingId === meetingId
+          ? { ...clubHome, nextMeeting: { ...clubHome.nextMeeting, myRsvp } }
+          : clubHome
+      );
+      queryClient.setQueryData(
+        myMeetingsKey,
+        (myMeetings) =>
+          myMeetings && {
+            rsvpTargetMeetingIdList: myMeetings.rsvpTargetMeetingIdList.filter(
+              (rsvpTargetMeetingId) => rsvpTargetMeetingId !== meetingId
+            ),
+            upcomingMeetingList: myMeetings.upcomingMeetingList.map((myMeeting) =>
+              myMeeting.meetingId === meetingId ? { ...myMeeting, myRsvp } : myMeeting
+            ),
+          }
+      );
+      void queryClient.invalidateQueries({ queryKey: meetingKey });
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) });
+      void queryClient.invalidateQueries({ queryKey: clubHomeKey });
+      void queryClient.invalidateQueries({ queryKey: myMeetingsKey });
+      onSuccess?.(myRsvp);
     },
     onError,
   });
@@ -197,6 +247,7 @@ export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: 
     mutationFn: ({ accountId, ...body }: RsvpUpdateRequest & { accountId: number }) =>
       updateMemberRsvp(clubId, meetingId, accountId, body),
     onSuccess: (rsvp, { accountId }) => {
+      cancelPreviousFetches(queryClient, [queryKey, queryKeys.club.clubHome(clubId), queryKeys.club.myMeetings()]);
       queryClient.setQueryData(
         queryKey,
         (meeting) =>
@@ -211,6 +262,8 @@ export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: 
           }
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() });
       return queryClient.invalidateQueries({ queryKey });
     },
     onError,

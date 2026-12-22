@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 
-import { loginThroughScreen } from './helpers/account';
+import { expectLoggedIn, loginThroughScreen, waitForAccessExpired } from './helpers/account';
 import { markPartUnjudged } from './helpers/annotation';
 import { BACKEND_SKIP_REASON, isBackendLive, isPost } from './helpers/backend';
 import { registerClubThroughScreen, registerClubsByApi, signupClubTestAccountThroughScreen } from './helpers/club';
@@ -121,7 +121,6 @@ const BOOK_AUTHOR = '대역 저자';
 const FAKE_BOOK_COUNT = 45;
 const CALENDAR_MONTH_PATTERN = /^\d{4}년 \d{1,2}월$/;
 const TM_OPTION_COUNT = (24 * 60) / 5;
-const SHORT_ACCESS_TTL_SECONDS = 60;
 const KAKAO_SDK_URI_GLOB = '**/kakao_js_sdk/**';
 // 카드에 실리면 안 되는 회차 값이다. 다른 데 나오지 않는 글자라야 없음을 판정할 수 있다
 const SECRET_PLACE = '이투이 비밀 책방 지하';
@@ -824,14 +823,8 @@ test('보호 라우트는 만료 뒤 전체 이동으로 복구된다', async ({
 
   const login = await loginThroughScreen(page, leader.account);
   expect(login.status()).toBe(200);
-  const { data } = (await login.json()) as { data: { accessExpiresInSeconds: number } };
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
-  // 짧은 액세스 TTL 로 띄운 백엔드에서만 만료를 기다릴 수 있다. 긴 TTL 이면 전체 이동이 메모리 토큰을 잃는 경우만 본다
-  if (data.accessExpiresInSeconds <= SHORT_ACCESS_TTL_SECONDS) {
-    await page.waitForTimeout((data.accessExpiresInSeconds + 2) * 1000);
-  } else {
-    markPartUnjudged(testInfo, `액세스 TTL 이 길어 만료 대기 구간 미판정 (accessExpiresInSeconds=${data.accessExpiresInSeconds})`);
-  }
+  await expectLoggedIn(page);
+  await waitForAccessExpired(page, testInfo, login);
 
   const refreshCount = countRefresh(page);
   const destinationList = [

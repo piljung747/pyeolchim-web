@@ -14,7 +14,7 @@ const APP_FOOTER_TEXT = {
 const styles = {
   root: 'flex flex-col justify-center border-t border-border-default bg-bg-page md:min-h-42',
   inner:
-    'mx-auto flex w-full flex-col gap-3 px-5 pt-8 pb-10 md:grid md:max-w-360 md:grid-cols-[1fr_auto] md:items-center md:gap-x-6 md:gap-y-2.5 md:px-0 md:py-7',
+    'mx-auto flex w-full flex-col gap-3 px-5 pt-8 pb-10 md:grid md:max-w-380 md:grid-cols-[1fr_auto] md:items-center md:gap-x-6 md:gap-y-2.5 md:px-10 md:py-7',
   links: 'flex flex-wrap items-center gap-x-4 gap-y-2 md:gap-6',
   link: 'text-label-13-medium text-text-secondary md:text-label-14-medium',
   boldLink: 'text-label-13-semibold text-text-secondary md:text-label-14-bold',

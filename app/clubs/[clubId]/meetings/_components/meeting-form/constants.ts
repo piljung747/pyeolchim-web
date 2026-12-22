@@ -49,14 +49,6 @@ export const MEETING_FORM_TEXT = {
   ONE_TIME_CLUB_MEETING_ALREADY_EXISTS: '이미 열린 회차가 있어요',
 } as const;
 
-export const MONTH_CALENDAR_TEXT = {
-  MONTH: (year: number, month: number) => `${year}년 ${month}월`,
-  PREV_MONTH: '이전 달',
-  NEXT_MONTH: '다음 달',
-  DT: (year: number, month: number, day: number) => `${year}년 ${month}월 ${day}일`,
-  DAY_OF_WEEK_LIST: ['일', '월', '화', '수', '목', '금', '토'],
-} as const;
-
 export const BOOK_SEARCH_DIALOG_TEXT = {
   TITLE: '책 찾기',
   CLOSE: '닫기',

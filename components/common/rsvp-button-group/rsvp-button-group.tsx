@@ -2,11 +2,22 @@ import { useRef } from 'react';
 
 import { CheckIcon } from '@/components/common/icons/check-icon';
 import { Button } from '@/components/ui/button';
+import { useReturnFocus } from '@/hooks/use-return-focus';
 import { cn } from '@/lib/utils';
-import { RSVP_STAT_TEXT } from '@/services/club';
+import { RSVP_STAT_TEXT, type RsvpOption } from '@/services/club';
 
-import type { MeetingLayoutVariant, RsvpButtonGroupProps } from '../types';
-import { useReturnFocus } from './use-return-focus';
+type RsvpButtonGroupVariant = 'web' | 'mobile';
+
+export interface RsvpButtonGroupProps {
+  optionList: RsvpOption[];
+  variant: RsvpButtonGroupVariant;
+  disabled?: boolean;
+  isPending: boolean;
+  attendingDisabledReasonId?: string;
+  // 기본은 버튼들이 폭을 똑같이 나눈다. 폭을 따로 정하려면 flex-none 을 함께 준다
+  buttonClassName?: string;
+  onSelect: (rsvpStat: RsvpOption['value']) => void;
+}
 
 // 저장하는 동안은 흐려지지 않고 마감은 불투명도 하나로 흐려지므로, 공통 버튼의 비활성 색을 원래 색으로 되돌린다
 const styles = {
@@ -17,7 +28,7 @@ const styles = {
   secondary: 'disabled:border-border-strong disabled:bg-bg-page',
 } as const;
 
-const SECONDARY_TEXT_CLASS_NAME: Readonly<Record<MeetingLayoutVariant, string>> = {
+const SECONDARY_TEXT_CLASS_NAME: Readonly<Record<RsvpButtonGroupVariant, string>> = {
   web: 'text-text-secondary disabled:text-text-secondary',
   mobile: 'text-text-primary disabled:text-text-primary',
 };
@@ -28,6 +39,7 @@ export function RsvpButtonGroup({
   disabled = false,
   isPending,
   attendingDisabledReasonId,
+  buttonClassName,
   onSelect,
 }: RsvpButtonGroupProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -53,7 +65,8 @@ export function RsvpButtonGroup({
             className={cn(
               styles.button,
               isPrimary ? styles.primary : [styles.secondary, SECONDARY_TEXT_CLASS_NAME[variant]],
-              disabledReasonId !== undefined && styles.faded
+              disabledReasonId !== undefined && styles.faded,
+              buttonClassName
             )}
             onClick={(event) => {
               rememberPressedButton(event);

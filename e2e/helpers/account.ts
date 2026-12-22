@@ -1,5 +1,6 @@
 import { expect, type Page, type Response, type TestInfo } from '@playwright/test';
 
+import { markPartUnjudged } from './annotation';
 import { isPost } from './backend';
 import { submitFakeSocialProvider } from './fake-social-provider';
 import { waitForHydration } from './hydration';
@@ -17,6 +18,7 @@ const API_PATH = {
 } as const;
 
 const SOCIAL_SIGNUP_REQUIRED_CODE = '100014';
+const SHORT_ACCESS_TTL_SECONDS = 60;
 
 export interface E2eAccount {
   email: string;
@@ -32,6 +34,15 @@ export function buildTestEmail(testInfo: TestInfo): string {
 
 export function buildTestAccount(testInfo: TestInfo): E2eAccount {
   return { email: buildTestEmail(testInfo), password: 'e2e-pass-1', nickname: '이투이' };
+}
+
+// 세션을 받은 헤더만 프로필을 그린다. 768 미만은 프로필이 숨으므로 그 폭에서는 부르지 않는다
+export async function expectLoggedIn(page: Page, nickname?: string): Promise<void> {
+  const profile = page.getByRole('banner').getByRole('button', {
+    name: nickname === undefined ? / 님$/ : `${nickname} 님`,
+    exact: true,
+  });
+  await expect(profile).toBeVisible();
 }
 
 // 같은 주소로 온 다음 인증 메일을 읽을 때 이 메일을 건너뛰도록 가입 메일의 ID 를 돌려준다
@@ -53,7 +64,7 @@ export async function signupWithEmailThroughScreen(page: Page, account: E2eAccou
   const signupResponse = page.waitForResponse((response) => isPost(response, API_PATH.SIGNUP));
   await page.getByRole('button', { name: '가입하기', exact: true }).click();
   expect((await signupResponse).status()).toBe(200);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
   return messageId;
 }
 
@@ -76,7 +87,7 @@ export async function socialSignupWithKakaoThroughScreen(page: Page, email: stri
   const signupResponse = page.waitForResponse((response) => isPost(response, API_PATH.SOCIAL_SIGNUP));
   await page.getByRole('button', { name: '가입하기', exact: true }).click();
   expect((await signupResponse).status()).toBe(200);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 }
 
 export async function logoutThroughScreen(page: Page): Promise<void> {
@@ -95,4 +106,14 @@ export async function loginThroughScreen(page: Page, credentials: { email: strin
   const responsePromise = page.waitForResponse((response) => isPost(response, API_PATH.LOGIN));
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   return responsePromise;
+}
+
+// 짧은 액세스 TTL 로 띄운 백엔드에서만 만료를 기다릴 수 있다. 긴 TTL 이면 전체 이동이나 새로고침이 메모리 토큰을 잃는 경우만 본다
+export async function waitForAccessExpired(page: Page, testInfo: TestInfo, login: Response): Promise<void> {
+  const { data } = (await login.json()) as { data: { accessExpiresInSeconds: number } };
+  if (data.accessExpiresInSeconds <= SHORT_ACCESS_TTL_SECONDS) {
+    await page.waitForTimeout((data.accessExpiresInSeconds + 2) * 1000);
+  } else {
+    markPartUnjudged(testInfo, `액세스 TTL 이 길어 만료 대기 구간 미판정 (accessExpiresInSeconds=${data.accessExpiresInSeconds})`);
+  }
 }

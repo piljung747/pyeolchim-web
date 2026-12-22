@@ -43,7 +43,7 @@ const ID = {
 } as const;
 
 const styles = {
-  main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-0 md:pt-14 md:pb-30',
+  main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-10 md:pt-14 md:pb-30',
   container: 'mx-auto w-full md:max-w-360',
   form: 'flex w-full flex-col gap-9 md:max-w-230 md:gap-12',
   pageHead: 'flex flex-col gap-2',

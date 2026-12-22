@@ -52,14 +52,6 @@ export interface MeetingHeaderProps {
   infoRowList: MeetingInfoRow[];
 }
 
-export interface MeetingSectionProps {
-  title: string;
-  titleId?: string;
-  action?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}
-
 export type MeetingLayoutVariant = 'web' | 'mobile';
 
 export interface MeetingNoticeProps {
@@ -70,15 +62,6 @@ export interface MeetingNoticeProps {
 export interface MeetingCancelledBannerProps {
   cancelDtm: string | null;
   variant: MeetingLayoutVariant;
-}
-
-export interface RsvpButtonGroupProps {
-  optionList: RsvpOption[];
-  variant: MeetingLayoutVariant;
-  disabled?: boolean;
-  isPending: boolean;
-  attendingDisabledReasonId?: string;
-  onSelect: (rsvpStat: RsvpOption['value']) => void;
 }
 
 export interface MyRsvpProps {

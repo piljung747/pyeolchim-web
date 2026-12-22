@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Response, type TestInfo } from '@playwright/test';
 
+import { expectLoggedIn, logoutThroughScreen as logoutThroughProfileMenu } from './helpers/account';
 import { BACKEND_SKIP_REASON, isBackendLive, isPost } from './helpers/backend';
 import {
   submitFakeSocialProvider,
@@ -28,7 +29,6 @@ const API_PATH = {
   CONFIRM: '/v1/auth/email-verifications/confirm',
   SIGNUP: '/v1/auth/signup',
   REFRESH: '/v1/auth/refresh',
-  LOGOUT: '/v1/auth/logout',
 } as const;
 
 const ERROR_CODE = {
@@ -129,14 +129,11 @@ async function socialSignupThroughScreen(page: Page, provider: ProviderSegment, 
   await reachSocialSignup(page, provider, account);
   await completeSocialSignup(page);
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 }
 
 async function logoutThroughScreen(page: Page): Promise<void> {
-  const logoutResponse = page.waitForResponse((response) => isPost(response, API_PATH.LOGOUT));
-  await page.getByRole('button', { name: '로그아웃' }).click();
-  expect((await logoutResponse).status()).toBe(200);
-  await expect(page).toHaveURL((url) => url.pathname === '/login');
+  await logoutThroughProfileMenu(page);
   await waitForHydration(page);
 }
 
@@ -159,7 +156,7 @@ async function signupWithEmailThroughScreen(page: Page, email: string): Promise<
   const signupResponse = page.waitForResponse((response) => isPost(response, API_PATH.SIGNUP));
   await page.getByRole('button', { name: '가입하기', exact: true }).click();
   expect((await signupResponse).status()).toBe(200);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 }
 
 test('로그인 화면에 소셜 버튼이 순서대로 보인다', async ({ page }) => {
@@ -194,13 +191,13 @@ test('소셜 로그인 뒤 원래 화면으로 돌아간다', async ({ page }, t
   expect(returnedLogin.status()).toBe(200);
   expect(await readCode(returnedLogin)).toBe(ERROR_CODE.SUCCESS);
   await expect(page).toHaveURL((url) => url.pathname === '/' && url.search === '?from=e2e');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 
   await logoutThroughScreen(page);
   const homeLogin = await socialLoginThroughScreen(page, 'kakao', 'approve', account);
   expect(await readCode(homeLogin)).toBe(ERROR_CODE.SUCCESS);
   await expect(page).toHaveURL((url) => url.pathname === '/' && url.search === '');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 });
 
 test('처음 온 소셜 사용자는 가입 정보 화면으로 간다', async ({ page }, testInfo) => {
@@ -269,7 +266,7 @@ test('소셜 가입을 마치면 로그인된 채 도착한다', async ({ page }
   await completeSocialSignup(page);
   await expect(page.getByText(TEXT.SIGNUP_SUCCEEDED)).toBeVisible();
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 
   await logoutThroughScreen(page);
   const visitedPaths: string[] = [];
@@ -280,7 +277,7 @@ test('소셜 가입을 마치면 로그인된 채 도착한다', async ({ page }
   expect(againLogin.status()).toBe(200);
   expect(await readCode(againLogin)).toBe(ERROR_CODE.SUCCESS);
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
   expect(visitedPaths).toContain('/');
   expect(visitedPaths).not.toContain('/signup');
 });
@@ -347,13 +344,13 @@ test('소셜 로그인 세션도 만료 뒤 새로고침이 복구된다', async
   await logoutThroughScreen(page);
   const socialLogin = await socialLoginThroughScreen(page, 'kakao', 'approve', account);
   expect(await readCode(socialLogin)).toBe(ERROR_CODE.SUCCESS);
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
 
   // 액세스 토큰은 메모리에만 있어 새로고침이 곧 액세스 만료 상태다
   const refreshCount = countPosts(page, API_PATH.REFRESH);
   await page.reload();
   await expect(page).toHaveURL((url) => url.pathname === '/');
-  await expect(page.getByRole('button', { name: '로그아웃' })).toBeVisible();
+  await expectLoggedIn(page);
   expect(refreshCount()).toBe(1);
 });
 

@@ -1,4 +1,12 @@
-import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  queryOptions,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type QueryKey,
+} from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import {
@@ -6,6 +14,7 @@ import {
   cancelInviteCode,
   confirmInviteCode,
   getClub,
+  getClubHome,
   getClubInvite,
   getErrorCode,
   getInviteCodes,
@@ -26,11 +35,34 @@ import { queryKeys } from '@/shared/lib/query-key-factory';
 
 const NEXT_DT_REQUEST_DELAY_MS = 300;
 
-// 없는 모임(200003)은 다시 물어도 같아서, 재시도가 없는 페이지 화면을 몇 초 늦추기만 한다
+export interface RefetchOptions {
+  refetchInterval?: number;
+}
+
+// 무효화는 화면이 보고 있고 자료가 있는 조회의 요청만 끊는다. 떠난 화면과 첫 로딩의 요청은 저장 전의 응답으로 늦게 캐시를 덮으므로 여기서 끊는다
+export const cancelPreviousFetches = (queryClient: QueryClient, queryKeyList: readonly QueryKey[]): void => {
+  for (const queryKey of queryKeyList) {
+    void queryClient.cancelQueries({
+      queryKey,
+      exact: true,
+      predicate: (query) => !query.isActive() || query.state.data === undefined,
+    });
+  }
+};
+
+// 없는 모임(200003)은 다시 물어도 같아서, 재시도가 모임원 전용 화면을 몇 초 늦추기만 한다
 export const clubQueryOptions = (clubId: number) =>
   queryOptions({
     queryKey: queryKeys.club.byId(clubId),
     queryFn: () => getClub(clubId),
+    retry: false,
+  });
+
+// 모임원이 아니면(200014) 다시 물어도 같다
+export const clubHomeQueryOptions = (clubId: number) =>
+  queryOptions({
+    queryKey: queryKeys.club.clubHome(clubId),
+    queryFn: () => getClubHome(clubId),
     retry: false,
   });
 
@@ -85,12 +117,17 @@ export const regularScheduleNextDtsQueryOptions = (params: RegularScheduleNextDt
     queryFn: params ? () => getRegularScheduleNextDts(params) : skipToken,
   });
 
-export const useClub = (clubId: number) => useQuery(clubQueryOptions(clubId));
+export const useClub = (clubId: number, options: RefetchOptions = {}) =>
+  useQuery({ ...clubQueryOptions(clubId), refetchInterval: options.refetchInterval });
+
+export const useClubHome = (clubId: number, options: RefetchOptions = {}) =>
+  useQuery({ ...clubHomeQueryOptions(clubId), refetchInterval: options.refetchInterval });
 
 export const useMyClubParticipation = (options: { enabled?: boolean } = {}) =>
   useQuery({ ...myClubParticipationQueryOptions(), enabled: options.enabled ?? true });
 
-export const useMyClubs = () => useQuery(myClubsQueryOptions());
+export const useMyClubs = (options: RefetchOptions = {}) =>
+  useQuery({ ...myClubsQueryOptions(), refetchInterval: options.refetchInterval });
 
 export const usePublicClubInvite = (inviteLinkToken: string, options: { enabled?: boolean } = {}) =>
   useQuery({ ...publicClubInviteQueryOptions(inviteLinkToken), enabled: options.enabled ?? true });
@@ -136,14 +173,18 @@ export const useRegisterClub = () => {
 
 const useInvalidateAfterJoin = () => {
   const queryClient = useQueryClient();
-  return ({ clubId }: InviteJoinResponse) =>
-    Promise.all([
+  return ({ clubId }: InviteJoinResponse) => {
+    cancelPreviousFetches(queryClient, [queryKeys.club.clubHome(clubId), queryKeys.club.myMeetings()]);
+    return Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myParticipation() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
     ]);
+  };
 };
 
 export const useJoinClubByInviteLink = () => {

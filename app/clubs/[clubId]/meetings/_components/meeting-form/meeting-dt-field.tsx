@@ -3,12 +3,12 @@
 import { useState } from 'react';
 
 import { ChevronDownIcon } from '@/components/common/icons/chevron-down-icon';
+import { MonthCalendar } from '@/components/common/month-calendar/month-calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { toDtText } from '@/services/club';
 
 import { MEETING_FORM_TEXT } from './constants';
-import { MonthCalendar } from './month-calendar';
 import type { MeetingDtFieldProps, MeetingDtTriggerProps } from './types';
 
 // 트리거는 select 칸과 같은 모양이다(components/ui/select.tsx 의 SelectTrigger)

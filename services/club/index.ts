@@ -24,6 +24,7 @@ import {
 import { TIME_MINUTE_STEP } from './schema';
 import type {
   BookSearchResponse,
+  ClubHomeResponse,
   ClubImage,
   ClubImageFieldKey,
   ClubInviteResponse,
@@ -33,6 +34,7 @@ import type {
   ClubRegisterResponse,
   ClubResponse,
   ClubType,
+  DayOfWeek,
   InviteCodeCancelParams,
   InviteCodeListResponse,
   InviteCodeRequest,
@@ -48,6 +50,7 @@ import type {
   MeetingResponse,
   MeetingUpdateRequest,
   MyClubResponse,
+  MyMeetingListResponse,
   RegionResponse,
   RegularScheduleNextDtParams,
   RegularScheduleNextDtResponse,
@@ -103,6 +106,16 @@ export const getRegularScheduleNextDts = async ({
 
 export const getMyClubs = async (): Promise<MyClubResponse[]> => {
   const response = await httpClient.get<ApiResponse<MyClubResponse[]>>(CLUB_API.MY_CLUBS);
+  return response.data;
+};
+
+export const getClubHome = async (clubId: number): Promise<ClubHomeResponse> => {
+  const response = await httpClient.get<ApiResponse<ClubHomeResponse>>(CLUB_API.CLUB_HOME(clubId));
+  return response.data;
+};
+
+export const getMyMeetings = async (): Promise<MyMeetingListResponse> => {
+  const response = await httpClient.get<ApiResponse<MyMeetingListResponse>>(CLUB_API.MY_MEETINGS);
   return response.data;
 };
 
@@ -264,6 +277,19 @@ export const toDtText = (dtm: string, { hasDayOfWeek = false }: { hasDayOfWeek?:
   const dtText = `${month}월 ${day}일`;
   return hasDayOfWeek ? `${dtText}(${DAY_OF_WEEK_SHORT_TEXT_LIST[getDayOfWeekIndex(dtm)]})` : dtText;
 };
+
+// getDayOfWeekIndex 의 순서(0 이 일요일)다
+const DAY_OF_WEEK_LIST: readonly DayOfWeek[] = [
+  'SUNDAY',
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
+];
+
+export const toDayOfWeekText = (dtm: string): string => DAY_OF_WEEK_TEXT[DAY_OF_WEEK_LIST[getDayOfWeekIndex(dtm)]];
 
 export const toMeetingDtmText = (dtm: string): string =>
   `${toDtText(dtm, { hasDayOfWeek: true })} ${toTmText(dtm.slice(11, 16))}`;

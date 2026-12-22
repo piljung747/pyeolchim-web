@@ -18,7 +18,7 @@ const ID = {
 const DEFAULT_TAB: MyClubsTab = 'participating';
 
 const styles = {
-  main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-0 md:pt-14 md:pb-30',
+  main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-10 md:pt-14 md:pb-30',
   container: 'mx-auto w-full md:max-w-360',
   tabs: 'gap-8',
   pageHead: 'flex flex-col gap-6',

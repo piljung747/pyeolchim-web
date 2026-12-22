@@ -6,6 +6,8 @@ import { ClubMemberRoleBadge } from '@/components/common/club-member-role-badge/
 import { PencilIcon } from '@/components/common/icons/pencil-icon';
 import { XMarkIcon } from '@/components/common/icons/x-mark-icon';
 import { InitialAvatar } from '@/components/common/initial-avatar/initial-avatar';
+import { RsvpButtonGroup } from '@/components/common/rsvp-button-group/rsvp-button-group';
+import { isFocusLost } from '@/hooks/use-return-focus';
 import { cn } from '@/lib/utils';
 import {
   CLUB_ERROR_CODE,
@@ -19,8 +21,6 @@ import {
 
 import { MEETING_TEXT } from '../constants';
 import type { MemberRsvpRowProps } from '../types';
-import { RsvpButtonGroup } from './rsvp-button-group';
-import { isFocusLost } from './use-return-focus';
 
 const RSVP_OPTION_VALUE_LIST: readonly RsvpOption['value'][] = ['ABSENT', 'ATTENDING'];
 

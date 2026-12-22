@@ -3,15 +3,15 @@
 import { useId, useRef, useState } from 'react';
 
 import { ChipGroup } from '@/components/common/chip-group/chip-group';
+import { SectionFrame } from '@/components/common/section-frame/section-frame';
+import { isFocusLost } from '@/hooks/use-return-focus';
 import { RSVP_STAT_TEXT, type MemberRsvpResponse, type RsvpStat } from '@/services/club';
 
 import { MEETING_TEXT, MEMBER_RSVP_EMPTY_TEXT } from '../constants';
 import type { MemberRsvpSectionProps } from '../types';
-import { MeetingSection } from './meeting-section';
 import { MemberAvatarList } from './member-avatar-list';
 import { MemberRsvpRow } from './member-rsvp-row';
 import { ReminderButton } from './reminder-button';
-import { isFocusLost } from './use-return-focus';
 
 const styles = {
   body: 'flex flex-col gap-6',
@@ -83,7 +83,7 @@ export function MemberRsvpSection({
   };
 
   return (
-    <MeetingSection
+    <SectionFrame
       title={MEETING_TEXT.MEMBER_RSVP_TITLE}
       titleId={titleId}
       className={className}
@@ -125,6 +125,6 @@ export function MemberRsvpSection({
           </div>
         )}
       </div>
-    </MeetingSection>
+    </SectionFrame>
   );
 }
