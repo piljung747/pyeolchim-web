@@ -6,7 +6,7 @@ import {
   MEETING_FIELD_ERROR_MESSAGE,
   type MeetingFieldErrorKey,
 } from './constants';
-import type { ClubType, MeetingUpdateRequest } from './types';
+import type { ClubType, ClubVisibility, MeetingUpdateRequest } from './types';
 
 const CLUB_NAME_MIN_LENGTH = 2;
 const CLUB_NAME_MAX_LENGTH = 20;
@@ -80,29 +80,54 @@ const clubImageSchema = z
   })
   .refine((value) => (value.defaultImageId === null) !== (value.fileId === null));
 
+const basicInfoFields = {
+  clubName: z
+    .string({ error: CLUB_FIELD_ERROR_MESSAGE.clubName })
+    .trim()
+    .min(CLUB_NAME_MIN_LENGTH, CLUB_FIELD_ERROR_MESSAGE.clubName)
+    .max(CLUB_NAME_MAX_LENGTH, CLUB_FIELD_ERROR_MESSAGE.clubName),
+  introduction: trimmedOrNull.refine(
+    (value) => value === null || value.length <= INTRODUCTION_MAX_LENGTH,
+    CLUB_FIELD_ERROR_MESSAGE.introduction
+  ),
+  meetingMethod: z.enum(['OFFLINE', 'ONLINE', 'BOTH']),
+  sidoName: trimmedOrNull,
+  sigunguName: trimmedOrNull,
+  // 빈 칸은 NaN 으로 온다. 타입 오류로 두면 교차 규칙 문구가 함께 사라지므로 NaN 도 받아 refine 으로 거부한다
+  maxMemberCount: z
+    .union([z.number(), z.nan()])
+    .refine(
+      (value) => Number.isInteger(value) && value >= MIN_MEMBER_COUNT && value <= MAX_MEMBER_COUNT,
+      CLUB_FIELD_ERROR_MESSAGE.maxMemberCount
+    ),
+};
+
+type BasicInfoValues = z.infer<z.ZodObject<typeof basicInfoFields>>;
+
+const addPublicClubIssues = (
+  { introduction, meetingMethod, sidoName }: BasicInfoValues,
+  ctx: z.RefinementCtx
+): void => {
+  if (introduction === null || introduction.length < PUBLIC_INTRODUCTION_MIN_LENGTH) {
+    ctx.addIssue({ code: 'custom', path: ['introduction'], message: CLUB_FIELD_ERROR_MESSAGE.introduction });
+  }
+  if (meetingMethod !== 'ONLINE' && sidoName === null) {
+    ctx.addIssue({ code: 'custom', path: ['sidoName'], message: CLUB_FIELD_ERROR_MESSAGE.sidoName });
+  }
+};
+
+const isJoinQuestionValid = (joinQuestion: string | null): boolean =>
+  joinQuestion === null || joinQuestion.length <= JOIN_QUESTION_MAX_LENGTH;
+
+const isOpenChatUriValid = (openChatUri: string | null): boolean =>
+  openChatUri === null ||
+  (openChatUri.startsWith(OPEN_CHAT_URI_PREFIX) && openChatUri.length <= OPEN_CHAT_URI_MAX_LENGTH);
+
 // 숨긴 칸(온라인의 지역, 승인 끔의 신청 질문, 채팅 켬의 오픈채팅 링크)은 서버가 무시하므로 검사하지 않는다
 export const clubRegisterSchema = z
   .object({
     visibility: z.enum(['PUBLIC', 'PRIVATE']),
-    clubName: z
-      .string({ error: CLUB_FIELD_ERROR_MESSAGE.clubName })
-      .trim()
-      .min(CLUB_NAME_MIN_LENGTH, CLUB_FIELD_ERROR_MESSAGE.clubName)
-      .max(CLUB_NAME_MAX_LENGTH, CLUB_FIELD_ERROR_MESSAGE.clubName),
-    introduction: trimmedOrNull.refine(
-      (value) => value === null || value.length <= INTRODUCTION_MAX_LENGTH,
-      CLUB_FIELD_ERROR_MESSAGE.introduction
-    ),
-    meetingMethod: z.enum(['OFFLINE', 'ONLINE', 'BOTH']),
-    sidoName: trimmedOrNull,
-    sigunguName: trimmedOrNull,
-    // 빈 칸은 NaN 으로 온다. 타입 오류로 두면 교차 규칙 문구가 함께 사라지므로 NaN 도 받아 refine 으로 거부한다
-    maxMemberCount: z
-      .union([z.number(), z.nan()])
-      .refine(
-        (value) => Number.isInteger(value) && value >= MIN_MEMBER_COUNT && value <= MAX_MEMBER_COUNT,
-        CLUB_FIELD_ERROR_MESSAGE.maxMemberCount
-      ),
+    ...basicInfoFields,
     joinApprovalEnabled: z.boolean(),
     joinQuestion: trimmedOrNull,
     chatEnabled: z.boolean(),
@@ -113,29 +138,38 @@ export const clubRegisterSchema = z
   })
   .superRefine((value, ctx) => {
     const isPublic = value.visibility === 'PUBLIC';
-    if (isPublic && (value.introduction === null || value.introduction.length < PUBLIC_INTRODUCTION_MIN_LENGTH)) {
-      ctx.addIssue({ code: 'custom', path: ['introduction'], message: CLUB_FIELD_ERROR_MESSAGE.introduction });
-    }
-    if (isPublic && value.meetingMethod !== 'ONLINE' && value.sidoName === null) {
-      ctx.addIssue({ code: 'custom', path: ['sidoName'], message: CLUB_FIELD_ERROR_MESSAGE.sidoName });
-    }
+    if (isPublic) addPublicClubIssues(value, ctx);
     if (isPublic && !value.joinApprovalEnabled) {
       ctx.addIssue({ code: 'custom', path: ['joinApprovalEnabled'] });
     }
-    if (value.joinApprovalEnabled && value.joinQuestion !== null && value.joinQuestion.length > JOIN_QUESTION_MAX_LENGTH) {
+    if (value.joinApprovalEnabled && !isJoinQuestionValid(value.joinQuestion)) {
       ctx.addIssue({ code: 'custom', path: ['joinQuestion'] });
     }
-    const { openChatUri } = value;
-    if (
-      !value.chatEnabled &&
-      openChatUri !== null &&
-      (!openChatUri.startsWith(OPEN_CHAT_URI_PREFIX) || openChatUri.length > OPEN_CHAT_URI_MAX_LENGTH)
-    ) {
+    if (!value.chatEnabled && !isOpenChatUriValid(value.openChatUri)) {
       ctx.addIssue({ code: 'custom', path: ['openChatUri'], message: CLUB_FIELD_ERROR_MESSAGE.openChatUri });
     }
   });
 
 export type ClubRegisterFormValues = z.infer<typeof clubRegisterSchema>;
+
+// 공개 모임에만 걸리는 소개·지역 규칙이 있어서 모임의 공개 여부를 받는다
+export const getBasicInfoSchema = (visibility: ClubVisibility) =>
+  z.object(basicInfoFields).superRefine((value, ctx) => {
+    if (visibility === 'PUBLIC') addPublicClubIssues(value, ctx);
+  });
+
+// 만들기와 같은 칸 이름(regularSchedule.*)으로 오류가 나와야 칸 문구를 함께 쓸 수 있어서 한 겹 감싼다
+export const regularScheduleUpdateSchema = z.object({ regularSchedule: regularScheduleSchema });
+
+export const openChatUriUpdateSchema = z.object({
+  openChatUri: trimmedOrNull.refine(isOpenChatUriValid, CLUB_FIELD_ERROR_MESSAGE.openChatUri),
+});
+
+export const joinSettingUpdateSchema = z
+  .object({ joinApprovalEnabled: z.boolean(), joinQuestion: trimmedOrNull })
+  .refine((value) => !value.joinApprovalEnabled || isJoinQuestionValid(value.joinQuestion), {
+    path: ['joinQuestion'],
+  });
 
 // 직접 입력 칸·안내문·장소는 입력 제한(maxLength)으로 먼저 막는다. 그래도 넘으면 서버 900004 가 저장 실패 토스트로 간다
 export const MANUAL_BOOK_TITLE_MAX_LENGTH = 100;

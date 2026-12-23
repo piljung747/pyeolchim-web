@@ -1,18 +1,13 @@
 import Image from 'next/image';
 
 import { Button } from '@/components/ui/button';
+import { CLUB_IMAGE_FIELD_TEXT } from '@/features/club';
 import { cn } from '@/lib/utils';
-import type { ClubImageFieldKey } from '@/services/club';
 
 import { CLUB_IMAGE_FIELD_KEY_LIST, CLUB_REGISTER_TEXT } from '../constants';
 import type { ClubImageFieldsProps } from '../types';
 
 const LABEL_ID = 'club-register-image-label';
-
-const FIELD_LABEL: Readonly<Record<ClubImageFieldKey, string>> = {
-  representativeImage: CLUB_REGISTER_TEXT.REPRESENTATIVE_IMAGE,
-  coverImage: CLUB_REGISTER_TEXT.COVER_IMAGE,
-};
 
 const styles = {
   root: 'flex flex-col gap-2',
@@ -45,7 +40,7 @@ export function ClubImageFields({ imageFields, errorMessage, disabled, onChangeC
               <div className={cn(styles.picture, isCover ? styles.coverPicture : styles.representativePicture)}>
                 <Image
                   src={previewUri}
-                  alt={FIELD_LABEL[fieldKey]}
+                  alt={CLUB_IMAGE_FIELD_TEXT[fieldKey]}
                   fill
                   sizes={isCover ? '200px' : '112px'}
                   unoptimized={previewUri.startsWith('blob:')}
@@ -57,7 +52,7 @@ export function ClubImageFields({ imageFields, errorMessage, disabled, onChangeC
                 variant="secondary"
                 size="sm"
                 disabled={disabled}
-                aria-label={`${FIELD_LABEL[fieldKey]} ${CLUB_REGISTER_TEXT.CHANGE_IMAGE}`}
+                aria-label={`${CLUB_IMAGE_FIELD_TEXT[fieldKey]} ${CLUB_REGISTER_TEXT.CHANGE_IMAGE}`}
                 className={styles.change}
                 onClick={() => onChangeClick(fieldKey)}
               >

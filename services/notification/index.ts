@@ -42,6 +42,9 @@ const NOTIFICATION_ROUTE: Readonly<
   CLUB_MEMBER: (clubId) => ROUTES.CLUB_MEMBERS(clubId),
   CLUB_HOME: (clubId) => ROUTES.CLUB_HOME(clubId),
   CLUB_INTRODUCTION: (clubId) => ROUTES.CLUB_INTRODUCTION(clubId),
+  CLUB_SEARCH: () => ROUTES.CLUB_SEARCH,
+  CLUB_SETTING: (clubId) => ROUTES.CLUB_SETTING(clubId),
+  MY_CLUB: () => ROUTES.MY_CLUBS,
   NONE: () => null,
 };
 

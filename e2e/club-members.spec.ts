@@ -55,6 +55,7 @@ const API_PATH = {
   CLUB_MEMBER_ROLE: /^\/v1\/clubs\/\d+\/members\/\d+\/role$/,
   LEADER_TRANSFER: /^\/v1\/clubs\/\d+\/members\/\d+\/transfer-leader$/,
   REMOVED_MEMBER_RELEASE: /^\/v1\/clubs\/\d+\/removed-members\/\d+\/release$/,
+  NOTIFICATION_READ: /^\/v1\/notifications\/\d+\/read$/,
   JOIN_REQUEST_APPROVE: /^\/v1\/clubs\/\d+\/join-requests\/\d+\/approve$/,
   JOIN_REQUEST_REJECT: /^\/v1\/clubs\/\d+\/join-requests\/\d+\/reject$/,
 } as const;
@@ -108,6 +109,7 @@ const TEXT = {
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
   MEMBERS_TAB: '모임원',
+  SETTING_TAB: '설정',
   ALL_MEMBERS: '모두 보기',
   ALL_MEMBERS_LABEL: '모임원 모두 보기',
   SEARCH: '찾기',
@@ -120,6 +122,8 @@ const TEXT = {
   KAKAO_SHARE_DESCRIPTION: (leaderNickname: string) => `${leaderNickname}님이 초대했어요`,
   NOTIFICATIONS: '알림',
   SUB_LEADER_ASSIGNED_NOTIFICATION: (clubName: string) => `${clubName} 부모임장이 됐어요`,
+  DANGER_SECTION: '위험 구역',
+  CLUB_CLOSE: '모임 끝내기',
   LEADER_TRANSFERRED_NOTIFICATION: (clubName: string) => `${clubName} 모임장을 넘겨받았어요`,
 } as const;
 
@@ -845,7 +849,7 @@ test('저장이 실패하면 그대로 두고 알린다', async ({ page, openOth
   await expect(removedMemberToggle(page)).toHaveAccessibleName(/내보낸 사람 1(?!\d)/);
 });
 
-// 모임 나가기가 아직 없어 화면을 연 뒤 API 로 내보낸다. 실패할 때마다 화면이 목록을 다시 받으므로 다음 대상은 그 목록이 온 뒤에 내보낸다
+// 화면을 연 뒤 API 로 내보낸다. 실패할 때마다 화면이 목록을 다시 받으므로 다음 대상은 그 목록이 온 뒤에 내보낸다
 test('그새 나간 모임원은 바꿀 수 없다', async ({ page, openOtherPage }, testInfo) => {
   const { leader, apiPage, clubId } = await prepareClub(page, openOtherPage, testInfo, [HANEUL, BADA, GUREUM]);
   await updateClubMemberRoleByApi(apiPage, leader, clubId, BADA, 'SUB_LEADER');
@@ -875,28 +879,48 @@ test('그새 나간 모임원은 바꿀 수 없다', async ({ page, openOtherPag
   await expect(roleBadge(page, LEADER_NICKNAME)).toHaveText(TEXT.LEADER);
 });
 
+// 모임원으로 모임 홈을 본 뒤에 역할이 바뀌고, 문서를 새로 열지 않고 종으로 간다. 새로 열면 옛 역할의 캐시가 비어 낡은 화면을 잡지 못한다
 test('역할 알림을 누르면 정한 화면으로 간다', async ({ page, openOtherPage }, testInfo) => {
   const setup = await prepareClub(await openOtherPage(), openOtherPage, testInfo, []);
   const { leader, apiPage, clubId } = setup;
   await joinThroughScreenSession(page, testInfo, setup, HANEUL);
-  await updateClubMemberRoleByApi(apiPage, leader, clubId, HANEUL, 'SUB_LEADER');
-  await transferLeaderByApi(apiPage, leader, clubId, HANEUL);
-  const openNotification = async (text: string) => {
-    await page.goto('/notifications');
-    await waitForHydration(page);
+  const tabs = page.getByRole('navigation', { name: TEXT.CLUB_TABS }).getByRole('link');
+  const memberTabList = [TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB];
+  const openClubHomeAsMember = async () => {
+    await openClubHome(page, clubId, API_CLUB_NAME);
+    await expect(tabs, '바뀌기 전의 역할로 그렸다').toHaveText(memberTabList);
+    await markDocument(page);
+  };
+  const openNotificationThroughBell = async (text: string) => {
+    await page.getByRole('banner').getByRole('link', { name: /^알림/ }).click();
     await expect(page.getByRole('heading', { name: TEXT.NOTIFICATIONS, level: 1 })).toBeVisible();
     const row = page.getByRole('main').getByRole('list').getByRole('listitem').filter({ hasText: text });
     await expect(row).toBeVisible();
-    await row.getByRole('link').click();
+    const read = await submitAndReadResponse(page, 'PUT', API_PATH.NOTIFICATION_READ, () =>
+      row.getByRole('link').click()
+    );
+    expect(read.status(), '읽음 표시 응답').toBe(200);
   };
 
-  await openNotification(TEXT.SUB_LEADER_ASSIGNED_NOTIFICATION(API_CLUB_NAME));
+  await openClubHomeAsMember();
+  await updateClubMemberRoleByApi(apiPage, leader, clubId, HANEUL, 'SUB_LEADER');
+  await openNotificationThroughBell(TEXT.SUB_LEADER_ASSIGNED_NOTIFICATION(API_CLUB_NAME));
   await expect(page).toHaveURL((url) => url.pathname === `/clubs/${clubId}`);
   await expect(page.getByRole('heading', { name: API_CLUB_NAME, level: 1 })).toBeVisible();
+  await expect(tabs, '새 역할로 그린다').toHaveText([...memberTabList, TEXT.SETTING_TAB]);
+  await expectSameDocument(page);
 
-  await openNotification(TEXT.LEADER_TRANSFERRED_NOTIFICATION(API_CLUB_NAME));
-  await expect(page).toHaveURL((url) => url.pathname === `/clubs/${clubId}/members`);
-  await expect(roleBadge(page, HANEUL)).toHaveText(TEXT.LEADER);
+  await updateClubMemberRoleByApi(apiPage, leader, clubId, HANEUL, 'MEMBER');
+  await openClubHomeAsMember();
+  await transferLeaderByApi(apiPage, leader, clubId, HANEUL);
+  await openNotificationThroughBell(TEXT.LEADER_TRANSFERRED_NOTIFICATION(API_CLUB_NAME));
+  await expect(page).toHaveURL((url) => url.pathname === `/clubs/${clubId}/settings`);
+  const dangerSection = page.getByRole('main').getByRole('region', { name: TEXT.DANGER_SECTION, exact: true });
+  await expect(
+    dangerSection.getByRole('button', { name: TEXT.CLUB_CLOSE, exact: true }),
+    '모임장에게만 있는 버튼이다'
+  ).toBeVisible();
+  await expectSameDocument(page);
 });
 
 test('모임 홈에서 모두 보기로 모임원 화면을 연다', async ({ page, openOtherPage }, testInfo) => {

@@ -15,7 +15,7 @@ import {
   useRegisterInviteCode,
 } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
-import { CLUB_ERROR_CODE, getErrorCode, toTmText, type InviteCodeResponse } from '@/services/club';
+import { CLUB_ERROR_CODE, getClubClosedMessage, getErrorCode, toTmText, type InviteCodeResponse } from '@/services/club';
 
 import { INVITE_CODE_MANAGE_DIALOG_TEXT } from '../constants';
 import type { InviteCodeManageDialogProps } from '../types';
@@ -66,7 +66,12 @@ const toUsedInfo = ({ useNickname, useDtm, registerNickname }: InviteCodeRespons
 const toEndedInfo = ({ inviteCodeStat, endDtm }: InviteCodeResponse): string =>
   joinInfo([inviteCodeStat === 'CANCELLED' ? INVITE_CODE_MANAGE_DIALOG_TEXT.CANCELLED : INVITE_CODE_MANAGE_DIALOG_TEXT.EXPIRED, toDtText(endDtm)]);
 
-export function InviteCodeManageDialog({ clubId, onClose }: InviteCodeManageDialogProps) {
+export function InviteCodeManageDialog({
+  clubId,
+  isClubClosed = false,
+  onClose,
+  onFocusReturn,
+}: InviteCodeManageDialogProps) {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const inviteCodes = useInviteCodes(clubId);
@@ -114,7 +119,7 @@ export function InviteCodeManageDialog({ clubId, onClose }: InviteCodeManageDial
           void inviteCodes.refetch();
           return;
         }
-        showToast({ message: COMMON_MESSAGE.REQ_FAILED });
+        showToast({ message: getClubClosedMessage(error) ?? COMMON_MESSAGE.REQ_FAILED });
       },
     });
 
@@ -138,10 +143,16 @@ export function InviteCodeManageDialog({ clubId, onClose }: InviteCodeManageDial
             void inviteCodes.refetch();
             return;
           }
-          showToast({ message: COMMON_MESSAGE.REQ_FAILED });
+          showToast({ message: getClubClosedMessage(error) ?? COMMON_MESSAGE.REQ_FAILED });
         },
       }
     );
+
+  const handleCloseAutoFocus = (event: Event) => {
+    if (onFocusReturn === undefined) return;
+    event.preventDefault();
+    onFocusReturn();
+  };
 
   const handleTabChange = (value: string) => {
     if (value === 'unused' || value === 'used' || value === 'ended') setTab(value);
@@ -152,27 +163,35 @@ export function InviteCodeManageDialog({ clubId, onClose }: InviteCodeManageDial
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className={styles.content}>
+      <DialogContent
+        className={styles.content}
+        onCloseAutoFocus={handleCloseAutoFocus}
+        {...(isClubClosed && { 'aria-describedby': undefined })}
+      >
         <DialogHeader closeLabel={INVITE_CODE_MANAGE_DIALOG_TEXT.CLOSE}>
           <DialogTitle>{INVITE_CODE_MANAGE_DIALOG_TEXT.TITLE}</DialogTitle>
         </DialogHeader>
-        <DialogDescription className={styles.description}>{INVITE_CODE_MANAGE_DIALOG_TEXT.DESCRIPTION}</DialogDescription>
-        <div className={styles.registerGroup}>
-          <div className={styles.registerRow}>
-            <Button
-              type="button"
-              disabled={isUnusedInviteCodeCountExceeded}
-              isPending={registerInviteCode.isPending}
-              onClick={handleInviteCodeRegister}
-            >
-              {INVITE_CODE_MANAGE_DIALOG_TEXT.INVITE_CODE_REGISTER}
-            </Button>
-            <p className={styles.guide}>{INVITE_CODE_MANAGE_DIALOG_TEXT.UNUSED_INVITE_CODE_COUNT(unusedInviteCodeCount, maxUnusedInviteCodeCount)}</p>
-          </div>
-          {isUnusedInviteCodeCountExceeded && (
-            <p className={styles.guide}>{INVITE_CODE_MANAGE_DIALOG_TEXT.UNUSED_INVITE_CODE_COUNT_EXCEEDED(maxUnusedInviteCodeCount)}</p>
-          )}
-        </div>
+        {!isClubClosed && (
+          <>
+            <DialogDescription className={styles.description}>{INVITE_CODE_MANAGE_DIALOG_TEXT.DESCRIPTION}</DialogDescription>
+            <div className={styles.registerGroup}>
+              <div className={styles.registerRow}>
+                <Button
+                  type="button"
+                  disabled={isUnusedInviteCodeCountExceeded}
+                  isPending={registerInviteCode.isPending}
+                  onClick={handleInviteCodeRegister}
+                >
+                  {INVITE_CODE_MANAGE_DIALOG_TEXT.INVITE_CODE_REGISTER}
+                </Button>
+                <p className={styles.guide}>{INVITE_CODE_MANAGE_DIALOG_TEXT.UNUSED_INVITE_CODE_COUNT(unusedInviteCodeCount, maxUnusedInviteCodeCount)}</p>
+              </div>
+              {isUnusedInviteCodeCountExceeded && (
+                <p className={styles.guide}>{INVITE_CODE_MANAGE_DIALOG_TEXT.UNUSED_INVITE_CODE_COUNT_EXCEEDED(maxUnusedInviteCodeCount)}</p>
+              )}
+            </div>
+          </>
+        )}
         <Tabs value={tab} onValueChange={handleTabChange} className={styles.tabs}>
           <TabsList>
             <TabsTrigger value="unused">{INVITE_CODE_MANAGE_DIALOG_TEXT.TAB_UNUSED}</TabsTrigger>
@@ -189,8 +208,8 @@ export function InviteCodeManageDialog({ clubId, onClose }: InviteCodeManageDial
                     key={inviteCode.inviteCodeId}
                     inviteCode={inviteCode.inviteCode}
                     info={toUnusedInfo(inviteCode)}
-                    onCopy={() => void copyInviteCode(inviteCode.inviteCode)}
-                    onCancel={() => handleInviteCodeCancel(inviteCode.inviteCodeId)}
+                    onCopy={isClubClosed ? undefined : () => void copyInviteCode(inviteCode.inviteCode)}
+                    onCancel={isClubClosed ? undefined : () => handleInviteCodeCancel(inviteCode.inviteCodeId)}
                     isCancelPending={isCancelPending(inviteCode.inviteCodeId)}
                   />
                 ))}

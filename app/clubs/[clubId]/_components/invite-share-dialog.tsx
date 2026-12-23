@@ -20,7 +20,7 @@ import {
   useRegisterInviteCode,
 } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
-import { CLUB_ERROR_CODE, getErrorCode, toClubImageProps } from '@/services/club';
+import { CLUB_ERROR_CODE, getClubClosedMessage, getErrorCode, toClubImageProps } from '@/services/club';
 import { sendKakaoShare } from '@/shared/lib/kakao/kakao-share';
 
 import { INVITE_SHARE_DIALOG_TEXT } from '../constants';
@@ -91,7 +91,7 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
           void inviteCodes.refetch();
           return;
         }
-        showToast({ message: COMMON_MESSAGE.REQ_FAILED });
+        showToast({ message: getClubClosedMessage(error) ?? COMMON_MESSAGE.REQ_FAILED });
       },
     });
 

@@ -6,6 +6,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryKey,
 } from '@tanstack/react-query';
 
 import {
@@ -16,6 +17,7 @@ import {
   getMeetings,
   getMyMeetings,
   BOOK_SEARCH_QUERY_MIN_LENGTH,
+  isClubClosedError,
   isMeetingNotUpdatableError,
   registerMeeting,
   searchBooks,
@@ -31,6 +33,7 @@ import {
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
+import { useInvalidateQueryKeyList } from './use-club-member-queries';
 import { cancelPreviousFetches, clubHomeQueryOptions, type RefetchOptions } from './use-club-queries';
 
 const FIRST_PAGE = 1;
@@ -149,17 +152,31 @@ const useRemoveMeeting = (clubId: number, meetingId: number) => {
   return () => queryClient.removeQueries({ queryKey: queryKeys.club.meeting(clubId, meetingId), exact: true });
 };
 
+// 모임이나 회차 조회가 바뀌면 누른 자리가 사라져 mutate 에 준 실패 콜백이 불리지 않을 수 있으므로 기다리지 않는다
+const useRefetchOnClubClosed = (clubId: number, screenQueryKeyList: readonly QueryKey[] = []) => {
+  const invalidateQueryKeyList = useInvalidateQueryKeyList();
+  return (error: unknown): void => {
+    if (isClubClosedError(error)) void invalidateQueryKeyList([queryKeys.club.byId(clubId), ...screenQueryKeyList]);
+  };
+};
+
 export const useRegisterMeeting = (clubId: number) => {
   const invalidateAfterMeetingChange = useInvalidateAfterMeetingChange(clubId);
+  const refetchOnClubClosed = useRefetchOnClubClosed(clubId, [queryKeys.club.meetingForm(clubId)]);
   return useMutation({
     mutationFn: (body: MeetingRegisterRequest) => registerMeeting(clubId, body),
     onSuccess: invalidateAfterMeetingChange,
+    onError: refetchOnClubClosed,
   });
 };
 
 export const useUpdateMeeting = (clubId: number, meetingId: number) => {
   const invalidateAfterMeetingChange = useInvalidateAfterMeetingChange(clubId);
   const removeMeeting = useRemoveMeeting(clubId, meetingId);
+  const refetchOnClubClosed = useRefetchOnClubClosed(clubId, [
+    queryKeys.club.meetingForm(clubId),
+    queryKeys.club.meeting(clubId, meetingId),
+  ]);
   return useMutation({
     mutationFn: (body: MeetingUpdateRequest) => updateMeeting(clubId, meetingId, body),
     onSuccess: () => {
@@ -168,6 +185,7 @@ export const useUpdateMeeting = (clubId: number, meetingId: number) => {
     },
     onError: (error) => {
       if (isMeetingNotUpdatableError(error)) removeMeeting();
+      refetchOnClubClosed(error);
     },
   });
 };
@@ -175,6 +193,10 @@ export const useUpdateMeeting = (clubId: number, meetingId: number) => {
 export const useCancelMeeting = (clubId: number, meetingId: number) => {
   const invalidateAfterMeetingChange = useInvalidateAfterMeetingChange(clubId);
   const removeMeeting = useRemoveMeeting(clubId, meetingId);
+  const refetchOnClubClosed = useRefetchOnClubClosed(clubId, [
+    queryKeys.club.meetingForm(clubId),
+    queryKeys.club.meeting(clubId, meetingId),
+  ]);
   return useMutation({
     mutationFn: () => cancelMeeting(clubId, meetingId),
     onSuccess: () => {
@@ -183,6 +205,7 @@ export const useCancelMeeting = (clubId: number, meetingId: number) => {
     },
     onError: (error) => {
       if (isMeetingNotUpdatableError(error)) removeMeeting();
+      refetchOnClubClosed(error);
     },
   });
 };
@@ -204,6 +227,7 @@ export const useUpdateMyRsvp = (
   { onMutate, onSuccess, onError }: MyRsvpMutationOptions
 ) => {
   const queryClient = useQueryClient();
+  const refetchOnClubClosed = useRefetchOnClubClosed(clubId, [queryKeys.club.myClubs()]);
   const { queryKey: meetingKey } = meetingQueryOptions(clubId, meetingId);
   const { queryKey: clubHomeKey } = clubHomeQueryOptions(clubId);
   const { queryKey: myMeetingsKey } = myMeetingsQueryOptions();
@@ -237,13 +261,17 @@ export const useUpdateMyRsvp = (
       void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
       onSuccess?.(myRsvp);
     },
-    onError,
+    onError: (error) => {
+      refetchOnClubClosed(error);
+      return onError(error);
+    },
   });
 };
 
 // 행이 닫히기 전에 숫자와 승격 결과까지 맞추려고 상세를 다시 받은 뒤에 끝낸다. 그 조회가 실패해도 바꾼 응답과 요청 번호는 새 값이어야 해서 캐시를 먼저 바꾼다
 export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: MutationErrorHandler) => {
   const queryClient = useQueryClient();
+  const refetchOnClubClosed = useRefetchOnClubClosed(clubId);
   const { queryKey } = meetingQueryOptions(clubId, meetingId);
   return useMutation({
     mutationFn: ({ accountId, ...body }: RsvpUpdateRequest & { accountId: number }) =>
@@ -269,18 +297,25 @@ export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: 
       void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
       return queryClient.invalidateQueries({ queryKey });
     },
-    onError,
+    onError: (error) => {
+      refetchOnClubClosed(error);
+      return onError(error);
+    },
   });
 };
 
 export const useSendReminder = (clubId: number, meetingId: number, onError: MutationErrorHandler) => {
   const queryClient = useQueryClient();
+  const refetchOnClubClosed = useRefetchOnClubClosed(clubId);
   return useMutation({
     mutationFn: () => sendReminder(clubId, meetingId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
       return queryClient.invalidateQueries({ queryKey: queryKeys.club.meeting(clubId, meetingId) });
     },
-    onError,
+    onError: (error) => {
+      refetchOnClubClosed(error);
+      return onError(error);
+    },
   });
 };

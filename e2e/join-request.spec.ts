@@ -8,6 +8,7 @@ import {
   signupClubTestAccountThroughScreen,
   type ClubTestAccount,
 } from './helpers/club';
+import { closeClubByApi } from './helpers/club-setting';
 import { waitForHydration } from './helpers/hydration';
 import { isPostMatching, signupOtherUserThroughScreen, test } from './helpers/invite';
 import {
@@ -116,6 +117,7 @@ const TEXT = {
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
   MEMBERS_TAB: '모임원',
+  SETTING_TAB: '설정',
   CLUB_MEMBER_REQUIRED: '이 모임의 모임원만 볼 수 있어요',
   NOTIFICATIONS: '알림',
   JOIN_REQUEST_APPROVED_NOTIFICATION: (clubName: string) => `${clubName}에 함께하게 됐어요`,
@@ -147,7 +149,7 @@ let preparation: Preparation;
 test.skip(!isBackendLive(), BACKEND_SKIP_REASON);
 test.skip(!isMailpitConfigured(), MAILPIT_SKIP_REASON);
 
-// 시작된 한 번 모임은 시작 시각이 실제로 지나야 생겨 맨 앞에서 만들고, 이 모임장은 모임을 여덟 개 더 만들어 참여 상한 10개에 닿는 신청 상태 테스트만 쓴다
+// 시작된 한 번 모임은 시작 시각이 실제로 지나야 생겨 맨 앞에서 만들고, 이 모임장은 모임을 아홉 개 더 만들어 참여 상한 10개에 닿는 신청 상태 테스트만 쓴다
 test.beforeAll(async ({ browser }, testInfo) => {
   test.setTimeout(PREPARATION_TIMEOUT_MS);
   const openPage = async () => (await browser.newContext({ baseURL: testInfo.project.use.baseURL })).newPage();
@@ -455,15 +457,19 @@ test('신청 상태마다 버튼과 문구가 다르다', async ({ page, openOth
     meetingStat: 'RECORD_OPEN',
     dtm: startDtm,
   });
-  await openClubIntroduction(page, startedClubId, startedClubName);
-  await expectBlockedButton(box, TEXT.ENDED);
-  await expect(box.getByRole('link', { name: TEXT.SIMILAR_CLUB_SEARCH, exact: true })).toHaveAttribute('href', '/search');
-  await expect(box.getByText(TEXT.ENDED_GUIDE, { exact: true })).toBeVisible();
-  await expect(box.getByRole('button', { name: TEXT.SHARE, exact: true })).toHaveCount(0);
-  markPartUnjudged(
-    testInfo,
-    '끝난 모임 구간은 모임 종료(0017) 전이라 회차가 시작된 한 번 모임으로 대신 판정했고, 종료된 모임 자체는 미판정'
-  );
+  const closedClubName = '끝낸 공개 모임';
+  const closedClubId = await registerPublicClubByApi(apiPage, leader, { clubName: closedClubName, region });
+  await closeClubByApi(apiPage, leader, closedClubId);
+  for (const [clubId, clubName] of [
+    [startedClubId, startedClubName],
+    [closedClubId, closedClubName],
+  ] as const) {
+    await openClubIntroduction(page, clubId, clubName);
+    await expectBlockedButton(box, TEXT.ENDED);
+    await expect(box.getByRole('link', { name: TEXT.SIMILAR_CLUB_SEARCH, exact: true })).toHaveAttribute('href', '/search');
+    await expect(box.getByText(TEXT.ENDED_GUIDE, { exact: true })).toBeVisible();
+    await expect(box.getByRole('button', { name: TEXT.SHARE, exact: true })).toHaveCount(0);
+  }
 });
 
 test('그새 마감되면 팝업이 닫힌다', async ({ page, openOtherPage }, testInfo) => {
@@ -637,7 +643,12 @@ test('모임원 화면의 참여 신청은 모임 관리자에게만 보인다',
 
   await openClubHome(page, clubId, clubName);
   const tabs = page.getByRole('navigation', { name: TEXT.CLUB_TABS });
-  await expect(tabs.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB]);
+  await expect(tabs.getByRole('link')).toHaveText([
+    TEXT.CLUB_HOME_TAB,
+    TEXT.MEETINGS_TAB,
+    TEXT.MEMBERS_TAB,
+    TEXT.SETTING_TAB,
+  ]);
   const membersTab = tabs.getByRole('link', { name: TEXT.MEMBERS_TAB, exact: true });
   await membersTab.click();
   await expect(page).toHaveURL((url) => url.pathname === `/clubs/${clubId}/members`);

@@ -23,6 +23,7 @@ const styles = {
 export function ClubMembersView({
   titleRef,
   myMemberRole,
+  isClubClosed,
   memberCount,
   clubMembers,
   isClubMembersFailed,
@@ -69,6 +70,7 @@ export function ClubMembersView({
         titleId={titleId}
         memberList={clubMembers.memberList}
         myMemberRole={myMemberRole}
+        isClubClosed={isClubClosed}
         processingAccountId={processingAccountId}
         onMenuActionSelect={onMenuActionSelect}
       />
@@ -81,6 +83,7 @@ export function ClubMembersView({
     return (
       <RemovedMemberSection
         removedMemberList={removedMemberList}
+        isClubClosed={isClubClosed}
         releasingRemovedMemberId={releasingRemovedMemberId}
         onRelease={onRelease}
       />
@@ -96,13 +99,13 @@ export function ClubMembersView({
               ? CLUB_MEMBERS_TEXT.MEMBER_COUNT(memberCount, null)
               : CLUB_MEMBERS_TEXT.MEMBER_COUNT(clubMembers.memberList.length, clubMembers.maxMemberCount)}
           </h2>
-          {isManager && (
+          {isManager && !isClubClosed && (
             <Button type="button" variant="secondary" size="sm" className={styles.invite} onClick={onInviteClick}>
               {CLUB_MEMBERS_TEXT.INVITE}
             </Button>
           )}
         </div>
-        {isManager && renderJoinRequests()}
+        {isManager && !isClubClosed && renderJoinRequests()}
       </div>
       {renderClubMembers()}
       {isManager && renderRemovedMembers()}

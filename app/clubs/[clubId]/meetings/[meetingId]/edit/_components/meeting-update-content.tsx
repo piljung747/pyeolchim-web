@@ -16,6 +16,8 @@ import {
 } from '@/hooks/queries/club/use-meeting-queries';
 import { isUnauthorizedError } from '@/services/auth';
 import {
+  getClubClosedMessage,
+  isClubClosedError,
   isClubManager,
   isClubMemberRequiredError,
   isForbiddenError,
@@ -121,8 +123,9 @@ export function MeetingUpdateContent({ clubId, meetingId }: MeetingUpdateContent
           void club.refetch();
           return;
         }
-        // 알럿을 닫지 않아 같은 자리에서 바로 다시 누를 수 있다
-        showToast({ message: MEETING_UPDATE_TEXT.MEETING_CANCEL_FAILED });
+        if (isClubClosedError(error)) setIsMeetingCancelAlertOpen(false);
+        // 그 밖의 실패는 알럿을 닫지 않아 같은 자리에서 바로 다시 누를 수 있다
+        showToast({ message: getClubClosedMessage(error) ?? MEETING_UPDATE_TEXT.MEETING_CANCEL_FAILED });
       },
     });
   };

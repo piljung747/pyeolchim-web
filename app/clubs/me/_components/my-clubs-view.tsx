@@ -41,6 +41,18 @@ const styles = {
   codeGuideText: 'text-label-16-regular text-text-secondary',
 };
 
+function MyClubCardList({ myClubList }: Pick<MyClubsViewProps, 'myClubList'>) {
+  return (
+    <ul className={styles.cardList}>
+      {myClubList.map((myClub) => (
+        <li key={myClub.clubId}>
+          <ClubCard myClub={myClub} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function MyClubsEmpty({
   title,
   description,
@@ -82,6 +94,8 @@ export function MyClubsView({
   onJoinRequestCancelClick,
 }: MyClubsViewProps) {
   const { participatingClubCount, maxParticipatingClubCount } = participation;
+  const participatingClubList = myClubList.filter(({ clubClosed }) => !clubClosed);
+  const closedClubList = myClubList.filter(({ clubClosed }) => clubClosed);
   const isClubRegisterDisabled = participatingClubCount >= maxParticipatingClubCount;
 
   return (
@@ -119,22 +133,18 @@ export function MyClubsView({
               )}
             </div>
             <TabsList>
-              <TabsTrigger value="participating">{MY_CLUBS_TEXT.TAB_PARTICIPATING(myClubList.length)}</TabsTrigger>
+              <TabsTrigger value="participating">
+                {MY_CLUBS_TEXT.TAB_PARTICIPATING(participatingClubList.length)}
+              </TabsTrigger>
               <TabsTrigger value="joinRequested">
                 {MY_CLUBS_TEXT.TAB_JOIN_REQUESTED(myJoinRequestList?.length ?? null)}
               </TabsTrigger>
-              <TabsTrigger value="ended">{MY_CLUBS_TEXT.TAB_ENDED(0)}</TabsTrigger>
+              <TabsTrigger value="ended">{MY_CLUBS_TEXT.TAB_ENDED(closedClubList.length)}</TabsTrigger>
             </TabsList>
           </div>
           <TabsContent value="participating">
-            {myClubList.length > 0 ? (
-              <ul className={styles.cardList}>
-                {myClubList.map((myClub) => (
-                  <li key={myClub.clubId}>
-                    <ClubCard myClub={myClub} />
-                  </li>
-                ))}
-              </ul>
+            {participatingClubList.length > 0 ? (
+              <MyClubCardList myClubList={participatingClubList} />
             ) : (
               <MyClubsEmpty
                 title={MY_CLUBS_TEXT.EMPTY_PARTICIPATING}
@@ -165,7 +175,11 @@ export function MyClubsView({
             {myJoinRequestList?.length === 0 && <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_JOIN_REQUESTED} />}
           </TabsContent>
           <TabsContent value="ended">
-            <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_ENDED} />
+            {closedClubList.length > 0 ? (
+              <MyClubCardList myClubList={closedClubList} />
+            ) : (
+              <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_ENDED} />
+            )}
           </TabsContent>
         </Tabs>
       </div>

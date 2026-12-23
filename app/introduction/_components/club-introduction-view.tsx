@@ -9,10 +9,10 @@ import {
   MEETING_METHOD_TEXT,
   RECRUIT_STAT_TEXT,
   toClubImageProps,
+  toEndTmText,
   toMeetingDtmText,
   toMemberNickname,
   toRegularScheduleText,
-  toTmText,
   type ClubIntroductionResponse,
 } from '@/services/club';
 
@@ -20,8 +20,6 @@ import { CLUB_INTRODUCTION_TEXT } from '../constants';
 import type { ClubIntroductionViewProps } from '../types';
 import { JoinRequestBox } from './join-request-box';
 import { ReadBookList } from './read-book-list';
-
-const TM_PERIOD_LENGTH = '오전 '.length;
 
 const styles = {
   // 두 단으로 놓을지는 화면 폭이 아니라 콘텐츠 폭(1100)으로 가른다
@@ -59,13 +57,6 @@ const styles = {
   nextMeetingBookTitle: 'text-label-18-bold break-keep wrap-break-word text-text-primary',
   nextMeetingBookAuthor: 'text-body-14-regular text-text-tertiary',
 } as const;
-
-const toEndTmText = (startTm: string, endTm: string): string => {
-  const startTmText = toTmText(startTm);
-  const endTmText = toTmText(endTm);
-  const isSamePeriod = startTmText.slice(0, TM_PERIOD_LENGTH) === endTmText.slice(0, TM_PERIOD_LENGTH);
-  return isSamePeriod ? endTmText.slice(TM_PERIOD_LENGTH) : endTmText;
-};
 
 // 다음 회차 응답에 끝 일시가 없어서 한 번 모임과 정기 일정 없는 정기 모임은 시작 시각까지만 보인다
 const toScheduleText = ({ regularSchedule, nextMeeting }: ClubIntroductionResponse): string | null => {

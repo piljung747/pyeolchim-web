@@ -45,6 +45,7 @@ export type RemovedMemberReleaseHandler = (
 export interface ClubMembersViewProps {
   titleRef: RefObject<HTMLHeadingElement | null>;
   myMemberRole: ClubMemberRole;
+  isClubClosed: boolean;
   memberCount: number;
   clubMembers: ClubMemberListResponse | null;
   isClubMembersFailed: boolean;
@@ -70,6 +71,7 @@ export interface ClubMemberTableProps {
   titleId: string;
   memberList: ClubMemberItemResponse[];
   myMemberRole: ClubMemberRole;
+  isClubClosed: boolean;
   processingAccountId: number | null;
   onMenuActionSelect: ClubMemberMenuActionSelectHandler;
 }
@@ -103,12 +105,14 @@ export interface ClubMemberAlertProps {
 
 export interface RemovedMemberSectionProps {
   removedMemberList: RemovedMemberResponse[];
+  isClubClosed: boolean;
   releasingRemovedMemberId: number | null;
   onRelease: RemovedMemberReleaseHandler;
 }
 
 export interface RemovedMemberRowProps {
   removedMember: RemovedMemberResponse;
+  isReleaseVisible: boolean;
   isReleasing: boolean;
   isReleaseDisabled: boolean;
   onRelease: RemovedMemberReleaseHandler;

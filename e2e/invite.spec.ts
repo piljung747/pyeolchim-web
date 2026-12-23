@@ -463,7 +463,7 @@ test.describe(() => {
     await memberPage.goto(share.inviteLinkPath);
     await expect(memberPage).toHaveURL((url) => url.pathname === `/clubs/${club.clubId}`);
     await expect(memberPage.getByRole('heading', { name: club.clubName, level: 1 })).toBeVisible();
-    await expect(memberPage.getByRole('main').getByText('모임원 2명', { exact: true })).toBeVisible();
+    await expect(memberPage.getByRole('main').getByText('모임원 2/2명 · 모임장 이투이', { exact: true })).toBeVisible();
     await expect(joinButton(memberPage)).toHaveCount(0);
   });
 

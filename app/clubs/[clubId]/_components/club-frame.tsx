@@ -11,6 +11,7 @@ import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
 import { clearInviteShareClubId, readInviteShareClubId } from '@/features/club';
 import { useClub } from '@/hooks/queries/club/use-club-queries';
+import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
 import { HOME_REFETCH_INTERVAL_MS, isClubManager, isClubNotFoundError } from '@/services/club';
 
@@ -23,6 +24,7 @@ import { InviteDialogs } from './invite-dialogs';
 
 const styles = {
   main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-10 md:pt-10 md:pb-30',
+  mainClubSetting: 'md:pb-20',
   mainClubHeaderMobileHidden: 'flex-1 bg-bg-page md:px-10 md:pt-10 md:pb-30',
   container: 'mx-auto w-full md:max-w-360',
   clubHeaderMobileHidden: 'max-md:hidden',
@@ -96,7 +98,9 @@ export function ClubFrame({
 
   if (isClubMemberRequired) return withMobileHeader(<NotFoundView title={CLUB_FRAME_TEXT.CLUB_MEMBER_REQUIRED} />);
 
-  const mainClassName = isClubHeaderMobileHidden ? styles.mainClubHeaderMobileHidden : styles.main;
+  const mainClassName = isClubHeaderMobileHidden
+    ? styles.mainClubHeaderMobileHidden
+    : cn(styles.main, selectedTab === 'settings' && styles.mainClubSetting);
   if (!club.data) {
     if (isClubHome && (club.isPending || isFailed)) {
       return (
@@ -120,11 +124,12 @@ export function ClubFrame({
     return withMobileHeader(<NotFoundView title={CLUB_FRAME_TEXT.CLUB_MANAGER_REQUIRED} />);
   }
 
+  const isInviteVisible = isManager && !club.data.clubClosed;
   const header = (
     <ClubHeader
       club={club.data}
       selectedTab={selectedTab}
-      onInviteClick={isManager ? openInviteShareDialog : undefined}
+      onInviteClick={isInviteVisible ? openInviteShareDialog : undefined}
     />
   );
 
@@ -132,12 +137,12 @@ export function ClubFrame({
     <>
       <main className={mainClassName}>
         <div className={styles.container}>
-          {isClubHome && <ClubCoverImage coverImage={club.data.coverImage} />}
+          {isClubHome && <ClubCoverImage club={club.data} />}
           {isClubHeaderMobileHidden ? <div className={styles.clubHeaderMobileHidden}>{header}</div> : header}
           {children(club.data, openInviteShareDialog)}
         </div>
       </main>
-      {isManager && (
+      {isInviteVisible && (
         <InviteDialogs
           clubId={clubId}
           isInviteShareDialogOpen={isInviteShareDialogOpen}

@@ -1,3 +1,4 @@
+import type { RegularScheduleFormState } from '@/features/club';
 import type {
   ClubFieldErrorKey,
   ClubFieldErrorMessages,
@@ -5,14 +6,12 @@ import type {
   ClubImageFieldKey,
   ClubType,
   ClubVisibility,
-  DayOfWeek,
   MeetingMethod,
   RegionResponse,
-  RepeatType,
 } from '@/services/club';
 
 // 칸에 보이는 그대로의 값이다. 요청 본문은 content 가 이 값으로 만든다
-export interface ClubRegisterFormState {
+export interface ClubRegisterFormState extends RegularScheduleFormState {
   clubType: ClubType;
   visibility: ClubVisibility;
   clubName: string;
@@ -27,12 +26,6 @@ export interface ClubRegisterFormState {
   // null 은 직접 바꾸지 않았다는 뜻이고 공개 여부의 기본값을 따른다
   chatEnabled: boolean | null;
   openChatUri: string;
-  repeatType: RepeatType | null;
-  dayOfWeek: DayOfWeek | null;
-  weekOfMonth: number | null;
-  startTm: string | null;
-  endTm: string | null;
-  defaultPlace: string;
 }
 
 export interface ClubImageFieldValue {
@@ -51,39 +44,6 @@ export interface ClubImageFieldsProps {
   onChangeClick: (fieldKey: ClubImageFieldKey) => void;
 }
 
-export interface RegularScheduleFieldsProps {
-  repeatType: RepeatType | null;
-  dayOfWeek: DayOfWeek | null;
-  weekOfMonth: number | null;
-  startTm: string | null;
-  endTm: string | null;
-  defaultPlace: string;
-  nextDtLabel: string | null;
-  errorMessage: string | undefined;
-  disabled: boolean;
-  onChange: (patch: Partial<ClubRegisterFormState>) => void;
-  onTouch: () => void;
-}
-
-export interface ClubImageDialogProps {
-  fieldKey: ClubImageFieldKey;
-  fieldValue: ClubImageFieldValue;
-  clubName: string;
-  isUploading: boolean;
-  onDefaultImageSave: (defaultImageId: number) => void;
-  onUploadSave: (file: Blob, filename: string) => void;
-  onUploadFail: () => void;
-  onClose: () => void;
-}
-
-export interface ImageCropAreaProps {
-  bitmap: ImageBitmap;
-  fieldKey: ClubImageFieldKey;
-  zoom: number;
-  offset: { x: number; y: number };
-  onOffsetChange: (offset: { x: number; y: number }) => void;
-}
-
 export interface ClubRegisterViewProps {
   form: ClubRegisterFormState;
   joinApprovalEnabled: boolean;
@@ -91,7 +51,7 @@ export interface ClubRegisterViewProps {
   fieldErrors: ClubFieldErrorMessages;
   regionList: readonly RegionResponse[];
   sigunguNameList: readonly string[];
-  nextDtLabel: string | null;
+  nextDtText: string | null;
   imageFields: ClubImageFieldValues;
   imageErrorMessage: string | null;
   isInputDisabled: boolean;

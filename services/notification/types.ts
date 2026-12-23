@@ -6,6 +6,9 @@ export type NotificationScreenType =
   | 'CLUB_MEMBER'
   | 'CLUB_HOME'
   | 'CLUB_INTRODUCTION'
+  | 'CLUB_SEARCH'
+  | 'CLUB_SETTING'
+  | 'MY_CLUB'
   | 'NONE';
 
 export interface NotificationResponse {

@@ -32,6 +32,7 @@ export interface E2eRegularSchedule {
   dayOfWeek: E2eDayOfWeek;
   startTm: string;
   endTm: string;
+  defaultPlace?: string;
 }
 
 export interface PublicClubInput {

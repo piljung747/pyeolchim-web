@@ -4,12 +4,12 @@ import type { MyRsvpMutationOptions } from '@/hooks/queries/club/use-meeting-que
 import type {
   ClubHomeMemberResponse,
   ClubHomeResponse,
-  ClubImage,
+  ClubMemberRole,
   ClubResponse,
   MyMeetingResponse,
 } from '@/services/club';
 
-export type ClubTab = 'home' | 'meetings' | 'members';
+export type ClubTab = 'home' | 'meetings' | 'members' | 'settings';
 
 export interface ClubHomeContentProps {
   clubId: number;
@@ -32,8 +32,16 @@ export interface ClubMemberSectionProps {
   memberList: ClubHomeMemberResponse[];
 }
 
+export interface RecentRecordSectionProps {
+  isClubClosed: boolean;
+}
+
+export interface ClubClosedBannerProps {
+  clubCloseDt: string | null;
+}
+
 export interface ClubCoverImageProps {
-  coverImage: ClubImage;
+  club: ClubResponse;
 }
 
 export interface ClubHeaderProps {
@@ -42,9 +50,32 @@ export interface ClubHeaderProps {
   onInviteClick?: () => void;
 }
 
+export interface ClubHeaderMenuProps {
+  clubId: number;
+}
+
 export interface ClubTabsProps {
   clubId: number;
   selectedTab: ClubTab;
+  myMemberRole: ClubMemberRole;
+}
+
+export interface ClubAlertFrameProps {
+  isOpen: boolean;
+  isPending: boolean;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  onClose: () => void;
+  onConfirm: () => void;
+  onFocusReturn: () => void;
+}
+
+export interface ClubLeaveAlertProps {
+  clubId: number;
+  isOpen: boolean;
+  onClose: () => void;
+  onFocusReturn: () => void;
 }
 
 export interface ClubFrameMobileHeaderProps {
@@ -55,7 +86,7 @@ export interface ClubFrameProps {
   clubId: number;
   // 기본은 회차다. 모임 홈('home')은 머리 위에 커버 이미지를 두고, 불러오는 중과 실패를 스피너·토스트가 아니라 본문 자리에 보인다
   selectedTab?: ClubTab;
-  // 만들기·수정 화면이 준다. 모임 관리자가 아니면 본문 대신 권한 없음 화면을 그린다
+  // 회차 만들기·수정과 모임 설정 화면이 준다. 모임 관리자가 아니면 본문 대신 권한 없음 화면을 그린다
   isClubManagerRequired?: boolean;
   // 회차 상세가 준다. 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 상세가 자기 상단 바를 그린다
   isClubHeaderMobileHidden?: boolean;
@@ -77,7 +108,11 @@ export interface InviteShareDialogProps {
 
 export interface InviteCodeManageDialogProps {
   clubId: number;
+  // 끝난 모임은 코드 기록만 볼 수 있다
+  isClubClosed?: boolean;
   onClose: () => void;
+  // 팝업이 닫힌 뒤에 불린다. 연 버튼으로 초점을 옮기는 화면만 준다
+  onFocusReturn?: () => void;
 }
 
 export interface InviteCodeRowProps {

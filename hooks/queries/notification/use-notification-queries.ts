@@ -6,6 +6,7 @@ import {
   useQuery,
   useQueryClient,
   type QueryClient,
+  type QueryKey,
 } from '@tanstack/react-query';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
@@ -16,6 +17,7 @@ import {
   getNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  type NotificationResponse,
 } from '@/services/notification';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
@@ -102,6 +104,30 @@ const invalidateNotifications = (queryClient: QueryClient) =>
     queryClient.invalidateQueries({ queryKey: queryKeys.notification.list() }),
     queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() }),
   ]);
+
+const getNotificationClickQueryKeyList = (clubId: number, meetingId: number | null): QueryKey[] => [
+  queryKeys.club.byId(clubId),
+  queryKeys.club.clubHome(clubId),
+  queryKeys.club.clubSetting(clubId),
+  queryKeys.club.clubMembers(clubId),
+  queryKeys.club.joinRequests(clubId),
+  queryKeys.club.introduction(clubId),
+  ...(meetingId === null ? [] : [queryKeys.club.meeting(clubId, meetingId)]),
+  queryKeys.club.searchRoot(),
+  queryKeys.club.myClubs(),
+  queryKeys.club.myParticipation(),
+];
+
+// 알림은 다른 사람이 바꾼 것을 알리므로 이동할 화면의 캐시는 바뀌기 전 값이다. 무효화만 하면 새 역할을 받기 전에 권한 없음 화면이 먼저 보여서 지운다
+export const useRemoveClubQueriesOnNotificationClick = () => {
+  const queryClient = useQueryClient();
+  return ({ clubId, meetingId }: Pick<NotificationResponse, 'clubId' | 'meetingId'>): void => {
+    if (clubId === null) return;
+    for (const queryKey of getNotificationClickQueryKeyList(clubId, meetingId)) {
+      queryClient.removeQueries({ queryKey, type: 'inactive' });
+    }
+  };
+};
 
 // 행을 누르면 응답을 기다리지 않고 이동하므로 캐시 처리를 mutate 콜백이 아니라 훅 옵션에 두어 화면을 떠난 뒤에도 돌게 하고, 실패는 이동한 화면이 대상 없음을 직접 그리므로 토스트 없이 다시 받기만 한다
 export const useMarkNotificationRead = () => {

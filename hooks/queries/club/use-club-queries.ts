@@ -27,6 +27,7 @@ import {
   getRecommendedClubs,
   getRegions,
   getRegularScheduleNextDts,
+  isClubClosedError,
   joinClubByInviteCode,
   joinClubByInviteLink,
   registerClub,
@@ -178,9 +179,11 @@ export const usePublicClubInvite = (inviteLinkToken: string, options: { enabled?
 export const useClubInvite = (inviteLinkToken: string, options: { enabled?: boolean } = {}) =>
   useQuery({ ...clubInviteQueryOptions(inviteLinkToken), enabled: options.enabled ?? true });
 
-export const useInviteLink = (clubId: number) => useQuery(inviteLinkQueryOptions(clubId));
+export const useInviteLink = (clubId: number, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...inviteLinkQueryOptions(clubId), enabled: options.enabled ?? true });
 
-export const useInviteCodes = (clubId: number) => useQuery(inviteCodesQueryOptions(clubId));
+export const useInviteCodes = (clubId: number, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...inviteCodesQueryOptions(clubId), enabled: options.enabled ?? true });
 
 export const useRegions = () => useQuery(regionsQueryOptions());
 
@@ -267,11 +270,21 @@ export const useJoinClubByInviteCode = () => {
   return useMutation({ mutationFn: joinClubByInviteCode, onSuccess: invalidateAfterJoin });
 };
 
+// 모임 조회를 다시 받으면 초대 팝업이 사라져 mutate 에 준 실패 콜백이 불리지 않을 수 있으므로 기다리지 않는다
+const refetchOnInviteCodeClubClosed = (queryClient: QueryClient, clubId: number): void => {
+  void queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.club.clubSetting(clubId) });
+};
+
 export const useRegisterInviteCode = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: registerInviteCode,
     onSuccess: (_data, clubId) => queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) }),
+    onError: (error, clubId) => {
+      if (isClubClosedError(error)) refetchOnInviteCodeClubClosed(queryClient, clubId);
+    },
   });
 };
 
@@ -287,6 +300,7 @@ export const useCancelInviteCode = () => {
     mutationFn: cancelInviteCode,
     onSuccess: (_data, { clubId }) => queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) }),
     onError: (error, { clubId }) => {
+      if (isClubClosedError(error)) return refetchOnInviteCodeClubClosed(queryClient, clubId);
       const code = getErrorCode(error);
       if (code === null || !INVITE_CODES_STALE_ERROR_CODE_LIST.includes(code)) return;
       return queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) });

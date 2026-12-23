@@ -14,7 +14,13 @@ const styles = {
   release: 'before:absolute before:inset-x-0 before:-inset-y-1.75',
 } as const;
 
-export function RemovedMemberRow({ removedMember, isReleasing, isReleaseDisabled, onRelease }: RemovedMemberRowProps) {
+export function RemovedMemberRow({
+  removedMember,
+  isReleaseVisible,
+  isReleasing,
+  isReleaseDisabled,
+  onRelease,
+}: RemovedMemberRowProps) {
   const nickname = toMemberNickname(removedMember.nickname);
 
   return (
@@ -27,18 +33,20 @@ export function RemovedMemberRow({ removedMember, isReleasing, isReleaseDisabled
           {REMOVED_MEMBER_SECTION_TEXT.REMOVE_DT(removedMember.removeDtm.slice(0, 10).replaceAll('-', '.'))}
         </p>
       </div>
-      <Button
-        type="button"
-        variant="secondary"
-        size="sm"
-        aria-label={REMOVED_MEMBER_SECTION_TEXT.RELEASE_LABEL(nickname)}
-        className={styles.release}
-        disabled={isReleaseDisabled}
-        isPending={isReleasing}
-        onClick={(event) => onRelease(removedMember, event)}
-      >
-        {REMOVED_MEMBER_SECTION_TEXT.RELEASE}
-      </Button>
+      {isReleaseVisible && (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          aria-label={REMOVED_MEMBER_SECTION_TEXT.RELEASE_LABEL(nickname)}
+          className={styles.release}
+          disabled={isReleaseDisabled}
+          isPending={isReleasing}
+          onClick={(event) => onRelease(removedMember, event)}
+        >
+          {REMOVED_MEMBER_SECTION_TEXT.RELEASE}
+        </Button>
+      )}
     </li>
   );
 }

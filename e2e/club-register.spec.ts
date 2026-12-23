@@ -34,6 +34,7 @@ const TEXT = {
   PARTICIPATING_CLUB_COUNT_EXCEEDED: '모임은 10개까지 참여할 수 있어요',
   INVITE_SHARE_DIALOG_TITLE: '단톡방에 초대 링크를 올려 주세요',
   INVITE_SHARE_LATER: '나중에 하기',
+  CLUB_HEADER_INFO: '모임원 1/20명 · 모임장 이투이',
 } as const;
 
 const SUCCESS_CODE = '000000';
@@ -144,7 +145,8 @@ async function expectClubHome(
   const main = field.main(page);
   await expect(main.getByRole('heading', { name: clubName, level: 1 })).toBeVisible();
   await expect(main.getByText(visibilityLabel, { exact: true })).toBeVisible();
-  await expect(main.getByText('모임원 1명', { exact: true })).toBeVisible();
+  await expect(main.getByText('정기', { exact: true })).toBeVisible();
+  await expect(main.getByText(TEXT.CLUB_HEADER_INFO, { exact: true })).toBeVisible();
   await expectClubImage(field.representativeImage(page), DEFAULT_IMAGE_SRC_PATTERN.representative, images.representative);
   await expectClubImage(field.coverImage(page), DEFAULT_IMAGE_SRC_PATTERN.cover, images.cover);
 }

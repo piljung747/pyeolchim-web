@@ -35,7 +35,7 @@ export function ClubCard(props: ClubCardProps) {
   const isJoinRequest = 'myJoinRequest' in props;
   const club = isJoinRequest ? props.myJoinRequest : props.myClub;
   const representative = toClubImageProps(club.representativeImage, 'representativeImage');
-  const pendingJoinRequestCount = isJoinRequest ? null : props.myClub.pendingJoinRequestCount;
+  const pendingJoinRequestCount = isJoinRequest || props.myClub.clubClosed ? null : props.myClub.pendingJoinRequestCount;
 
   return (
     <div className={styles.container}>

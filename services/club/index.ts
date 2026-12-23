@@ -7,6 +7,7 @@ import { addMinutesToDtm, getDayOfWeekIndex } from '@/shared/lib/kst-dtm';
 
 import {
   CLUB_API,
+  CLUB_CLOSED_MESSAGE,
   CLUB_ERROR_CODE,
   CLUB_ERROR_MESSAGE,
   JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST,
@@ -14,6 +15,7 @@ import {
   CLUB_MEMBER_ROLE_TEXT,
   DAY_OF_WEEK_TEXT,
   DEFAULT_IMAGE_SRC,
+  MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT_MESSAGE,
   MEETING_METHOD_TEXT,
   REPEAT_TYPE_TEXT,
   RSVP_OPTION_TEXT,
@@ -26,10 +28,13 @@ import {
 } from './constants';
 import { TIME_MINUTE_STEP } from './schema';
 import type {
+  BasicInfoUpdateRequest,
   BookSearchResponse,
+  ChatEnabledUpdateRequest,
   ClubHomeResponse,
   ClubImage,
   ClubImageFieldKey,
+  ClubImageUpdateRequest,
   ClubIntroductionResponse,
   ClubInviteResponse,
   ClubMemberItemResponse,
@@ -43,6 +48,7 @@ import type {
   ClubResponse,
   ClubSearchItemResponse,
   ClubSearchRequest,
+  ClubSettingResponse,
   ClubType,
   DayOfWeek,
   InviteCodeCancelParams,
@@ -53,6 +59,7 @@ import type {
   InviteLinkResponse,
   JoinRequestListResponse,
   JoinRequestRegisterRequest,
+  JoinSettingUpdateRequest,
   MeetingCountResponse,
   MeetingFormResponse,
   MeetingItemResponse,
@@ -64,16 +71,21 @@ import type {
   MyClubResponse,
   MyJoinRequestResponse,
   MyMeetingListResponse,
+  OpenChatUriUpdateRequest,
+  RecruitUpdateRequest,
   RegionResponse,
   RegularScheduleNextDtParams,
   RegularScheduleNextDtResponse,
+  RegularScheduleRequest,
   RegularScheduleResponse,
+  RegularScheduleSettingResponse,
   ReminderResponse,
   RemovedMemberResponse,
   RsvpOption,
   RsvpResponse,
   RsvpStat,
   RsvpUpdateRequest,
+  VisibilityUpdateRequest,
 } from './types';
 
 export * from './constants';
@@ -340,6 +352,68 @@ export const releaseRemovedMember = async (clubId: number, removedMemberId: numb
   await httpClient.post<ApiResponse<null>>(CLUB_API.REMOVED_MEMBER_RELEASE(clubId, removedMemberId));
 };
 
+export const getClubSetting = async (clubId: number): Promise<ClubSettingResponse> => {
+  const response = await httpClient.get<ApiResponse<ClubSettingResponse>>(CLUB_API.CLUB_SETTING(clubId));
+  return response.data;
+};
+
+export const updateBasicInfo = async (clubId: number, body: BasicInfoUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.BASIC_INFO(clubId), body);
+};
+
+export const updateVisibility = async (clubId: number, body: VisibilityUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.VISIBILITY(clubId), body);
+};
+
+export const updateRecruit = async (clubId: number, body: RecruitUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.RECRUIT(clubId), body);
+};
+
+export const updateChatEnabled = async (clubId: number, body: ChatEnabledUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.CHAT_ENABLED(clubId), body);
+};
+
+export const updateOpenChatUri = async (clubId: number, body: OpenChatUriUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.OPEN_CHAT_URI(clubId), body);
+};
+
+export const updateJoinSetting = async (clubId: number, body: JoinSettingUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.JOIN_SETTING(clubId), body);
+};
+
+export const updateRegularSchedule = async (clubId: number, body: RegularScheduleRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.REGULAR_SCHEDULE(clubId), body);
+};
+
+export const deleteRegularSchedule = async (clubId: number): Promise<void> => {
+  await httpClient.delete<ApiResponse<null>>(CLUB_API.REGULAR_SCHEDULE(clubId));
+};
+
+export const reissueInviteLink = async (clubId: number): Promise<InviteLinkResponse> => {
+  const response = await httpClient.post<ApiResponse<InviteLinkResponse>>(CLUB_API.INVITE_LINK_REISSUE(clubId));
+  return response.data;
+};
+
+export const updateRepresentativeImage = async (clubId: number, body: ClubImageUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.REPRESENTATIVE_IMAGE(clubId), body);
+};
+
+export const updateCoverImage = async (clubId: number, body: ClubImageUpdateRequest): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.COVER_IMAGE(clubId), body);
+};
+
+export const closeClub = async (clubId: number): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.CLUB_CLOSE(clubId));
+};
+
+export const deleteClub = async (clubId: number): Promise<void> => {
+  await httpClient.delete<ApiResponse<null>>(CLUB_API.DETAIL(clubId));
+};
+
+export const leaveMyClub = async (clubId: number): Promise<void> => {
+  await httpClient.delete<ApiResponse<null>>(CLUB_API.MY_CLUB_MEMBER(clubId));
+};
+
 // 올린 이미지는 공개 파일 주소라 Next 이미지 최적화를 거치지 않는다
 export const toClubImageProps = (
   image: ClubImage,
@@ -376,9 +450,41 @@ export const toRegularScheduleText = ({ repeatType, dayOfWeek, weekOfMonth, star
   return `${repeatText} ${DAY_OF_WEEK_TEXT[dayOfWeek]} ${toTmText(startTm)}`;
 };
 
+// 규칙이 같으면 서버가 저장된 기준 일을 지킨다. 시간과 장소는 기준 일을 바꾸지 않는다
+export const isSameRegularScheduleRule = (
+  a: RegularScheduleNextDtParams,
+  b: RegularScheduleNextDtParams
+): boolean => a.repeatType === b.repeatType && a.dayOfWeek === b.dayOfWeek && a.weekOfMonth === b.weekOfMonth;
+
+const TM_PERIOD_LENGTH = '오전 '.length;
+
+export const toEndTmText = (startTm: string, endTm: string): string => {
+  const startTmText = toTmText(startTm);
+  const endTmText = toTmText(endTm);
+  const isSamePeriod = startTmText.slice(0, TM_PERIOD_LENGTH) === endTmText.slice(0, TM_PERIOD_LENGTH);
+  return isSamePeriod ? endTmText.slice(TM_PERIOD_LENGTH) : endTmText;
+};
+
+export const toRegularScheduleSettingText = (regularSchedule: RegularScheduleSettingResponse): string => {
+  const { startTm, endTm, defaultPlace } = regularSchedule;
+  const scheduleText = `${toRegularScheduleText(regularSchedule)}~${toEndTmText(startTm, endTm)}`;
+  return defaultPlace === null ? scheduleText : `${scheduleText} · ${defaultPlace}`;
+};
+
+const HANGUL_SYLLABLE_FIRST_CODE = 0xac00;
+const HANGUL_SYLLABLE_LAST_CODE = 0xd7a3;
+const HANGUL_FINAL_CONSONANT_COUNT = 28;
+
+export const toClubNameWithObjectParticle = (clubName: string): string => {
+  const lastCode = clubName.charCodeAt(clubName.length - 1);
+  const isHangulSyllable = lastCode >= HANGUL_SYLLABLE_FIRST_CODE && lastCode <= HANGUL_SYLLABLE_LAST_CODE;
+  if (!isHangulSyllable) return `${clubName}을(를)`;
+  const hasFinalConsonant = (lastCode - HANGUL_SYLLABLE_FIRST_CODE) % HANGUL_FINAL_CONSONANT_COUNT !== 0;
+  return `${clubName}${hasFinalConsonant ? '을' : '를'}`;
+};
+
 // 회차 날짜는 모임 만들기의 다음 날짜 줄과 달리 괄호 앞을 띄우지 않는다('12월 23일(수)')
 const DAY_OF_WEEK_SHORT_TEXT_LIST = ['일', '월', '화', '수', '목', '금', '토'] as const;
-const TM_PERIOD_LENGTH = '오전 '.length;
 const MINUTES_PER_HOUR = 60;
 
 // 일시 문자열을 잘라 쓴다. Date 로 읽으면 브라우저 시간대에 따라 날짜가 밀린다
@@ -404,12 +510,8 @@ export const toDayOfWeekText = (dtm: string): string => DAY_OF_WEEK_TEXT[DAY_OF_
 export const toMeetingDtmText = (dtm: string): string =>
   `${toDtText(dtm, { hasDayOfWeek: true })} ${toTmText(dtm.slice(11, 16))}`;
 
-export const toMeetingDtmRangeText = (startDtm: string, endDtm: string): string => {
-  const startTmText = toTmText(startDtm.slice(11, 16));
-  const endTmText = toTmText(endDtm.slice(11, 16));
-  const isSamePeriod = startTmText.slice(0, TM_PERIOD_LENGTH) === endTmText.slice(0, TM_PERIOD_LENGTH);
-  return `${toMeetingDtmText(startDtm)} ~ ${isSamePeriod ? endTmText.slice(TM_PERIOD_LENGTH) : endTmText}`;
-};
+export const toMeetingDtmRangeText = (startDtm: string, endDtm: string): string =>
+  `${toMeetingDtmText(startDtm)} ~ ${toEndTmText(startDtm.slice(11, 16), endDtm.slice(11, 16))}`;
 
 // 정기 일정이 없는 정기 모임과 한 번 모임은 다음 회차 일시를 일정으로 보인다. 둘 다 없으면 지역만 남긴다
 export const toClubScheduleRegionText = ({
@@ -566,6 +668,21 @@ export const isRemovedMemberAlreadyReleasedError = (error: unknown): boolean =>
 export const isRemovedMemberJoinBlockedError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.REMOVED_MEMBER_JOIN_BLOCKED;
 
+export const isClubClosedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.CLUB_CLOSED;
+
+export const getClubClosedMessage = (error: unknown): string | null =>
+  isClubClosedError(error) ? CLUB_CLOSED_MESSAGE : null;
+
+export const isMaxMemberCountBelowOccupiedCountError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT;
+
+export const isMeetingNotEndedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_NOT_ENDED;
+
+export const isLeaderLeaveNotAllowedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.LEADER_LEAVE_NOT_ALLOWED;
+
 export const isJoinRequestRegisterRejectedError = (error: unknown): boolean =>
   error instanceof HttpError && JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST.includes(error.code);
 
@@ -606,6 +723,13 @@ export const getClubFieldErrorMessages = (error: unknown): ClubFieldErrorMessage
   }
   return messages;
 };
+
+// 하한은 모임마다 다른 수라 칸 이름으로 고르는 CLUB_FIELD_ERROR_MESSAGE 에 담지 못한다. 2~50명 규칙을 먼저 본 뒤에 부른다
+export const getMaxMemberCountBelowOccupiedCountMessage = (
+  maxMemberCount: number,
+  { clubType, occupiedCount }: Pick<ClubResponse, 'clubType'> & Pick<ClubSettingResponse, 'occupiedCount'>
+): string | null =>
+  maxMemberCount < occupiedCount ? MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT_MESSAGE[clubType](occupiedCount) : null;
 
 const MEETING_FIELD_ERROR_KEY_LIST: readonly string[] = [
   'bookTitle',

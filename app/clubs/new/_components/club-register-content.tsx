@@ -6,13 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
-import { saveInviteShareClubId } from '@/features/club';
 import {
-  useMyClubParticipation,
-  useRegions,
-  useRegisterClub,
-  useRegularScheduleNextDts,
-} from '@/hooks/queries/club/use-club-queries';
+  CLUB_IMAGE_DIALOG_TEXT,
+  CLUB_IMAGE_FIELD_RULE,
+  ClubImageDialog,
+  saveInviteShareClubId,
+  useRegularScheduleNextDtText,
+} from '@/features/club';
+import { useMyClubParticipation, useRegions, useRegisterClub } from '@/hooks/queries/club/use-club-queries';
 import { useUploadFile } from '@/hooks/queries/file/use-file-queries';
 import { useLeaveWarning } from '@/hooks/use-leave-warning';
 import { isUnauthorizedError } from '@/services/auth';
@@ -31,19 +32,12 @@ import {
   type ClubRegisterRequest,
 } from '@/services/club';
 
-import {
-  CLUB_IMAGE_FIELD_KEY_LIST,
-  CLUB_IMAGE_FIELD_RULE,
-  CLUB_REGISTER_TEXT,
-  DAY_OF_WEEK_OPTION_LIST,
-  INITIAL_CLUB_REGISTER_FORM,
-} from '../constants';
+import { CLUB_IMAGE_FIELD_KEY_LIST, CLUB_REGISTER_TEXT, INITIAL_CLUB_REGISTER_FORM } from '../constants';
 import type {
   ClubImageFieldValue,
   ClubImageFieldValues,
   ClubRegisterFormState,
 } from '../types';
-import { ClubImageDialog } from './club-image-dialog';
 import { ClubRegisterView } from './club-register-view';
 
 // 이유 한 줄은 화면 위에서부터 맞지 않은 첫 칸 하나를 고른다
@@ -83,13 +77,6 @@ const toDefaultImageFieldValue = (fieldKey: ClubImageFieldKey, defaultImageId: n
 });
 
 const isBlobUri = (uri: string) => uri.startsWith('blob:');
-
-// 날짜만 다루므로 UTC 로 읽어 실행 환경의 시간대에 따라 요일이 밀리지 않게 한다
-const formatNextDt = (nextDt: string): string => {
-  const [year, month, day] = nextDt.split('-').map(Number);
-  const weekdayIndex = (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
-  return CLUB_REGISTER_TEXT.NEXT_DT(month, day, DAY_OF_WEEK_OPTION_LIST[weekdayIndex].shortLabel);
-};
 
 export function ClubRegisterContent() {
   const router = useRouter();
@@ -208,20 +195,10 @@ export function ClubRegisterContent() {
     if (message !== undefined) visibleFieldErrors[key] = message;
   }
 
-  const nextDtParams =
-    isRegularScheduleVisible &&
-    form.repeatType !== null &&
-    form.dayOfWeek !== null &&
-    (!isMonthly || form.weekOfMonth !== null)
-      ? { repeatType: form.repeatType, dayOfWeek: form.dayOfWeek, weekOfMonth: isMonthly ? form.weekOfMonth : null }
-      : null;
-  const nextDts = useRegularScheduleNextDts(nextDtParams);
-  const isScheduleComplete =
-    nextDtParams !== null && form.startTm !== null && form.endTm !== null && formFieldErrors.regularSchedule === undefined;
-  const nextDtLabel =
-    isScheduleComplete && nextDts.data
-      ? `${CLUB_REGISTER_TEXT.NEXT_DT_LABEL} ${nextDts.data.nextDtList.map(formatNextDt).join(' · ')}`
-      : null;
+  const nextDtText = useRegularScheduleNextDtText(
+    isRegularScheduleVisible ? form : null,
+    formFieldErrors.regularSchedule !== undefined
+  );
 
   const isUnknownResult = unknownResultClubReq !== null;
   const isSubmitting = registerMutation.isPending || registerMutation.isSuccess;
@@ -263,7 +240,7 @@ export function ClubRegisterContent() {
       const field = imageFields[fieldKey];
       if (field.value.fileId !== null) replaceImageField(fieldKey, toDefaultImageFieldValue(fieldKey, field.lastDefaultImageId));
     }
-    setImageErrorMessage(CLUB_REGISTER_TEXT.IMAGE_UPLOAD_FAILED);
+    setImageErrorMessage(CLUB_IMAGE_DIALOG_TEXT.IMAGE_UPLOAD_FAILED);
   };
 
   const handleRegisterError = (error: unknown, body: ClubRegisterRequest) => {
@@ -337,7 +314,7 @@ export function ClubRegisterContent() {
   };
 
   const handleUploadFail = () => {
-    setImageErrorMessage(CLUB_REGISTER_TEXT.IMAGE_UPLOAD_FAILED);
+    setImageErrorMessage(CLUB_IMAGE_DIALOG_TEXT.IMAGE_UPLOAD_FAILED);
     setOpenedImageField(null);
   };
 
@@ -374,7 +351,7 @@ export function ClubRegisterContent() {
         fieldErrors={visibleFieldErrors}
         regionList={regionList}
         sigunguNameList={sigunguNameList}
-        nextDtLabel={nextDtLabel}
+        nextDtText={nextDtText}
         imageFields={imageFields}
         imageErrorMessage={imageErrorMessage}
         isInputDisabled={isInputDisabled}
@@ -390,9 +367,10 @@ export function ClubRegisterContent() {
         <ClubImageDialog
           key={openedImageField}
           fieldKey={openedImageField}
-          fieldValue={imageFields[openedImageField]}
+          clubImage={imageFields[openedImageField].value}
+          previewUri={imageFields[openedImageField].previewUri}
           clubName={form.clubName}
-          isUploading={uploadMutation.isPending}
+          isSaving={uploadMutation.isPending}
           onDefaultImageSave={handleDefaultImageSave}
           onUploadSave={handleUploadSave}
           onUploadFail={handleUploadFail}

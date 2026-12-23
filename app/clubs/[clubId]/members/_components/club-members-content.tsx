@@ -21,6 +21,8 @@ import {
 import { isFocusLost, useReturnFocus } from '@/hooks/use-return-focus';
 import { isUnauthorizedError } from '@/services/auth';
 import {
+  getClubClosedMessage,
+  isClubClosedError,
   isClubManager,
   isClubMemberAlreadyLeftError,
   isClubMemberCountExceededError,
@@ -64,13 +66,15 @@ export function ClubMembersContent({ clubId }: ClubMembersContentProps) {
   const { showToast } = useToast();
   const { data: club, refetch: refetchClub } = useClub(clubId);
   const isManager = club !== undefined && isClubManager(club.myMemberRole);
+  // 끝난 모임에는 기다리는 신청이 남지 않고 새 신청도 받지 않는다
+  const isJoinRequestReceivable = isManager && !club.clubClosed;
   // ClubFrame 콜백은 모임 조회가 온 뒤에야 불리므로, 콜백 안에서만 읽으면 TanStack 이 속성을 추적하지 않아 먼저 온 응답이 그려지지 않는다
   const { data: clubMembers, error: clubMembersError, refetch: refetchClubMembers } = useClubMembers(clubId);
   const {
     data: joinRequests,
     error: joinRequestsError,
     refetch: refetchJoinRequests,
-  } = useJoinRequests(clubId, { enabled: isManager });
+  } = useJoinRequests(clubId, { enabled: isJoinRequestReceivable });
   const {
     data: removedMemberList,
     error: removedMembersError,
@@ -78,7 +82,7 @@ export function ClubMembersContent({ clubId }: ClubMembersContentProps) {
   } = useRemovedMembers(clubId, { enabled: isManager });
   // 신청 목록 응답에는 신청 질문이 없어서 모임 소개 조회에서 읽는다
   const { data: clubIntroduction, isPending: isClubIntroductionPending } = useClubIntroduction(clubId, {
-    enabled: isManager,
+    enabled: isJoinRequestReceivable,
   });
   const approveMutation = useApproveJoinRequest(clubId);
   const rejectMutation = useRejectJoinRequest(clubId);
@@ -182,7 +186,7 @@ export function ClubMembersContent({ clubId }: ClubMembersContentProps) {
           showToast({
             message: isClubMemberNotFoundError(error)
               ? CLUB_MEMBERS_TEXT.CLUB_MEMBER_NOT_FOUND
-              : COMMON_MESSAGE.REQ_FAILED,
+              : (getClubClosedMessage(error) ?? COMMON_MESSAGE.REQ_FAILED),
           });
         },
         onSettled: () => {
@@ -250,9 +254,9 @@ export function ClubMembersContent({ clubId }: ClubMembersContentProps) {
           showToast({ message: CLUB_MEMBER_REMOVE_ALERT_TEXT.ALREADY_LEFT });
           return;
         }
-        // 내 역할이 바뀌었거나 모임에서 빠져서 다시 눌러도 내보낼 수 없다
-        if (isMyMemberRoleChangedError(error)) closeAlert();
-        showToast({ message: COMMON_MESSAGE.REQ_FAILED });
+        // 내 역할이 바뀌었거나 모임에서 빠졌거나 모임이 끝나서 다시 눌러도 내보낼 수 없다
+        if (isMyMemberRoleChangedError(error) || isClubClosedError(error)) closeAlert();
+        showToast({ message: getClubClosedMessage(error) ?? COMMON_MESSAGE.REQ_FAILED });
       },
       onSettled: () => {
         isMemberRequestStartedRef.current = false;
@@ -274,7 +278,7 @@ export function ClubMembersContent({ clubId }: ClubMembersContentProps) {
         showToast({
           message: isRemovedMemberAlreadyReleasedError(error)
             ? REMOVED_MEMBER_SECTION_TEXT.ALREADY_RELEASED
-            : COMMON_MESSAGE.REQ_FAILED,
+            : (getClubClosedMessage(error) ?? COMMON_MESSAGE.REQ_FAILED),
         });
       },
       onSettled: () => {
@@ -290,10 +294,11 @@ export function ClubMembersContent({ clubId }: ClubMembersContentProps) {
   return (
     <>
       <ClubFrame clubId={clubId} selectedTab="members">
-        {({ myMemberRole, memberCount }, openInviteShareDialog) => (
+        {({ myMemberRole, memberCount, clubClosed }, openInviteShareDialog) => (
           <ClubMembersView
             titleRef={titleRef}
             myMemberRole={myMemberRole}
+            isClubClosed={clubClosed}
             memberCount={memberCount}
             clubMembers={clubMembers ?? null}
             isClubMembersFailed={isFailed(clubMembers, clubMembersError)}

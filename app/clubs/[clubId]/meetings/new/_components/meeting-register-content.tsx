@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useToast } from '@/components/common/toast/use-toast';
@@ -19,9 +20,11 @@ import { MEETING_REGISTER_TEXT } from '../constants';
 import type { MeetingRegisterContentProps } from '../types';
 
 export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) {
+  const router = useRouter();
   const club = useClub(clubId);
   const isManager = club.data !== undefined && isClubManager(club.data.myMemberRole);
-  const meetingForm = useMeetingForm(clubId, { enabled: isManager });
+  const isClubClosed = isManager && club.data.clubClosed;
+  const meetingForm = useMeetingForm(clubId, { enabled: isManager && !isClubClosed });
   const registerMutation = useRegisterMeeting(clubId);
   const { showToast } = useToast();
   // 화면을 열 때 한 번 만든다. 결과를 모르는 요청을 다시 낼 때 같은 번호를 실어야 서버가 한 번만 만든다
@@ -41,6 +44,11 @@ export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) 
     if (failedDtm > 0) showToast({ message: COMMON_MESSAGE.REQ_FAILED });
   }, [failedDtm, showToast]);
 
+  useEffect(() => {
+    if (isClubClosed) router.replace(ROUTES.CLUB_HOME(clubId));
+  }, [isClubClosed, clubId, router]);
+
+  if (isClubClosed) return null;
   // 모임 조회 뒤에 역할이 바뀌었으면 입력 화면 정보 조회가 먼저 거부를 알린다
   if (isClubMemberRequired) return <NotFoundView title={CLUB_FRAME_TEXT.CLUB_MEMBER_REQUIRED} />;
   if (isForbidden) return <NotFoundView title={CLUB_FRAME_TEXT.CLUB_MANAGER_REQUIRED} />;
