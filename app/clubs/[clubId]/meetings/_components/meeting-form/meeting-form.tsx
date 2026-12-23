@@ -16,9 +16,11 @@ import {
   getMeetingFieldErrorMessages,
   getMeetingSchema,
   isBadRequestError,
+  isClubClosedError,
   isClubMemberRequiredError,
   isForbiddenError,
   isMeetingNotFoundError,
+  isMeetingNotPreparingError,
   isMeetingNotUpdatableError,
   isUnknownResultError,
   type BookItemResponse,
@@ -99,6 +101,9 @@ const toMeetingFormValues = (form: MeetingFormState, clubType: ClubType): Meetin
   };
 };
 
+const findMyAccountId = ({ presenterCandidateList }: MeetingFormResponse): number | null =>
+  presenterCandidateList.find(({ myself }) => myself)?.accountId ?? null;
+
 export const toMeetingRegisterFormState = (meetingForm: MeetingFormResponse, now: string): MeetingFormState => {
   const start = splitDtm(meetingForm.startDtm);
   const rsvpDeadline = splitDtm(
@@ -116,7 +121,7 @@ export const toMeetingRegisterFormState = (meetingForm: MeetingFormResponse, now
     isMaxAttendeeCountUnlimited: true,
     rsvpDeadlineDt: rsvpDeadline.dt,
     rsvpDeadlineTm: rsvpDeadline.tm,
-    presenterAccountId: meetingForm.presenterCandidateList.find(({ myself }) => myself)?.accountId ?? null,
+    presenterAccountId: findMyAccountId(meetingForm),
     notice: '',
   };
 };
@@ -127,14 +132,17 @@ export const toMeetingUpdateFormState = (meeting: MeetingResponse, clubType: Clu
   const rsvpDeadline = splitDtm(meeting.rsvpDeadlineDtm);
   const hasMaxAttendeeCount = clubType === 'REGULAR' && meeting.maxAttendeeCount !== null;
   return {
-    book: {
-      bookTitle: meeting.bookTitle,
-      bookAuthor: meeting.bookAuthor,
-      bookIsbn: meeting.bookIsbn,
-      bookCoverUri: meeting.bookCoverUri,
-      publisherName: null,
-      publishYear: null,
-    },
+    book:
+      meeting.bookTitle === null
+        ? null
+        : {
+            bookTitle: meeting.bookTitle,
+            bookAuthor: meeting.bookAuthor,
+            bookIsbn: meeting.bookIsbn,
+            bookCoverUri: meeting.bookCoverUri,
+            publisherName: null,
+            publishYear: null,
+          },
     dt: start.dt,
     startTm: start.tm,
     endTm: splitDtm(meeting.endDtm).tm,
@@ -150,8 +158,18 @@ export const toMeetingUpdateFormState = (meeting: MeetingResponse, clubType: Clu
   };
 };
 
+// 준비 중 회차에는 발제자가 없어 화면을 연 모임 관리자로 채운다
+export const toMeetingOpenRsvpFormState = (
+  meeting: MeetingResponse,
+  meetingForm: MeetingFormResponse
+): MeetingFormState => ({
+  ...toMeetingUpdateFormState(meeting, meetingForm.clubType),
+  presenterAccountId: findMyAccountId(meetingForm),
+});
+
+// 책이 없는 회차는 준비 중뿐이고 수정 화면은 준비 중 회차를 열지 않으므로, 빈 제목은 타입만 맞춘다
 const toMeetingUpdateRequest = (meeting: MeetingResponse, clubType: ClubType): MeetingUpdateRequest => ({
-  bookTitle: meeting.bookTitle,
+  bookTitle: meeting.bookTitle ?? '',
   bookAuthor: meeting.bookAuthor,
   bookIsbn: meeting.bookIsbn,
   startDtm: meeting.startDtm,
@@ -189,10 +207,11 @@ export function MeetingForm(props: MeetingFormProps) {
   // 만들기 성공 뒤 무효화로 다음 회차 번호가 먼저 바뀌어 이동 직전 제목이 깜빡이지 않게 처음 제목을 쓴다
   const [title] = useState(props.title);
   const [form, setForm] = useState(initial);
-  // 만들기 화면이 채운 응답 마감 기본값이 이미 지났으면 처음부터 칸 문구를 보인다
-  const [touched, setTouched] = useState<Partial<Record<MeetingFieldErrorKey, true>>>(() =>
-    props.variant === 'register' && initial.rsvpDeadlineDt !== null ? { rsvpDeadlineDtm: true } : {}
-  );
+  // 사람이 고르지 않은 기본값이 이미 맞지 않으면(지난 응답 마감, 모임 정원보다 큰 직전 회차의 정원) 처음부터 칸 문구를 보인다
+  const [touched, setTouched] = useState<Partial<Record<MeetingFieldErrorKey, true>>>(() => ({
+    ...(props.variant !== 'update' && initial.rsvpDeadlineDt !== null && { rsvpDeadlineDtm: true }),
+    ...(props.variant === 'openRsvp' && !initial.isMaxAttendeeCountUnlimited && { maxAttendeeCount: true }),
+  }));
   const [serverFieldErrors, setServerFieldErrors] = useState<MeetingFieldErrorMessages>({});
   const [isBookSearchDialogOpen, setIsBookSearchDialogOpen] = useState(false);
   const [unknownResultMeetingReq, setUnknownResultMeetingReq] = useState<UnknownResultMeetingReq | null>(null);
@@ -227,20 +246,32 @@ export function MeetingForm(props: MeetingFormProps) {
     if (message !== undefined) visibleFieldErrors[key] = message;
   }
 
+  // 예정 회차 목록에는 지금 준비하는 회차도 들어 있다
+  const ownMeetingId = props.variant === 'openRsvp' ? props.meetingId : null;
   const sameTmMeetingNo =
-    props.variant === 'register' && values.startDtm !== null
-      ? (meetingForm.upcomingMeetingList.find(({ startDtm }) => startDtm === values.startDtm)?.meetingNo ?? null)
+    props.variant !== 'update' && values.startDtm !== null
+      ? (meetingForm.upcomingMeetingList.find(
+          ({ meetingId, startDtm }) => meetingId !== ownMeetingId && startDtm === values.startDtm
+        )?.meetingNo ?? null)
       : null;
 
-  const mutation = props.variant === 'register' ? props.registerMutation : props.updateMutation;
+  const mutation =
+    props.variant === 'update'
+      ? props.updateMutation
+      : props.variant === 'register'
+        ? props.registerMutation
+        : props.openRsvpMutation;
   const isSubmitting = mutation.isPending || mutation.isSuccess;
   const isUnknownResult = unknownResultMeetingReq !== null;
   const isInputDisabled = isSubmitting || isUnknownResult;
-  const submitReason = isUnknownResult
-    ? null
-    : (FIELD_ERROR_KEY_ORDER.map((key) => formFieldErrors[key]).find((message) => message !== undefined) ?? null);
+  const invalidFieldReason =
+    props.variant === 'openRsvp' && form.book === null
+      ? MEETING_FORM_TEXT.OPEN_RSVP_BOOK_REQUIRED
+      : (FIELD_ERROR_KEY_ORDER.map((key) => formFieldErrors[key]).find((message) => message !== undefined) ?? null);
+  const submitReason = isUnknownResult ? null : invalidFieldReason;
 
-  const { disableLeaveWarning } = useLeaveWarning(isMeetingFormStateChanged(form, initial));
+  const isLeaveWarningDisabled = props.variant === 'openRsvp' && props.isLeaveWarningDisabled;
+  const { disableLeaveWarning } = useLeaveWarning(!isLeaveWarningDisabled && isMeetingFormStateChanged(form, initial));
 
   const hideUnknownResultToast = () => {
     if (unknownResultToastIdRef.current === null) return;
@@ -267,8 +298,9 @@ export function MeetingForm(props: MeetingFormProps) {
   };
 
   const submitRegister = (body: MeetingRegisterRequest, isFirstOneTimeMeeting: boolean) => {
-    if (props.variant !== 'register') return;
-    props.registerMutation.mutate(body, {
+    if (props.variant === 'update') return;
+    const registerMutation = props.variant === 'register' ? props.registerMutation : props.openRsvpMutation;
+    registerMutation.mutate(body, {
       onSuccess: ({ meetingId }) => {
         disableLeaveWarning();
         hideUnknownResultToast();
@@ -291,6 +323,11 @@ export function MeetingForm(props: MeetingFormProps) {
         if (getErrorCode(error) === CLUB_ERROR_CODE.ONE_TIME_CLUB_MEETING_ALREADY_EXISTS) {
           showToast({ message: MEETING_FORM_TEXT.ONE_TIME_CLUB_MEETING_ALREADY_EXISTS });
           return;
+        }
+        if (props.variant === 'openRsvp') {
+          if (isMeetingNotFoundError(error)) return props.onMeetingNotFound();
+          if (isMeetingNotPreparingError(error)) return props.onMeetingNotPreparing();
+          if (isClubClosedError(error)) return props.onClubClosed();
         }
         handleSaveError(error, body);
       },
@@ -342,13 +379,13 @@ export function MeetingForm(props: MeetingFormProps) {
   const handleFieldTouch = (fieldKey: MeetingFieldErrorKey) =>
     setTouched((current) => (current[fieldKey] ? current : { ...current, [fieldKey]: true }));
 
-  // 만들기 화면은 날짜나 시작을 바꿀 때마다 응답 마감 기본값을 다시 채운다. 수정 화면은 바꾸지 않은 응답 마감을 그대로 둔다
+  // 만들기와 준비 화면은 날짜나 시작을 바꿀 때마다 응답 마감 기본값을 다시 채운다. 수정 화면은 바꾸지 않은 응답 마감을 그대로 둔다
   const handleFormChange = (patch: Partial<MeetingFormState>) => {
     const next = { ...form, ...patch };
     const changedKeyList = Object.keys(patch) as (keyof MeetingFormState)[];
     const isStartChanged = changedKeyList.includes('dt') || changedKeyList.includes('startTm');
     const startDtm = toDtm(next.dt, next.startTm);
-    if (props.variant === 'register' && isStartChanged && startDtm !== null) {
+    if (props.variant !== 'update' && isStartChanged && startDtm !== null) {
       const rsvpDeadline = splitDtm(getDefaultRsvpDeadlineDtm(startDtm, getKstNow()));
       next.rsvpDeadlineDt = rsvpDeadline.dt;
       next.rsvpDeadlineTm = rsvpDeadline.tm;

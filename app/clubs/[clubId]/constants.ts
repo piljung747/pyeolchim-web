@@ -39,6 +39,8 @@ export const NEXT_MEETING_EMPTY_TEXT = {
   NEXT_REGISTER: '다음 회차를 만들어 보세요',
   MEMBER: '다음 회차가 정해지면 알려 드릴게요',
   UPCOMING_EMPTY: '예정된 회차가 없어요',
+  PREPARING: (dtText: string) => `다음 모임 ${dtText} · 책 준비 중`,
+  BOOK_CHOOSE: '책 정하기',
 } as const;
 
 export const CLUB_CLOSED_BANNER_TEXT = {

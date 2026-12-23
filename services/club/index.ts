@@ -72,6 +72,7 @@ import type {
   MyJoinRequestResponse,
   MyMeetingListResponse,
   OpenChatUriUpdateRequest,
+  PreparingMeetingDeleteParams,
   RecruitUpdateRequest,
   RegionResponse,
   RegularScheduleNextDtParams,
@@ -228,6 +229,28 @@ export const updateMeeting = async (clubId: number, meetingId: number, body: Mee
 
 export const cancelMeeting = async (clubId: number, meetingId: number): Promise<void> => {
   await httpClient.post<ApiResponse<null>>(CLUB_API.MEETING_CANCEL(clubId, meetingId));
+};
+
+export const openRsvp = async (
+  clubId: number,
+  meetingId: number,
+  body: MeetingRegisterRequest
+): Promise<MeetingRegisterResponse> => {
+  const response = await httpClient.post<ApiResponse<MeetingRegisterResponse>>(
+    CLUB_API.MEETING_RSVP_OPEN(clubId, meetingId),
+    body
+  );
+  return response.data;
+};
+
+export const deletePreparingMeeting = async (
+  clubId: number,
+  meetingId: number,
+  { deleteRegularSchedule }: PreparingMeetingDeleteParams
+): Promise<void> => {
+  await httpClient.delete<ApiResponse<null>>(CLUB_API.MEETING(clubId, meetingId), {
+    params: { deleteRegularSchedule },
+  });
 };
 
 export const updateMyRsvp = async (clubId: number, meetingId: number, body: RsvpUpdateRequest): Promise<RsvpResponse> => {
@@ -616,6 +639,9 @@ export const isMeetingNotFoundError = (error: unknown): boolean =>
 
 export const isMeetingNotUpdatableError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_NOT_UPDATABLE;
+
+export const isMeetingNotPreparingError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_NOT_PREPARING;
 
 export const isMeetingRsvpNotOpenError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.MEETING_RSVP_NOT_OPEN;

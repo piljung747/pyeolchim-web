@@ -8,6 +8,7 @@ import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
 import { useClub } from '@/hooks/queries/club/use-club-queries';
 import { useMeetingForm, useRegisterMeeting } from '@/hooks/queries/club/use-meeting-queries';
+import { useInitialDataReady } from '@/hooks/use-initial-data-ready';
 import { isUnauthorizedError } from '@/services/auth';
 import { isClubManager, isClubMemberRequiredError, isForbiddenError } from '@/services/club';
 import { getKstNow } from '@/shared/lib/kst-dtm';
@@ -25,6 +26,7 @@ export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) 
   const isManager = club.data !== undefined && isClubManager(club.data.myMemberRole);
   const isClubClosed = isManager && club.data.clubClosed;
   const meetingForm = useMeetingForm(clubId, { enabled: isManager && !isClubClosed });
+  const isMeetingFormReady = useInitialDataReady([meetingForm]);
   const registerMutation = useRegisterMeeting(clubId);
   const { showToast } = useToast();
   // 화면을 열 때 한 번 만든다. 결과를 모르는 요청을 다시 낼 때 같은 번호를 실어야 서버가 한 번만 만든다
@@ -56,7 +58,9 @@ export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) 
   return (
     <ClubFrame clubId={clubId} isClubManagerRequired>
       {() => {
-        if (!meetingForm.data) return meetingForm.isPending ? <ClubFrameSpinner /> : null;
+        if (!isMeetingFormReady || !meetingForm.data) {
+          return meetingForm.isPending || meetingForm.data ? <ClubFrameSpinner /> : null;
+        }
         const { clubType, nextMeetingNo } = meetingForm.data;
         return (
           <MeetingForm

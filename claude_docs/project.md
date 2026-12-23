@@ -45,7 +45,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings` | `ROUTES.MEETINGS(clubId)` | SC-007 회차 목록 | 스펙 0011. 모임원만 본다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/[clubId]/meetings/new` | `ROUTES.MEETING_REGISTER(clubId)` | SC-008 회차 만들기 | 스펙 0011. 모임 관리자만 연다. 끝난 모임이면 모임 홈으로 보낸다(스펙 0017) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `ROUTES.MEETING(clubId, meetingId)` | SC-009 회차 상세(768 미만은 SC-010) | 스펙 0011. 모임원만 본다 |
-| `/clubs/[clubId]/meetings/[meetingId]/edit` | `ROUTES.MEETING_UPDATE(clubId, meetingId)` | 회차 수정(SC-008 틀, 취소 알럿 SC-008-A01) | 스펙 0011. 모임 관리자만 연다 |
+| `/clubs/[clubId]/meetings/[meetingId]/edit` | `ROUTES.MEETING_UPDATE(clubId, meetingId)` | 회차 수정(SC-008 틀, 취소 알럿 SC-008-A01). 회차가 `PREPARING` 이면 회차 준비(SC-008 · 준비 중, 지우기 알럿 SC-008-A02) | 스펙 0011·0018. 모임 관리자만 연다 |
 | `/clubs/[clubId]/members` | `ROUTES.CLUB_MEMBERS(clubId)` | SC-015 모임원 화면 | 스펙 0015 · 0016. 모든 모임원이 본다. 참여 신청 영역과 '내보낸 사람' 묶음은 모임 관리자에게만 보인다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/[clubId]/settings` | `ROUTES.CLUB_SETTING(clubId)` | SC-017 모임 설정 | 스펙 0017. 모임 관리자만 연다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
@@ -147,19 +147,24 @@ pyeolchim-web/
 | `/invite/[inviteLinkToken]` | `2533-16526` | SC-002 초대 페이지 · `디자인/SC-002` · 프레임 375x812 · 참조 `invite.png` (스펙 0010, 라우트 확정 `ROUTES.INVITE(token)`. Figma 링크 예시의 `/i/` 짧은 경로와 다른 것은 알려진 차이(K66). 375 보다 넓은 화면은 375 열을 가운데에 두고 양옆 bg/subtle) |
 | `/invite/[inviteLinkToken]` | `2533-16575` | SC-002 다음 모임 카드 · `디자인/SC-002` 안의 카드 · 참조 `invite.png` 안의 같은 자리 (스펙 0011, 표지 64x92 · 책 제목 · 저자 · 일시와 지역. 다음 회차가 없으면 0010 의 빈 상자) |
 | `/clubs/[clubId]/meetings` | `2469-3107` | SC-007 회차 목록 [예정] · `디자인/SC-007` · 프레임 1920x938 · 참조 `meeting-list.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings` | `2469-3247` | SC-007 준비 중 행 · `디자인/SC-007` 안의 행 · 참조 `meeting-list.png` 안의 같은 자리 (스펙 0018, 0011 K69 가 미룬 행) |
 | `/clubs/[clubId]/meetings` | `2469-3281` | SC-007 회차 목록 [지난 회차] · `디자인/SC-007 · 지난 회차` · 프레임 1920x1911 · 참조 `meeting-list-past.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/new` | `2474-3761` | SC-008 회차 만들기 · `디자인/SC-008` · 프레임 1920x1724 · 참조 `meeting-create.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/new` | `2480-4401` | SC-008-P01 책 찾기 팝업 · `디자인/SC-008-P01` · 대조 1920x1068(위쪽을 자름, K34) · 참조 `book-search.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/new` | `2480-4492` | SC-008-P01 직접 입력 · `디자인/SC-008-P01 · 직접 입력` · 대조 1920x1068(K34) · 참조 `book-search-manual.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]/edit` | `2477-4450` | SC-008-A01 회차 취소 알럿 · `디자인/SC-008-A01` · 대조 1920x1068(K34, 알럿은 세로 가운데 K83) · 참조 `meeting-cancel-alert.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]/edit` | `2477-4183` | SC-008 회차 준비 · `디자인/SC-008 · 준비 중` · 프레임 1920x1794 · 참조 `meeting-prepare.png` (스펙 0018, 준비 중 회차를 모임 관리자가 연 상태로 렌더. 라우트 확정 — 이름 판정 `02_naming_verdict.md`, 12_design_spec 20절) |
+| `/clubs/[clubId]/meetings/[meetingId]/edit` | `2477-4395` | SC-008-A02 준비 중 회차 지우기 알럿 · `디자인/SC-008-A02` · 프레임 1920x1794 · 참조 `meeting-prepare-delete-alert.png` (스펙 0018, 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 라우트 확정 — 이름 판정 `02_naming_verdict.md`, 12_design_spec K245) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2481-4823` | SC-009 회차 상세 · `디자인/SC-009` · 프레임 1920x1500 · 참조 `meeting-detail.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-6038` | SC-009 응답 마감 · `디자인/SC-009 · 응답 마감` · 프레임 1920x1733 · 참조 `meeting-detail-closed.png` (스펙 0012) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-5345` | SC-009 시작 뒤 · `디자인/SC-009 · 끝남` · 프레임 1920x1761 · 참조 `meeting-detail-ended.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-5581` | SC-009 취소됨 · `디자인/SC-009 · 취소됨` · 프레임 1920x1615 · 참조 `meeting-detail-canceled.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2484-5795` | SC-009 준비 중 · `디자인/SC-009 · 준비 중` · 프레임 1920x1440 · 참조 `meeting-detail-preparing.png` (스펙 0018, 모임 관리자 계정으로 렌더. 안내 · 참석 현황 · 기록 구역은 12_design_spec D38) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2534-16580` | SC-010 회차 상세 모바일 · `디자인/SC-010` · 프레임 375x812 · 참조 `meeting-detail__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2534-16682` | SC-010 시작 뒤 모바일 · `디자인/SC-010 · 끝남` · 프레임 375x812 · 참조 `meeting-detail-ended__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/` | `2380-108388` | SC-003 홈 [목록] · `디자인/SC-003` · 프레임 1920x2462 · 참조 `home.png` (스펙 0013) |
 | `/` | `2387-109091` | SC-003 홈 [달력] · `디자인/SC-003 · 달력` · 프레임 1920x2495 · 참조 `home-calendar.png` (스펙 0013, 배너는 목록 프레임의 것으로 고정, 12_design_spec K111) |
+| `/` | `2387-109522` | SC-003 달력의 흐린 점(준비 중 회차) · `디자인/SC-003 · 달력` 안의 점 · 참조 `home-calendar.png` 안의 같은 자리 (스펙 0018, 모임 관리자에게만, 12_design_spec K238) |
 | `/` | `2408-110220` | SC-003 홈 처음 · `디자인/SC-003 · 처음` · 프레임 1920x2093 · 참조 `home-empty.png` (스펙 0013, 참여한 모임이 없는 계정으로 렌더) |
 | `/clubs/[clubId]` | `2456-2786` | SC-006 모임 홈(모임 관리자) · `디자인/SC-006` · 프레임 1920x2186 · 참조 `club-home.png` (스펙 0013) |
 | `/clubs/[clubId]` | `2461-2776` | SC-006 모임 홈(막 만든 모임) · `디자인/SC-006 · 처음` · 프레임 1920x1942 · 참조 `club-home-empty.png` (스펙 0013, 시작 안내 카드는 두지 않음) |

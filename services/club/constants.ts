@@ -66,6 +66,7 @@ export const CLUB_API = {
   MEETING_COUNT: (clubId: number) => `/v1/clubs/${clubId}/meetings/count`,
   MEETING: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}`,
   MEETING_CANCEL: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/cancel`,
+  MEETING_RSVP_OPEN: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/open-rsvp`,
   MY_RSVP: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/rsvps/me`,
   MEMBER_RSVP: (clubId: number, meetingId: number, accountId: number) =>
     `/v1/clubs/${clubId}/meetings/${meetingId}/rsvps/${accountId}`,
@@ -120,6 +121,7 @@ export const CLUB_ERROR_CODE = {
   MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT: '200040',
   MEETING_NOT_ENDED: '200041',
   LEADER_LEAVE_NOT_ALLOWED: '200042',
+  MEETING_NOT_PREPARING: '200043',
 } as const;
 
 // 신청 쓰기가 거부된 이유는 다시 받은 소개·초대 정보의 참여 가능 상태가 문구로 보이므로 화면은 팝업을 닫고 다시 받기만 한다
@@ -259,6 +261,7 @@ export const RECRUIT_STAT_TEXT: Readonly<Record<RecruitStat, string>> = {
 };
 
 export const MEETING_STAT_TEXT: Readonly<Record<MeetingStat, string>> = {
+  PREPARING: '준비 중',
   RSVP_OPEN: '응답 받는 중',
   RSVP_CLOSED: '응답 마감',
   RECORD_OPEN: '기록 받는 중',

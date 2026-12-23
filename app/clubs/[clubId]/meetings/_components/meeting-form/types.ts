@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import type { useRegisterMeeting, useUpdateMeeting } from '@/hooks/queries/club/use-meeting-queries';
+import type { useOpenRsvp, useRegisterMeeting, useUpdateMeeting } from '@/hooks/queries/club/use-meeting-queries';
 import type {
   BookItemResponse,
   ClubType,
@@ -12,7 +12,7 @@ import type {
   PresenterCandidateResponse,
 } from '@/services/club';
 
-export type MeetingFormVariant = 'register' | 'update';
+export type MeetingFormVariant = 'register' | 'update' | 'openRsvp';
 
 // 칸에 보이는 그대로의 값이다. 책의 표지·출판사·출간년은 미리보기에만 쓰고 요청 본문에 싣지 않는다
 export interface MeetingFormState {
@@ -60,6 +60,17 @@ export type MeetingFormProps = MeetingFormBaseProps &
         refetchMeeting: () => Promise<MeetingResponse | undefined>;
         onMeetingNotFound: () => void;
         onMeetingNotUpdatable: () => void;
+      }
+    | {
+        variant: 'openRsvp';
+        meetingId: number;
+        meetingRegisterReqId: string;
+        openRsvpMutation: ReturnType<typeof useOpenRsvp>;
+        // 회차가 지워졌거나 응답이 이미 열려 화면을 옮길 때 이탈 경고가 막지 않게 한다
+        isLeaveWarningDisabled: boolean;
+        onMeetingNotFound: () => void;
+        onMeetingNotPreparing: () => void;
+        onClubClosed: () => void;
       }
   );
 

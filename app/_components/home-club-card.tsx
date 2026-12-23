@@ -27,10 +27,12 @@ const toRegularScheduleLine = ({ clubType, regularSchedule }: MyClubResponse): s
     ? CLUB_TYPE_TEXT[clubType]
     : HOME_TEXT.REGULAR_SCHEDULE(CLUB_TYPE_TEXT[clubType], toRegularScheduleText(regularSchedule));
 
-const toNextMeetingLine = ({ nextMeeting, memberCount }: MyClubResponse): string =>
-  nextMeeting === null
+const toNextMeetingLine = ({ nextMeeting, preparingMeetingStartDtm, memberCount }: MyClubResponse): string => {
+  const startDtm = nextMeeting?.startDtm ?? preparingMeetingStartDtm;
+  return startDtm === null
     ? HOME_TEXT.MEMBER_COUNT(memberCount)
-    : HOME_TEXT.NEXT_MEETING(toDtText(nextMeeting.startDtm), memberCount);
+    : HOME_TEXT.NEXT_MEETING(toDtText(startDtm), memberCount);
+};
 
 export function HomeClubCard({ myClub }: HomeClubCardProps) {
   const representativeImage = toClubImageProps(myClub.representativeImage, 'representativeImage');

@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
+import type { useDeletePreparingMeeting } from '@/hooks/queries/club/use-meeting-queries';
 import type {
   ClubType,
   MeetingResponse,
@@ -19,6 +20,8 @@ export interface MeetingViewProps {
   clubName: string;
   clubType: ClubType;
   meeting: MeetingResponse;
+  // meeting.bookTitle 과 같은 값이다. 준비 중 회차의 null 은 content 가 거른다
+  bookTitle: string;
   isClubManager: boolean;
   isClubClosed: boolean;
   // 온라인 회차가 시작 30분 전에 들어섰는지다. 한국 시각 '지금' 으로 content 가 판정한다
@@ -30,6 +33,30 @@ export interface MeetingViewProps {
   onMyRsvpUpdate: (rsvpStat: RsvpOption['value']) => void;
   onMemberRsvpUpdate: MemberRsvpUpdateHandler;
   onReminderSend: () => void;
+}
+
+export interface PreparingMeetingViewProps {
+  clubName: string;
+  meeting: MeetingResponse;
+  isClubManager: boolean;
+  isClubClosed: boolean;
+  // 책 알림이 나가는 시작 7일 전에 들어섰는지다
+  isBookNeededSoon: boolean;
+  deleteMutation: ReturnType<typeof useDeletePreparingMeeting>;
+  isLeavingToClubHome: boolean;
+  onForbidden: () => void;
+  onClubClosed: () => void;
+}
+
+export interface PreparingMeetingPanelProps {
+  meetingUpdateHref: string;
+  isBookNeededSoon: boolean;
+  onDeleteClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  className?: string;
+}
+
+export interface PreparingBookCoverProps {
+  className?: string;
 }
 
 // onUpdated 는 명단을 다시 받은 뒤에 불린다
@@ -51,6 +78,7 @@ export interface MeetingHeaderProps {
   bookCoverUri: string | null;
   bookAuthorText: string | null;
   infoRowList: MeetingInfoRow[];
+  variant: MeetingLayoutVariant;
 }
 
 export type MeetingLayoutVariant = 'web' | 'mobile';
@@ -129,12 +157,13 @@ export interface MeetingSidePanelProps {
   // 둘 다 모임 관리자에게만 준다. 시작한 회차에는 수정 주소가 없다
   meetingUpdateHref: string | null;
   onKakaoShare?: () => void;
+  className?: string;
 }
 
-export interface MeetingMobileHeaderProps extends ReminderProps {
+export interface MeetingMobileHeaderProps extends Partial<ReminderProps> {
   clubName: string;
   backHref: string;
-  // 아래 둘은 모임 관리자이고 취소되지 않은 회차에만 준다. 시작한 회차에는 수정 주소가 없다
-  meetingUpdateHref: string | null;
+  // 아래 둘은 모임 관리자이고 준비 중이거나 취소된 회차가 아닐 때만 준다. 시작한 회차에는 수정 주소가 없다
+  meetingUpdateHref?: string | null;
   onKakaoShare?: () => void;
 }

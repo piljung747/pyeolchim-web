@@ -12,6 +12,7 @@ import {
   toClubImageProps,
   toDtText,
   toRegularScheduleText,
+  type MyClubResponse,
 } from '@/services/club';
 
 import { MY_CLUBS_TEXT } from '../constants';
@@ -31,10 +32,23 @@ const styles = {
   joinRequestCancel: 'absolute top-4.25 right-5',
 };
 
+const toNextMeetingLine = ({ nextMeeting, preparingMeetingStartDtm }: MyClubResponse): string | null => {
+  const startDtm = nextMeeting?.startDtm ?? preparingMeetingStartDtm;
+  return startDtm === null
+    ? null
+    : MY_CLUBS_TEXT.NEXT_MEETING(
+        toDtText(startDtm, { hasDayOfWeek: true }),
+        nextMeeting?.bookTitle ?? MY_CLUBS_TEXT.BOOK_PREPARING
+      );
+};
+
 export function ClubCard(props: ClubCardProps) {
   const isJoinRequest = 'myJoinRequest' in props;
   const club = isJoinRequest ? props.myJoinRequest : props.myClub;
   const representative = toClubImageProps(club.representativeImage, 'representativeImage');
+  const nextMeetingLine = isJoinRequest
+    ? MY_CLUBS_TEXT.JOIN_REQUEST_DT(toDtText(props.myJoinRequest.requestDtm))
+    : toNextMeetingLine(props.myClub);
   const pendingJoinRequestCount = isJoinRequest || props.myClub.clubClosed ? null : props.myClub.pendingJoinRequestCount;
 
   return (
@@ -69,18 +83,7 @@ export function ClubCard(props: ClubCardProps) {
           {club.regularSchedule && (
             <p className={styles.regularSchedule}>{toRegularScheduleText(club.regularSchedule)}</p>
           )}
-          {isJoinRequest ? (
-            <p className={styles.nextMeeting}>{MY_CLUBS_TEXT.JOIN_REQUEST_DT(toDtText(props.myJoinRequest.requestDtm))}</p>
-          ) : (
-            club.nextMeeting && (
-              <p className={styles.nextMeeting}>
-                {MY_CLUBS_TEXT.NEXT_MEETING(
-                  toDtText(club.nextMeeting.startDtm, { hasDayOfWeek: true }),
-                  club.nextMeeting.bookTitle
-                )}
-              </p>
-            )
-          )}
+          {nextMeetingLine !== null && <p className={styles.nextMeeting}>{nextMeetingLine}</p>}
         </div>
       </Link>
       {isJoinRequest && (
