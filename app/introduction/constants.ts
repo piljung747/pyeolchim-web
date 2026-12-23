@@ -30,6 +30,7 @@ export const CLUB_INTRODUCTION_TEXT = {
   JOIN_REQUEST_RECENTLY_REJECTED: '이번에는 함께하기 어려워요',
   PENDING_JOIN_REQUEST_COUNT_EXCEEDED: '신청은 5개까지 할 수 있어요',
   PARTICIPATING_CLUB_COUNT_EXCEEDED: '모임은 10개까지 참여할 수 있어요',
+  RECRUIT_CLOSED_BY_MANAGER: '모집이 마감됐어요',
   CLUB_MEMBER_COUNT_EXCEEDED: '모집이 마감됐어요',
   SHARE: '공유',
   KAKAO_SHARE_BUTTON: '모임 보기',

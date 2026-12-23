@@ -184,6 +184,7 @@ export function MeetingContent({ clubId, meetingId }: MeetingContentProps) {
               clubType={club.clubType}
               meeting={meetingData}
               isClubManager={isManager}
+              isClubClosed={club.clubClosed}
               isOnlineJoinable={isOnlineJoinable(meetingData, now)}
               isMyRsvpPending={myRsvpMutation.isPending}
               isMemberRsvpPending={memberRsvpMutation.isPending}

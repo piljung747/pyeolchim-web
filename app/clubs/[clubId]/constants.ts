@@ -1,10 +1,15 @@
 import type { ClubTab } from './types';
 
 export const CLUB_HOME_TEXT = {
-  MEMBER_COUNT: (memberCount: number) => `모임원 ${memberCount.toLocaleString('ko-KR')}명`,
+  CLOSED_CLUB: '끝난 모임',
+  MEMBER_COUNT: (memberCount: number, maxMemberCount: number) => `모임원 ${memberCount}/${maxMemberCount}명`,
+  LEADER: (leaderNickname: string) => `모임장 ${leaderNickname}`,
   REPRESENTATIVE_IMAGE: '대표 이미지',
   COVER_IMAGE: '커버 이미지',
+  COVER_IMAGE_UPDATE: '이미지 바꾸기',
   INVITE: '초대하기',
+  CLUB_MENU_LABEL: '모임 메뉴',
+  CLUB_LEAVE: '모임 나가기',
   CLUB_TABS_LABEL: '모임 탭',
   NEXT_MEETING_TITLE: '다음 모임',
   MEETING_REGISTER: '회차 만들기',
@@ -36,11 +41,30 @@ export const NEXT_MEETING_EMPTY_TEXT = {
   UPCOMING_EMPTY: '예정된 회차가 없어요',
 } as const;
 
+export const CLUB_CLOSED_BANNER_TEXT = {
+  TITLE: '끝난 모임이에요',
+  DESCRIPTION: (year: number, month: number, day: number) =>
+    `${year}년 ${month}월 ${day}일에 모임을 마쳤어요. 지난 회차와 기록은 계속 볼 수 있어요`,
+} as const;
+
 export const CLUB_TAB_TEXT: Readonly<Record<ClubTab, string>> = {
   home: '모임 홈',
   meetings: '회차',
   members: '모임원',
+  settings: '설정',
 };
+
+export const CLUB_ALERT_FRAME_TEXT = {
+  BACK: '돌아가기',
+} as const;
+
+export const CLUB_LEAVE_ALERT_TEXT = {
+  TITLE: '모임에서 나갈까요?',
+  DESCRIPTION: '남긴 기록은 그대로 있어요.',
+  CONFIRM: '나가기',
+  LEFT: '모임에서 나왔어요',
+  LEADER_LEAVE_NOT_ALLOWED: '모임장을 넘긴 뒤 나갈 수 있어요',
+} as const;
 
 export const CLUB_FRAME_TEXT = {
   CLUB_MEMBER_REQUIRED: '이 모임의 모임원만 볼 수 있어요',

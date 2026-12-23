@@ -37,6 +37,19 @@ export const CLUB_API = {
   REMOVED_MEMBERS: (clubId: number) => `/v1/clubs/${clubId}/removed-members`,
   REMOVED_MEMBER_RELEASE: (clubId: number, removedMemberId: number) =>
     `/v1/clubs/${clubId}/removed-members/${removedMemberId}/release`,
+  MY_CLUB_MEMBER: (clubId: number) => `/v1/clubs/${clubId}/members/me`,
+  CLUB_SETTING: (clubId: number) => `/v1/clubs/${clubId}/settings`,
+  BASIC_INFO: (clubId: number) => `/v1/clubs/${clubId}/basic-info`,
+  VISIBILITY: (clubId: number) => `/v1/clubs/${clubId}/visibility`,
+  RECRUIT: (clubId: number) => `/v1/clubs/${clubId}/recruit`,
+  CHAT_ENABLED: (clubId: number) => `/v1/clubs/${clubId}/chat-enabled`,
+  OPEN_CHAT_URI: (clubId: number) => `/v1/clubs/${clubId}/open-chat-uri`,
+  JOIN_SETTING: (clubId: number) => `/v1/clubs/${clubId}/join-setting`,
+  REGULAR_SCHEDULE: (clubId: number) => `/v1/clubs/${clubId}/regular-schedule`,
+  INVITE_LINK_REISSUE: (clubId: number) => `/v1/clubs/${clubId}/invite-link/reissue`,
+  REPRESENTATIVE_IMAGE: (clubId: number) => `/v1/clubs/${clubId}/representative-image`,
+  COVER_IMAGE: (clubId: number) => `/v1/clubs/${clubId}/cover-image`,
+  CLUB_CLOSE: (clubId: number) => `/v1/clubs/${clubId}/close`,
   RECOMMENDED_CLUBS: '/v1/clubs/recommended',
   REGULAR_SCHEDULE_NEXT_DTS: '/v1/clubs/regular-schedules/next-dts',
   PUBLIC_INVITE: (inviteLinkToken: string) => `/v1/clubs/public/invite-links/${inviteLinkToken}`,
@@ -102,12 +115,18 @@ export const CLUB_ERROR_CODE = {
   CLUB_MEMBER_ALREADY_LEFT: '200035',
   REMOVED_MEMBER_ALREADY_RELEASED: '200036',
   REMOVED_MEMBER_JOIN_BLOCKED: '200037',
+  RECRUIT_CLOSED_BY_MANAGER: '200038',
+  CLUB_CLOSED: '200039',
+  MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT: '200040',
+  MEETING_NOT_ENDED: '200041',
+  LEADER_LEAVE_NOT_ALLOWED: '200042',
 } as const;
 
 // 신청 쓰기가 거부된 이유는 다시 받은 소개·초대 정보의 참여 가능 상태가 문구로 보이므로 화면은 팝업을 닫고 다시 받기만 한다
 export const JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST: readonly string[] = [
   CLUB_ERROR_CODE.CLUB_MEMBER_ALREADY_EXISTS,
   CLUB_ERROR_CODE.RECRUIT_CLOSED,
+  CLUB_ERROR_CODE.RECRUIT_CLOSED_BY_MANAGER,
   CLUB_ERROR_CODE.REMOVED_MEMBER_JOIN_BLOCKED,
   CLUB_ERROR_CODE.JOIN_REQUEST_RECENTLY_REJECTED,
   CLUB_ERROR_CODE.PENDING_JOIN_REQUEST_COUNT_EXCEEDED,
@@ -123,6 +142,8 @@ export const DEFAULT_CLUB_SEARCH_REQUEST = {
   page: 1,
 } as const satisfies ClubSearchRequest;
 
+export const CLUB_CLOSED_MESSAGE = '끝난 모임이에요';
+
 // 코드로 참여 대화상자와 초대 코드 페이지가 같은 코드에 같은 문구를 보여야 하므로 여기에만 둔다
 export const CLUB_ERROR_MESSAGE: Readonly<Partial<Record<string, string>>> = {
   [CLUB_ERROR_CODE.INVITE_CODE_NOT_FOUND]: '코드를 다시 확인해 주세요',
@@ -133,6 +154,7 @@ export const CLUB_ERROR_MESSAGE: Readonly<Partial<Record<string, string>>> = {
   [CLUB_ERROR_CODE.MEETING_RSVP_NOT_OPEN]: '응답이 마감됐어요. 바꾸려면 모임 관리자에게 알려 주세요',
   [CLUB_ERROR_CODE.RSVP_REQ_SEQ_MISMATCH]: '응답이 그사이 바뀌었어요. 다시 골라 주세요',
   [CLUB_ERROR_CODE.ATTENDEE_COUNT_EXCEEDED]: '정원이 찼어요',
+  [CLUB_ERROR_CODE.CLUB_CLOSED]: CLUB_CLOSED_MESSAGE,
 };
 
 // 900004 의 errors[].field 별 칸 문구다. 서버 reason 은 화면에 쓰지 않는다. regularSchedule 은 defaultPlace 를 뺀 regularSchedule.* 를 모두 받는다
@@ -163,6 +185,13 @@ export const MEETING_FIELD_ERROR_MESSAGE = {
   MAX_ATTENDEE_COUNT_BELOW_ATTENDEE_COUNT: (attendeeCount: number) =>
     `참석자 ${attendeeCount}명보다 작게 정할 수 없어요`,
 } as const;
+
+export const MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT_MESSAGE: Readonly<
+  Record<ClubType, (occupiedCount: number) => string>
+> = {
+  REGULAR: (occupiedCount) => `모임원 ${occupiedCount}명보다 작게 정할 수 없어요`,
+  ONE_TIME: MEETING_FIELD_ERROR_MESSAGE.MAX_ATTENDEE_COUNT_BELOW_ATTENDEE_COUNT,
+};
 
 // 서버 errors[].field 와 같은 이름이다
 export type MeetingFieldErrorKey =

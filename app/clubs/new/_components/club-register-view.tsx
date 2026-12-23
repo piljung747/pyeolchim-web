@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ROUTES } from '@/constants/routes';
+import { RegularScheduleFields } from '@/features/club';
 import { INTRODUCTION_MAX_LENGTH, JOIN_QUESTION_MAX_LENGTH, OPEN_CHAT_URI_MAX_LENGTH } from '@/services/club';
 
 import {
@@ -20,7 +21,6 @@ import {
 } from '../constants';
 import type { ClubRegisterViewProps } from '../types';
 import { ClubImageFields } from './club-image-fields';
-import { RegularScheduleFields } from './regular-schedule-fields';
 
 const ID = {
   CLUB_TYPE_LEGEND: 'club-register-club-type-legend',
@@ -94,7 +94,7 @@ export function ClubRegisterView({
   fieldErrors,
   regionList,
   sigunguNameList,
-  nextDtLabel,
+  nextDtText,
   imageFields,
   imageErrorMessage,
   isInputDisabled,
@@ -281,7 +281,7 @@ export function ClubRegisterView({
                 startTm={form.startTm}
                 endTm={form.endTm}
                 defaultPlace={form.defaultPlace}
-                nextDtLabel={nextDtLabel}
+                nextDtText={nextDtText}
                 errorMessage={fieldErrors.regularSchedule}
                 disabled={isInputDisabled}
                 onChange={onFormChange}

@@ -6,6 +6,7 @@ import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useNotifications,
+  useRemoveClubQueriesOnNotificationClick,
 } from '@/hooks/queries/notification/use-notification-queries';
 import { useLoadMoreOnVisible } from '@/hooks/use-load-more-on-visible';
 import { isUnauthorizedError } from '@/services/auth';
@@ -18,6 +19,7 @@ export function NotificationsContent() {
   const { data, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
     useNotifications();
   const markNotificationReadMutation = useMarkNotificationRead();
+  const removeClubQueriesOnNotificationClick = useRemoveClubQueriesOnNotificationClick();
   const { showToast } = useToast();
   const markAllNotificationsReadMutation = useMarkAllNotificationsRead((markAllError) => {
     if (isUnauthorizedError(markAllError)) return;
@@ -29,6 +31,7 @@ export function NotificationsContent() {
   );
 
   const handleNotificationClick = (notification: NotificationResponse) => {
+    removeClubQueriesOnNotificationClick(notification);
     if (!notification.read) markNotificationReadMutation.mutate(notification.notificationId);
   };
 

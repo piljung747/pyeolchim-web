@@ -43,10 +43,11 @@ pyeolchim-web/
 | `/clubs/new` | `ROUTES.CLUB_REGISTER` | 모임 만들기 | 스펙 0009 |
 | `/clubs/[clubId]` | `ROUTES.CLUB_HOME(clubId)` | SC-006 모임 홈 | 스펙 0013. 모임원만 본다 |
 | `/clubs/[clubId]/meetings` | `ROUTES.MEETINGS(clubId)` | SC-007 회차 목록 | 스펙 0011. 모임원만 본다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
-| `/clubs/[clubId]/meetings/new` | `ROUTES.MEETING_REGISTER(clubId)` | SC-008 회차 만들기 | 스펙 0011. 모임 관리자만 연다 |
+| `/clubs/[clubId]/meetings/new` | `ROUTES.MEETING_REGISTER(clubId)` | SC-008 회차 만들기 | 스펙 0011. 모임 관리자만 연다. 끝난 모임이면 모임 홈으로 보낸다(스펙 0017) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `ROUTES.MEETING(clubId, meetingId)` | SC-009 회차 상세(768 미만은 SC-010) | 스펙 0011. 모임원만 본다 |
 | `/clubs/[clubId]/meetings/[meetingId]/edit` | `ROUTES.MEETING_UPDATE(clubId, meetingId)` | 회차 수정(SC-008 틀, 취소 알럿 SC-008-A01) | 스펙 0011. 모임 관리자만 연다 |
 | `/clubs/[clubId]/members` | `ROUTES.CLUB_MEMBERS(clubId)` | SC-015 모임원 화면 | 스펙 0015 · 0016. 모든 모임원이 본다. 참여 신청 영역과 '내보낸 사람' 묶음은 모임 관리자에게만 보인다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
+| `/clubs/[clubId]/settings` | `ROUTES.CLUB_SETTING(clubId)` | SC-017 모임 설정 | 스펙 0017. 모임 관리자만 연다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
 | `/notifications` | `ROUTES.NOTIFICATIONS` | SC-005 알림 | 스펙 0014. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
 | `/invite/code` | `ROUTES.INVITE_CODE` | SC-002 코드로 옴 | 스펙 0010. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다. 코드는 주소에 싣지 않는다 |
@@ -170,7 +171,7 @@ pyeolchim-web/
 | `/introduction/[clubId]` | `2417-68947` | SC-026 모임 소개(끝난 모임) · `디자인/SC-026 · 끝난 모임` · 프레임 1920x1119 · 참조 `club-intro-ended.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)`) |
 | `/introduction/[clubId]` | `2417-68486` | SC-026-P01 참여 신청 팝업 · `디자인/SC-026-P01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 팝업은 화면 세로 가운데, 12_design_spec K34 · K161) · 참조 `join-request.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)`, 팝업이 열린 상태로 렌더) |
 | `/introduction/[clubId]` | `2417-68793` | SC-026-A01 신청 취소 알럿 · `디자인/SC-026-A01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 알럿은 화면 세로 가운데, 12_design_spec K160) · 참조 `join-request-cancel-alert.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)`, 알럿이 열린 상태로 렌더) |
-| `/clubs/[clubId]/members` | `2491-7057` | SC-015 모임원(모임장으로 볼 때) · `디자인/SC-015` · 프레임 1920x1541 · 참조 `club-member.png` (스펙 0015 · 0016, 라우트 확정 `ROUTES.CLUB_MEMBERS(clubId)`. 참여 신청 영역은 0015, 모임원 표 · 더 보기 · 접힌 '내보낸 사람' 은 0016. 모임 탭은 셋만 둔다, 12_design_spec K184) |
+| `/clubs/[clubId]/members` | `2491-7057` | SC-015 모임원(모임장으로 볼 때) · `디자인/SC-015` · 프레임 1920x1541 · 참조 `club-member.png` (스펙 0015 · 0016, 라우트 확정 `ROUTES.CLUB_MEMBERS(clubId)`. 참여 신청 영역은 0015, 모임원 표 · 더 보기 · 접힌 '내보낸 사람' 은 0016. 이 대조에서 모임 탭은 0016 의 셋이다, 12_design_spec K184. 0017 부터 모임 관리자에게 '설정' 탭이 더 보인다) |
 | `/clubs/[clubId]/members` | `2491-7376` | SC-015 내보낸 사람 펼침 · `디자인/SC-015 · 내보낸 사람` · 프레임 1920x1630 · 참조 `club-member-removed.png` (스펙 0016, '내보낸 사람' 묶음을 편 상태로 렌더) |
 | `/clubs/[clubId]/members` | `2491-7703` | SC-015-A01 모임원 내보내기 알럿 · `디자인/SC-015-A01` · 프레임 1920x1541 · 참조 `club-member-remove-alert.png` (스펙 0016, 알럿이 열린 상태를 `--screen-height=1080` 으로 렌더, 알럿은 화면 세로 가운데, 12_design_spec K192) |
 | `/clubs/[clubId]/members` | `2491-7749` | SC-015-A02 모임장 넘기기 알럿 · `디자인/SC-015-A02` · 프레임 1920x1541 · 참조 `club-leader-transfer-alert.png` (스펙 0016, 알럿이 열린 상태를 `--screen-height=1080` 으로 렌더, 12_design_spec K192) |
@@ -180,6 +181,18 @@ pyeolchim-web/
 | `/` | `2382-1376` | SC-003 '이번 주 모집 중인 모임' 영역 · `디자인/SC-003` 안의 영역 · 참조 `home.png` 안의 같은 자리 (스펙 0015, 0013 이 미룬 영역) |
 | `/` | `2387-108617` | SC-003 배너 버튼 줄([모임 찾기] [모임 만들기]) · `디자인/SC-003` 안의 줄 · 참조 `home.png` 안의 같은 자리 (스펙 0015, 0013 K112 를 되돌림) |
 | `/clubs/[clubId]` | `2461-3079` | SC-004-P01 찾기 안내 상자 · `디자인/SC-004-P01` 안의 상자 · 참조 `invite-share.png` 안의 같은 자리 (스펙 0015, 공개 모임에만. 0010 K44 를 되돌림) |
+| `/clubs/[clubId]/settings` | `2493-8081` | SC-017 모임 설정(모임장) · `디자인/SC-017` · 프레임 1920x2468 · 참조 `club-settings.png` (스펙 0017. 소개 · 만나는 방식 칸은 시안에 없음, 12_design_spec 19절) |
+| `/clubs/[clubId]/settings` | `2493-8584` | SC-017 모임 설정(부모임장) · `디자인/SC-017 · 부모임장` · 프레임 1920x2097 · 참조 `club-settings-sub-leader.png` (스펙 0017) |
+| `/clubs/[clubId]/settings` | `2493-8817` | SC-017-A01 모임 삭제 알럿 · `디자인/SC-017-A01` · 프레임 1920x2468 · 참조 `club-settings-remove-alert.png` (스펙 0017, 모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
+| `/clubs/[clubId]/settings` | `2493-8892` | SC-017-A02 비공개로 바꾸기 알럿 · `디자인/SC-017-A02` · 프레임 1920x2468 · 참조 `club-settings-private-alert.png` (스펙 0017, 모임장, 기다리는 신청 2건 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
+| `/clubs/[clubId]/settings` | `2493-8967` | SC-017-A03 모임 끝내기 알럿 · `디자인/SC-017-A03` · 프레임 1920x2468 · 참조 `club-settings-close-alert.png` (스펙 0017, 모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
+| `/clubs/[clubId]/settings` | `2493-9042` | SC-017-A04 초대 링크 새로 만들기 알럿 · `디자인/SC-017-A04` · 프레임 1920x2468 · 참조 `club-settings-invite-link-alert.png` (스펙 0017, 모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
+| `/clubs/[clubId]/settings` | `2493-9117` | SC-017-A05 채팅 끄기 알럿 · `디자인/SC-017-A05` · 프레임 1920x2468 · 참조 `club-settings-chat-off-alert.png` (스펙 0017, 모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
+| `/clubs/[clubId]/settings` | `2493-9192` | SC-017-A06 정기 일정 끝내기 알럿 · `디자인/SC-017-A06` · 프레임 1920x2468 · 참조 `club-settings-schedule-end-alert.png` (스펙 0017, 모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
+| `/clubs/[clubId]/settings` | `2493-9267` | SC-017-A07 모임 나가기 알럿 · `디자인/SC-017-A07` · 프레임 1920x2097 · 참조 `club-settings-leave-alert.png` (스펙 0017, 부모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
+| `/clubs/[clubId]/settings` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 대조 1920x1068(K34) · 참조 `club-image-picker.png` (스펙 0017, 설정에서 커버 [바꾸기] 로 연 상태로 렌더) |
+| `/clubs/[clubId]/settings` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 대조 1920x1068(K34) · 참조 `club-image-crop.png` (스펙 0017, 설정에서 연 팝업의 자르기 상태로 렌더) |
+| `/clubs/[clubId]` | `2514-13901` | SC-006 모임 홈(끝난 모임) · `디자인/SC-006 · 끝난 모임` · 프레임 1920x1703 · 참조 `club-home-ended.png` (스펙 0017, 최근 사진 · 고정 공지는 두지 않음, 12_design_spec 19-7) |
 
 ### 공통 요소 ↔ 노드
 

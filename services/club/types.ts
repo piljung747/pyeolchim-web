@@ -32,12 +32,13 @@ export type JoinAvailability =
   | 'JOIN_REQUEST_RECENTLY_REJECTED'
   | 'PENDING_JOIN_REQUEST_COUNT_EXCEEDED'
   | 'PARTICIPATING_CLUB_COUNT_EXCEEDED'
+  | 'RECRUIT_CLOSED_BY_MANAGER'
   | 'CLUB_MEMBER_COUNT_EXCEEDED'
   | 'AVAILABLE';
 
 export type ApproveAvailability = 'AVAILABLE' | 'RECRUIT_CLOSED' | 'CLUB_MEMBER_COUNT_EXCEEDED';
 
-// 모집 마감(CLOSED)은 정원이 찬 것이고, 시작한 한 번 모임의 RECRUIT_CLOSED 와 다르다. 인원 수로 다시 계산하지 않는다
+// 모집 마감(CLOSED)은 정원이 찼거나 모임 관리자가 모집을 닫은 것이고, 시작한 한 번 모임과 끝난 모임의 RECRUIT_CLOSED 와 다르다. 인원 수로 다시 계산하지 않는다
 export type RecruitStat = 'OPEN' | 'CLOSED';
 
 export type ClubSort = 'NEXT_MEETING' | 'NEWEST';
@@ -93,6 +94,74 @@ export interface ClubResponse {
   coverImage: ClubImage;
   myMemberRole: ClubMemberRole;
   clubType: ClubType;
+  regularSchedule: RegularScheduleResponse | null;
+  maxMemberCount: number;
+  leaderNickname: string | null;
+  // 끝난 모임인지는 정기·한 번 모두 서버가 판정한다. 회차 일시로 다시 계산하지 않는다
+  clubClosed: boolean;
+  clubCloseDt: string | null;
+}
+
+// 정원이 찬 것(CLUB_MEMBER_COUNT_EXCEEDED)은 모집을 닫았는지와 관계없이 앞선다
+export type RecruitUpdateAvailability =
+  | 'RECRUIT_CLOSED'
+  | 'CLUB_MEMBER_COUNT_EXCEEDED'
+  | 'REOPEN_AVAILABLE'
+  | 'CLOSE_AVAILABLE';
+
+export type ClubCloseAvailability = 'AVAILABLE' | 'MEETING_NOT_ENDED';
+
+export interface RegularScheduleSettingResponse {
+  repeatType: RepeatType;
+  dayOfWeek: DayOfWeek;
+  weekOfMonth: number | null;
+  startTm: string;
+  endTm: string;
+  defaultPlace: string | null;
+  nextDtList: string[];
+}
+
+export interface ClubSettingResponse {
+  clubName: string;
+  introduction: string | null;
+  meetingMethod: MeetingMethod;
+  sidoName: string | null;
+  sigunguName: string | null;
+  maxMemberCount: number;
+  // 정원을 바꿀 때만 보는 하한이라 저장된 정원이 더 작을 수 있다. 취소되지 않은 회차가 있는 한 번 모임은 참석 수, 그 밖은 모임원 수다
+  occupiedCount: number;
+  visibility: ClubVisibility;
+  pendingJoinRequestCount: number;
+  // 비공개 모임과 끝난 모임은 null 이다
+  recruitUpdateAvailability: RecruitUpdateAvailability | null;
+  joinApprovalEnabled: boolean;
+  joinQuestion: string | null;
+  chatEnabled: boolean;
+  openChatUri: string | null;
+  regularSchedule: RegularScheduleSettingResponse | null;
+  // 한 번 모임과 끝난 모임은 null 이다
+  clubCloseAvailability: ClubCloseAvailability | null;
+}
+
+export type BasicInfoUpdateRequest = Pick<
+  ClubRegisterRequest,
+  'clubName' | 'introduction' | 'meetingMethod' | 'sidoName' | 'sigunguName' | 'maxMemberCount'
+>;
+
+export type VisibilityUpdateRequest = Pick<ClubRegisterRequest, 'visibility'>;
+
+export interface RecruitUpdateRequest {
+  recruitClosedByManager: boolean;
+}
+
+export type ChatEnabledUpdateRequest = Pick<ClubRegisterRequest, 'chatEnabled'>;
+
+export type OpenChatUriUpdateRequest = Pick<ClubRegisterRequest, 'openChatUri'>;
+
+export type JoinSettingUpdateRequest = Pick<ClubRegisterRequest, 'joinApprovalEnabled' | 'joinQuestion'>;
+
+export interface ClubImageUpdateRequest {
+  clubImage: ClubImage;
 }
 
 export interface ClubParticipationResponse {
@@ -206,6 +275,7 @@ export interface MyClubResponse {
   nextMeeting: MyClubNextMeetingResponse | null;
   // 내 역할이 모임 관리자인 모임만 수이고 그 밖은 null 이다
   pendingJoinRequestCount: number | null;
+  clubClosed: boolean;
 }
 
 export interface MyClubNextMeetingResponse {
@@ -365,7 +435,8 @@ export interface MyMeetingListResponse {
 export type MeetingRegisterAvailability =
   | 'FIRST_REGISTER_AVAILABLE'
   | 'NEXT_REGISTER_AVAILABLE'
-  | 'ONE_TIME_CLUB_MEETING_ALREADY_EXISTS';
+  | 'ONE_TIME_CLUB_MEETING_ALREADY_EXISTS'
+  | 'CLUB_CLOSED';
 
 export interface ClubHomeMemberResponse {
   accountId: number;

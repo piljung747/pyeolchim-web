@@ -3,6 +3,7 @@ import { hashKey, queryOptions, useMutation, useQuery, useQueryClient, type Quer
 import {
   getClubMembers,
   getRemovedMembers,
+  isClubClosedError,
   isClubMemberAlreadyLeftError,
   isClubMemberNotFoundError,
   isForbiddenError,
@@ -76,6 +77,11 @@ export const getMyMemberRoleQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.clubMembers(clubId),
 ];
 
+const getClubClosedQueryKeyList = (clubId: number): QueryKey[] => [
+  ...getMyMemberRoleQueryKeyList(clubId),
+  queryKeys.club.removedMembers(clubId),
+];
+
 export const useInvalidateQueryKeyList = () => {
   const queryClient = useQueryClient();
   // 변경이 끝나야 알럿이 닫히므로, 화면이 바로 보여야 하는 조회만 기다리고 나머지는 다시 받기를 시작만 한다
@@ -107,6 +113,7 @@ export const useUpdateClubMemberRole = (clubId: number) => {
       invalidateQueryKeyList(getClubMemberRoleUpdateQueryKeyList(clubId), [queryKeys.club.clubMembers(clubId)]),
     onError: (error) => {
       if (isClubMemberNotFoundError(error)) return invalidateQueryKeyList([queryKeys.club.clubMembers(clubId)]);
+      if (isClubClosedError(error)) return invalidateQueryKeyList(getClubClosedQueryKeyList(clubId));
       if (isMyMemberRoleChangedError(error)) return invalidateQueryKeyList(getMyMemberRoleQueryKeyList(clubId));
     },
   });
@@ -154,6 +161,7 @@ export const useRemoveClubMember = (clubId: number) => {
       ]),
     onError: (error) => {
       if (isClubMemberAlreadyLeftError(error)) return invalidateQueryKeyList([queryKeys.club.clubMembers(clubId)]);
+      if (isClubClosedError(error)) return invalidateQueryKeyList(getClubClosedQueryKeyList(clubId));
       if (isMyMemberRoleChangedError(error)) return invalidateQueryKeyList(getMyMemberRoleQueryKeyList(clubId));
     },
   });
@@ -168,6 +176,7 @@ export const useReleaseRemovedMember = (clubId: number) => {
       if (isRemovedMemberAlreadyReleasedError(error)) {
         return invalidateQueryKeyList([queryKeys.club.removedMembers(clubId)]);
       }
+      if (isClubClosedError(error)) return invalidateQueryKeyList(getClubClosedQueryKeyList(clubId));
       if (isMyMemberRoleChangedError(error)) return invalidateQueryKeyList(getMyMemberRoleQueryKeyList(clubId));
     },
   });

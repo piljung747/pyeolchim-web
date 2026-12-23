@@ -69,6 +69,7 @@ export function MeetingsContent({ clubId }: MeetingsContentProps) {
         if (!meetingCountData) return isMeetingCountPending ? <ClubFrameSpinner /> : null;
         const isMeetingRegisterVisible =
           isClubManager(club.myMemberRole) &&
+          !club.clubClosed &&
           !(club.clubType === 'ONE_TIME' && meetingCountData.hasNotCancelledMeeting);
 
         return (

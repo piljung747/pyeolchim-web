@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-import { getClubMemberMenuActionList } from '@/services/club';
+import {
+  getClubMemberMenuActionList,
+  type ClubMemberItemResponse,
+  type ClubMemberMenuAction,
+} from '@/services/club';
 
 import { CLUB_MEMBERS_TEXT, VISIBLE_CLUB_MEMBER_COUNT } from '../constants';
 import type { ClubMemberTableProps } from '../types';
@@ -21,6 +25,7 @@ export function ClubMemberTable({
   titleId,
   memberList,
   myMemberRole,
+  isClubClosed,
   processingAccountId,
   onMenuActionSelect,
 }: ClubMemberTableProps) {
@@ -28,6 +33,11 @@ export function ClubMemberTable({
   const firstExpandedRowRef = useRef<HTMLDivElement>(null);
   const visibleMemberList = isExpanded ? memberList : memberList.slice(0, VISIBLE_CLUB_MEMBER_COUNT);
   const hiddenMemberCount = memberList.length - visibleMemberList.length;
+
+  const getMenuActionList = (member: ClubMemberItemResponse): readonly ClubMemberMenuAction[] => {
+    const menuActionList = getClubMemberMenuActionList(myMemberRole, member);
+    return isClubClosed ? menuActionList.filter((action) => action === 'transferLeader') : menuActionList;
+  };
 
   // 누른 더 보기 버튼이 사라져 초점을 잃으므로 새로 보인 첫 줄로 옮긴다
   useEffect(() => {
@@ -55,7 +65,7 @@ export function ClubMemberTable({
                 key={member.accountId}
                 ref={index === VISIBLE_CLUB_MEMBER_COUNT ? firstExpandedRowRef : undefined}
                 member={member}
-                menuActionList={getClubMemberMenuActionList(myMemberRole, member)}
+                menuActionList={getMenuActionList(member)}
                 isProcessing={member.accountId === processingAccountId}
                 isMenuDisabled={processingAccountId !== null}
                 onMenuActionSelect={onMenuActionSelect}

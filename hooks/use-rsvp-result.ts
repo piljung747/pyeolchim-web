@@ -8,6 +8,7 @@ import {
   CLUB_ERROR_CODE,
   CLUB_ERROR_MESSAGE,
   isAttendeeCountExceededError,
+  isClubClosedError,
   isClubMemberRequiredError,
   isMeetingNotFoundError,
   isMeetingRsvpNotOpenError,
@@ -98,6 +99,7 @@ export const useRsvpResult = ({ refetch, isInaccessibleError }: RsvpResultOption
     if (isRsvpReqSeqMismatchError(error)) return refetchOnRejected(CLUB_ERROR_CODE.RSVP_REQ_SEQ_MISMATCH);
     if (isMeetingRsvpNotOpenError(error)) return refetchOnRejected(CLUB_ERROR_CODE.MEETING_RSVP_NOT_OPEN);
     if (isAttendeeCountExceededError(error)) return refetchOnRejected(CLUB_ERROR_CODE.ATTENDEE_COUNT_EXCEEDED);
+    if (isClubClosedError(error)) return refetchOnRejected(CLUB_ERROR_CODE.CLUB_CLOSED);
     if (isClubMemberRequiredError(error) || isMeetingNotFoundError(error)) return refetchOnMeetingInaccessible();
     showToast({ message: COMMON_MESSAGE.REQ_FAILED });
     if (isResultUnknownRef.current) void refetchOnUnknownResult();

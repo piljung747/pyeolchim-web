@@ -25,6 +25,7 @@ const styles = {
 
 export function RemovedMemberSection({
   removedMemberList,
+  isClubClosed,
   releasingRemovedMemberId,
   onRelease,
 }: RemovedMemberSectionProps) {
@@ -61,13 +62,14 @@ export function RemovedMemberSection({
               <RemovedMemberRow
                 key={removedMember.removedMemberId}
                 removedMember={removedMember}
+                isReleaseVisible={!isClubClosed}
                 isReleasing={removedMember.removedMemberId === releasingRemovedMemberId}
                 isReleaseDisabled={releasingRemovedMemberId !== null}
                 onRelease={onRelease}
               />
             ))}
           </ul>
-          <p className={styles.releaseGuide}>{REMOVED_MEMBER_SECTION_TEXT.RELEASE_GUIDE}</p>
+          {!isClubClosed && <p className={styles.releaseGuide}>{REMOVED_MEMBER_SECTION_TEXT.RELEASE_GUIDE}</p>}
         </div>
       )}
     </section>

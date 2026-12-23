@@ -2,10 +2,18 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 
+import type { ClubImageFieldKey } from '@/services/club';
 import { clampCropOffset } from '@/shared/lib/image/crop-rect';
 
-import { CLUB_IMAGE_DIALOG_TEXT, CROP_AREA, CROP_FRAME } from '../constants';
-import type { ImageCropAreaProps } from '../types';
+import { CLUB_IMAGE_DIALOG_TEXT, CROP_AREA, CROP_FRAME } from '../../constants';
+
+export interface ImageCropAreaProps {
+  bitmap: ImageBitmap;
+  fieldKey: ClubImageFieldKey;
+  zoom: number;
+  offset: { x: number; y: number };
+  onOffsetChange: (offset: { x: number; y: number }) => void;
+}
 
 const CROP_GUIDE_TOP = 268;
 

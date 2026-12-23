@@ -21,6 +21,7 @@ export const ROUTES = {
   CLUB_SEARCH: '/search',
   CLUB_INTRODUCTION: (clubId: number) => `/introduction/${clubId}`,
   CLUB_MEMBERS: (clubId: number) => `/clubs/${clubId}/members`,
+  CLUB_SETTING: (clubId: number) => `/clubs/${clubId}/settings`,
 } as const;
 
 // 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다

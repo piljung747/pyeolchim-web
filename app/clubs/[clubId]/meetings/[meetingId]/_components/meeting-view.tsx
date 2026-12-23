@@ -76,6 +76,7 @@ export function MeetingView({
   clubType,
   meeting,
   isClubManager,
+  isClubClosed,
   isOnlineJoinable,
   isMyRsvpPending,
   isMemberRsvpPending,
@@ -87,8 +88,9 @@ export function MeetingView({
 }: MeetingViewProps) {
   const { meetingStat, meetingNo, bookTitle, bookCoverUri, bookAuthor, publisherName, notice } = meeting;
   const { attendeeCount, maxAttendeeCount, waitingCount, myRsvp, memberRsvpList } = meeting;
-  const isRsvpOpen = meetingStat === 'RSVP_OPEN';
-  const isRsvpClosed = meetingStat === 'RSVP_CLOSED';
+  // 끝난 모임에는 시작 전 회차가 없다. 회차 조회가 모임 조회보다 낡아 시작 전으로 남았어도 쓰기 버튼을 그리지 않는다
+  const isRsvpOpen = !isClubClosed && meetingStat === 'RSVP_OPEN';
+  const isRsvpClosed = !isClubClosed && meetingStat === 'RSVP_CLOSED';
   const isCancelled = meetingStat === 'CANCELLED';
   const isBeforeStart = isRsvpOpen || isRsvpClosed;
   const meetingUpdateHref = isClubManager && isBeforeStart ? ROUTES.MEETING_UPDATE(clubId, meeting.meetingId) : null;
@@ -131,7 +133,7 @@ export function MeetingView({
     : rsvpClosedMessage;
   const waitingCountText = isBeforeStart && maxAttendeeCount !== null ? MEETING_TEXT.WAITING_COUNT(waitingCount) : '';
   const reminderProps: ReminderProps = {
-    reminderAvailability: meeting.reminderAvailability,
+    reminderAvailability: isClubClosed ? null : meeting.reminderAvailability,
     isReminderPending,
     onReminderSend,
   };

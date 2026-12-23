@@ -23,10 +23,11 @@ export function HomeContent() {
   const { myRsvpMutationOptions } = useRsvpResult({ refetch: refetchMyMeetings });
   const [isInviteCodeConfirmDialogOpen, setIsInviteCodeConfirmDialogOpen] = useState(false);
 
+  const participatingClubList = myClubList?.filter(({ clubClosed }) => !clubClosed);
   const isMyClubsFailed = isLoadFailed(myClubList, myClubsError);
   const isMyMeetingsFailed = isLoadFailed(myMeetings, myMeetingsError);
-  // 참여한 모임이 있을 때만 회차 조회를 쓴다. 모임이 없거나 아직 받지 못했으면 회차 조회의 실패를 보이지 않는다
-  const hasClub = myClubList !== undefined && myClubList.length > 0;
+  // 참여 중인 모임이 있을 때만 회차 조회를 쓴다. 모임이 없거나 아직 받지 못했으면 회차 조회의 실패를 보이지 않는다
+  const hasClub = participatingClubList !== undefined && participatingClubList.length > 0;
   const isFailed = isMyClubsFailed || (hasClub && isMyMeetingsFailed);
 
   const handleRetry = () => {
@@ -37,7 +38,7 @@ export function HomeContent() {
   return (
     <>
       <HomeView
-        myClubList={myClubList}
+        myClubList={participatingClubList}
         myMeetings={myMeetings}
         recommendedClubList={recommendedClubList}
         isFailed={isFailed}

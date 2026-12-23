@@ -20,6 +20,7 @@ export interface MeetingViewProps {
   clubType: ClubType;
   meeting: MeetingResponse;
   isClubManager: boolean;
+  isClubClosed: boolean;
   // 온라인 회차가 시작 30분 전에 들어섰는지다. 한국 시각 '지금' 으로 content 가 판정한다
   isOnlineJoinable: boolean;
   isMyRsvpPending: boolean;

@@ -105,14 +105,14 @@ export interface RegisteredClub {
   };
 }
 
-async function chooseOption(page: Page, combobox: Locator, optionName: string): Promise<void> {
+export async function chooseOption(page: Page, combobox: Locator, optionName: string): Promise<void> {
   await combobox.click();
   await page.getByRole('option', { name: optionName, exact: true }).click();
   await expect(combobox).toHaveText(optionName);
 }
 
 // 지역 목록은 서버가 정한다. 어떤 지역이 있는지 지어내지 않도록 목록의 첫 시·도와 그 첫 구·군을 고른다
-async function chooseFirstRegion(page: Page, main: Locator): Promise<void> {
+export async function chooseFirstRegion(page: Page, main: Locator): Promise<void> {
   for (const name of ['시·도', '구·군']) {
     const combobox = main.getByRole('combobox', { name });
     await combobox.click();

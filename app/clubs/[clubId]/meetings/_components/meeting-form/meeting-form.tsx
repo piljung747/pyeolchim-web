@@ -10,6 +10,7 @@ import { useLeaveWarning } from '@/hooks/use-leave-warning';
 import {
   CLUB_ERROR_CODE,
   MEETING_FIELD_ERROR_MESSAGE,
+  getClubClosedMessage,
   getDefaultRsvpDeadlineDtm,
   getErrorCode,
   getMeetingFieldErrorMessages,
@@ -260,7 +261,7 @@ export function MeetingForm(props: MeetingFormProps) {
     if (isClubMemberRequiredError(error) || isForbiddenError(error)) return onForbidden();
     const isBadRequest = isBadRequestError(error);
     if (isBadRequest && showFieldErrorsAtNow(body)) return;
-    showToast({ message: MEETING_FORM_TEXT.SUBMIT_FAILED[props.variant] });
+    showToast({ message: getClubClosedMessage(error) ?? MEETING_FORM_TEXT.SUBMIT_FAILED[props.variant] });
     // 900004 가 칸 검사로 설명되지 않으면 그 사이 발제자 후보가 떠났을 수 있다
     if (isBadRequest) onMeetingFormStale();
   };
