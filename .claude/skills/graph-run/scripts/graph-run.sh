@@ -2,6 +2,7 @@
 # 정의된 그래프를 실행한다 — 노드 하나와 **그 뒤에 서는 판정기들**.
 #
 # 사용법: graph-run.sh <노드-id> [--project=<경로>] [--plan] [--json=<파일>] [-- <노드 인자...>]
+#   --project=<경로> 대상 저장소 (기본 현재 폴더). `--` 앞에 둔다
 #   --plan          실행하지 않고 무엇이 어떤 순서로 도는지만 출력
 #   --json=<파일>   결과를 JSON 으로 (판정기 계약과 같은 모양 — ADR 0011)
 #   --             이 뒤의 인자는 **노드 스크립트에 그대로** 넘긴다
@@ -32,7 +33,7 @@ for a in "$@"; do
     --plan)       PLAN=1 ;;
     --project=*)  PROJ="${a#--project=}" ;;
     --json=*)     JSON_OUT="${a#--json=}" ;;
-    -h|--help)    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    -h|--help)    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
     -*)           echo "오류: 알 수 없는 옵션 — $a" >&2; exit 2 ;;
     *)            if [ -z "$NODE" ]; then NODE="$a"; else PASSTHRU+=("$a"); fi ;;
   esac
@@ -161,6 +162,27 @@ if [ "$SCRIPT" = harness ] && [ -z "$CMD" ]; then
   exit 2
 fi
 
+# 판정기 노드는 게이트 자리(`bash $gscript .`)와 같이 대상 인자를 채워 부른다 — 대상을
+# 안 채우면 대상 필수 판정기(smoke)가 usage 만 내고 미실행(2)으로 끝난다 (이슈 #43).
+# 사용자가 `--` 뒤에 대상을 직접 줬으면(첫 토큰이 옵션이 아니다) 겹쳐 넣지 않는다.
+# 엔진 `check` 는 대상을 인자로 받지 않으므로(작업 디렉터리가 대상이다) 채우지 않는다.
+NODE_TGT=""
+if [ "$KIND" = verifier ] && { [ "$SCRIPT" != harness ] || [ "$CMD" != check ]; }; then
+  case "${PASSTHRU[0]:-}" in ""|-*) NODE_TGT="." ;; esac
+fi
+# 채운 `.` 는 판정기의 `--project`/`-C` 보다 앞선다 (스펙 0153). 그래서 `--` 뒤에 온 --project 는
+# 말없이 무시되고 엉뚱한 저장소를 판정한다 — 실행 전에 거부하고 옳은 자리를 알린다 (이슈 #483).
+if [ -n "$NODE_TGT" ]; then
+  for a in ${PASSTHRU[@]+"${PASSTHRU[@]}"}; do
+    case "$a" in
+      --project|--project=*|-C|-C?*)
+        echo "오류: 대상 저장소(--project)는 \`--\` 앞에 둔다 — 뒤에 두면 노드가 무시한다: $a" >&2
+        echo "      graph-run.sh $NODE --project=<경로> -- <노드 인자...>" >&2
+        exit 2 ;;
+    esac
+  done
+fi
+
 echo "== 그래프 실행: $NODE =="
 echo "   대상 : $(pwd)"
 echo "   체인 : $NODE$([ -n "$GATE" ] && printf ' → %s' "$(printf '%s' "$GATE" | tr -d ' ' | tr ',' ' ')")"
@@ -224,14 +246,6 @@ T0=$(date +%s)
 # `check` 는 `--strict` 로 부른다 — 표시 모드는 컴파일·변경 추적을 못 해도 0 을 내서 체인이
 # 미실행을 통과로 셌다. ci-gate 와 같은 판정 강도다 (이슈 #224).
 # 사용자가 `--` 로 넘긴 `--no-build` 는 명시적 옵트아웃이라 그대로 0 이다.
-# 판정기 노드는 게이트 자리(`bash $gscript .`)와 같이 대상 인자를 채워 부른다 — 대상을
-# 안 채우면 대상 필수 판정기(smoke)가 usage 만 내고 미실행(2)으로 끝난다 (이슈 #43).
-# 사용자가 `--` 뒤에 대상을 직접 줬으면(첫 토큰이 옵션이 아니다) 겹쳐 넣지 않는다.
-# 엔진 `check` 는 대상을 인자로 받지 않으므로(작업 디렉터리가 대상이다) 채우지 않는다.
-NODE_TGT=""
-if [ "$KIND" = verifier ] && { [ "$SCRIPT" != harness ] || [ "$CMD" != check ]; }; then
-  case "${PASSTHRU[0]:-}" in ""|-*) NODE_TGT="." ;; esac
-fi
 # `${PASSTHRU[@]+...}` 는 빈 배열이 `set -u` 에서 죽지 않게 하는 것이다 (bash 3.2 대응).
 if [ "$SCRIPT" = harness ]; then
   graph_engine_exec "$CMD" "$SCRIPT" "" "" ${NODE_TGT:+"$NODE_TGT"} ${PASSTHRU[@]+"${PASSTHRU[@]}"}

@@ -26,13 +26,15 @@ _log = log.get("contracts")
 
 CONTRACTS_RELPATH = Path("claude_docs") / "contracts.md"
 _PROVIDE_HEADER = "## 이 저장소가 제공하는 계약"
-# 생성기·문서가 쓰는 경로 모양 그대로 — /v1/notices, /v1/notices/{id}
-_PATH_RE = re.compile(r"/v\d+/[A-Za-z0-9/_{}.-]*[A-Za-z0-9}]")
+# 생성기·문서가 쓰는 경로 모양 그대로 — /v1/notices, /v1/notices/{id}, /internal/v1/notices
+# `/internal` 을 떼고 읽으면 컨트롤러의 베이스 경로와 어긋나 매핑을 잃거나, 이름이 같은 외부 API 의
+# 컨트롤러로 잘못 이어진다 (이슈 #495).
+_PATH_RE = re.compile(r"(?:/internal)?/v\d+/[A-Za-z0-9/_{}.-]*[A-Za-z0-9}]")
 # 빌드 산출물·의존성·하네스 자산은 대상 코드가 아니다. `.claude/`(생성기 템플릿)를
 # 빼지 않으면 `@RequestMapping("/v1/@@API_PATH@@")` 같은 플레이스홀더 컨트롤러가
 # 후보에 섞인다 — 지금은 안 맞지만 매핑 기준이 접두 비교라 남겨둘 이유가 없다.
-_EXCLUDE_PARTS = {"build", ".gradle", "bin", "out", "node_modules", "_workspace",
-                  ".git", ".claude", ".cursor"}
+# 점으로 시작하는 폴더는 전부 뺀다 — `.claude` 사본인 `.agents/` 같은 자리가 계속 는다 (이슈 #490).
+_EXCLUDE_PARTS = {"build", "bin", "out", "node_modules", "_workspace"}
 
 
 def provider_rows(root):
@@ -69,7 +71,8 @@ def is_controller(rel):
     기준이 두 벌이면 한쪽만 고쳐져 두 판정이 서로 다른 컨트롤러를 본다 (스펙 0176).
     """
     p = PurePosixPath(rel)
-    return p.name.endswith("Controller.java") and not _EXCLUDE_PARTS.intersection(p.parts)
+    return (p.name.endswith("Controller.java") and not _EXCLUDE_PARTS.intersection(p.parts)
+            and not any(part.startswith(".") for part in p.parts))
 
 
 def bases_from(sources):

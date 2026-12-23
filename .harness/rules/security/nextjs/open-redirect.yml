@@ -56,4 +56,4 @@ rules:
     asvs: V5.1.5
     blocking: true
     basis: claude_docs/conventions/security.md#화면 쪽
-    fix: '/ 로 시작하고 // 로 시작하지 않는 값만 쓰고, 나머지는 기본 화면으로 보낸다'
+    fix: 'new URL() 로 정규화해 오리진이 같고 경로가 // 로 시작하지 않는 값만 쓰고, 나머지는 기본 화면으로 보낸다 (security.md 의 toSafeRedirect)'

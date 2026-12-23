@@ -50,6 +50,7 @@
 | 오케스트레이터 | `fullstack-dev-team` | 두 저장소가 함께 걸리는 요청. FE 저장소에서 진입하고 페어 등록이 전제다 (ADR 0014) |
 | 요구·문서 | `spec-author` · `spec-check` · `docs-router` · `docs-sync` · `playbook-runner` · `onboarding` | 명세를 쓰거나, 읽을 문서를 고르거나, 문서를 갱신·점검할 때 |
 | 규약 판정 | `naming-check` · `convention-audit` · `comment-check` | 이름·규약·주석을 판정할 때 |
+| 산출물 품질 | `ai-slop-review` | 산출물의 저품질 표현·내용 누락·SSOT 충돌을 검출할 때. 기본은 사용자가 요청할 때만 돌고, `slop_review.mode` 가 `advisory`·`enforce` 면 팀 오케스트레이터가 최종 보고 전에 부른다 (ADR h0185) |
 | 정적·계약·화면 판정 | `frontend-verify` · `contract-check` · `e2e-check` · `story-check` | 타입·계층·계약·화면·스토리를 판정할 때 |
 | 생성기·등록기 | `new-frontend-domain` · `link-backend` · `link-design` · `link-component` | 도메인 한 벌을 만들거나 페어 백엔드·디자인 소스·Figma 컴포넌트를 등록할 때 |
 | 그래프·CI·무결성 | `graph-check` · `graph-run` · `ci-setup` · `integrity-check` | 노드 정의를 대조하거나, 체인을 돌리거나, CI 를 배선하거나, 설치본을 원본과 대조할 때 |
@@ -61,7 +62,7 @@
 
 스킬은 절차만 담고 규칙 본문은 담지 않는다. 규칙은 항상 `claude_docs/`에서 읽는다.
 
-**아래 39종만 예외적으로 리소스를 번들한다.** 결정적 작업이라 LLM이 매번 다시 작성하면 토큰만 쓰고 결과가 매번 달라지기 때문이다.
+**아래 40종만 예외적으로 리소스를 번들한다.** 결정적 작업이라 LLM이 매번 다시 작성하면 토큰만 쓰고 결과가 매번 달라지기 때문이다.
 
 | 스킬 | 번들 | 대상 배포 | 이유 |
 |---|---|---|---|
@@ -72,6 +73,7 @@
 | `comment-check` | `scripts/comment-check.sh` | **된다** | 주석 형태 판정(추적 없는 TODO·죽은 코드 주석)은 대상에서 코드를 고칠 때마다 반복된다. 규칙은 대상의 `conventions/comment.md` 가 소유하고 판정기는 형태만 본다 — 스택 무관이라 양쪽에 배포된다 (ADR 0048) |
 | `naming-check` | `scripts/naming-candidates.sh` · `scripts/glossary-check.sh` | **된다** | 네이밍 판정의 전처리 — 제안 이름마다 용어사전 후보 행을 뽑아 `_workspace/02_naming_candidates.md` 로. 판정 로직은 없고(판정은 naming-guardian), 추출은 엔진(`naming_candidates.py`)이 하며 이 런처가 접점이다. 용어사전은 양 스택에 있어 양쪽에 배포된다 (ADR 0062). `scripts/glossary-check.sh` 는 판정기다 — 이번 변경이 더하거나 고친 행의 비고 형태(600자·경위·빈 칸)를 보는 graph.yaml 노드 (ADR 0073) |
 | `docs-sync` | `scripts/prose-check.sh` · `scripts/doc-size-check.sh` | **된다** | 판정기다 — 이번 변경이 고친 Markdown 문단에서 한 문장의 엠대시 둘 이상(FAIL)과 `prose.md` 피하는 표현(경고)을 보고, `--preserve` 는 가독성만 고친 편집에서 보존 대상이 그대로인지 대조한다. 판정 로직은 엔진(`prose_check.py`)에 있고 이 런처가 접점이다. 문맥 검토는 작성자·리뷰어 몫이다 (ADR 0077). `doc-size-check` 는 실행 문서 48KB·등록형 SSOT 256KB·행 2KB 초과를 경고만 하고 막지 않는다(`doc_size_check.py`, ADR 0084). 양 스택 배포 |
+| `ai-slop-review` | `scripts/slop-check.sh` | **된다** | 판정기다. 산출물 문서에서 관용 표현·같은 문장의 반복·숨은 문자를 세어 경고만 낸다(종료 코드 0). 판정 로직은 엔진(`slop_check.py`)이고 어휘 항목은 `.harness/rules/slop-lexicon.json` 이다. 내용·근거·SSOT 정합성은 스킬을 부른 세션이 `conventions/slop.md` 로 판정한다. `--mode` 는 실행 방식을 출력하고, `--verdict` 는 스킬이 쓴 판정 파일을 확인해 CRITICAL 발견이면 1, 미판정이면 2 를 낸다. 팀 오케스트레이터가 `slop_review.mode` 가 `advisory`·`enforce` 일 때 최종 보고 전에 부른다(스펙 0234). 네 스택 배포 (ADR h0185) |
 | `docs-router` | `scripts/project-view.sh` | **된다** | 컨텍스트 브리프의 전처리 — 작업 서비스 기준으로 `project.md` 의 뷰(토큰 절 원문·큰 표는 작업 서비스 행·키워드 행만·다음 빈 번호·절 색인)를 `_workspace/01_project_view.md` 로. 설치본 `project.md` 는 수백 KB 라 통째로 읽히지 않는다. 판정 로직은 없고(브리프는 docs-navigator), 추출은 엔진(`project_view.py`)이 하며 이 런처가 접점이다. 양 스택 배포 (ADR 0063) |
 | `backend-dev-team` | `scripts/verify-scope.sh` | **된다** | 팀 실행의 검증 양 — 변경 표면으로 등급(0 none·1 compile·2 module·3 all·4 smoke)과 돌릴 명령을 매기고, 트리 지문으로 "같은 트리에서 이미 돈 검증" 을 장부(`_workspace/16_verify_scope.md`·`.json`)에 둔다. 오케스트레이터가 구현 뒤 4-c 로 돌리고 에이전트는 `--ran` 으로 적는다. 판정 로직은 엔진(`scope.py` + `rules/verify-scope.yaml`)이고 이 런처가 접점이다. 백엔드 배포 (ADR 0064) |
 | `integrity-check` | `scripts/integrity-check.sh` | **된다** | 설치본 무결성 대조는 대상의 CI 에서 돈다 (스펙 0014 · ADR 0041). 판정 로직은 엔진(`integrity_check.py`)이고 이 런처가 노드 접점이다 — 스택 무관이라 양쪽에 배포된다 |
@@ -100,7 +102,7 @@
 
 | 스택 | 커맨드 |
 |---|---|
-| 양 스택 공통 | `/audit` · `/specify` · `/spec-check` · `/comment-check` · `/onboarding` · `/graph-check` · `/graph-run` · `/integrity-check` · `/ci-setup` · `/metrics-report` · `/benchmark-report` · `/flow-report` · `/harness-report` · `/harness-update` · `/dev-docs` |
+| 양 스택 공통 | `/audit` · `/specify` · `/spec-check` · `/comment-check` · `/onboarding` · `/graph-check` · `/graph-run` · `/integrity-check` · `/ci-setup` · `/metrics-report` · `/benchmark-report` · `/flow-report` · `/harness-report` · `/harness-update` · `/dev-docs` · `/ai-slop-review` |
 | 프론트 전용 | `/new-fe-domain` · `/fe-check` · `/link-backend` · `/link-design` · `/link-component` · `/code-connect-check` · `/design-check` · `/contract-check` · `/e2e-check` · `/story-check` · `/fullstack` |
 
 판정기 커맨드의 종료 코드와 기계 판독 출력은 아래 `## 노드 계약` 이 정한다. 생성기 커맨드는 계획이 기본이고 삭제·적용은 옵트인이다 (`/remove-service` 의 `--apply` — ADR 0009).
@@ -116,7 +118,7 @@
 
 | 종류 | 도구 | 종료 코드 | 기계 판독 출력 |
 |---|---|---|---|
-| **LLM 노드** | `/audit` · `/specify` · `{backend,front}-dev-team` · `fullstack-dev-team` | 없음 (대화) | 없음 — 산출물은 `_workspace/NN_*.md` |
+| **LLM 노드** | `/audit` · `/specify` · `/ai-slop-review` · `{backend,front}-dev-team` · `fullstack-dev-team` | 없음 (대화) | 없음 — 산출물은 `_workspace/NN_*.md` |
 
 - **판정하지 않은 실행에는 보고서를 쓰지 않는다** — 미실행(2)·`--plan` 은 JSON 을 남기지 않는다. `"pass": 0, "fail": 0` 을 통과로 읽는 사고를 막는다.
 - `--json` 은 **사람 출력을 바꾸지 않는다.** 보고서 안내 한 줄만 는다.

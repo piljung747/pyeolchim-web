@@ -74,7 +74,8 @@ MOBILE_CMD = ["rn-check", "rn-e2e"]
 COMMON_DOC = ["claude_docs/conventions/comment.md", "claude_docs/conventions/report.md",
               "claude_docs/conventions/prose.md", "claude_docs/conventions/explain.md",
               "claude_docs/conventions/review.md", "claude_docs/conventions/compliance.md",
-              "claude_docs/conventions/security.md", "claude_docs/conventions/lean.md"]
+              "claude_docs/conventions/security.md", "claude_docs/conventions/lean.md",
+              "claude_docs/conventions/slop.md"]
 
 # 기획 스택(planning)은 **허용 목록**이다 (ADR 0086 결정 1). 백엔드·프론트는 거부 목록이라
 #   새 공용 코드 자산(감사 스킬·conventions)이 표시 없이 따라가는데, 기획 저장소에 그것이 가면
@@ -82,8 +83,8 @@ COMMON_DOC = ["claude_docs/conventions/comment.md", "claude_docs/conventions/rep
 # *_ONLY_* 은 기획 전용이라 백엔드·프론트 설치본에서 뺀다 (스펙 0088 A6).
 PLANNING_AGENT = ["requirements-analyst", "service-planner", "feasibility-reviewer"]
 PLANNING_ONLY_SKILL = ["plan-docs-check", "link-dev"]
-PLANNING_SKILL = ["plan-docs-check", "link-dev", "integrity-check", "graph-check", "harness-report"]
-PLANNING_CMD = ["integrity-check", "graph-check", "harness-report", "harness-update"]
+PLANNING_SKILL = ["plan-docs-check", "link-dev", "integrity-check", "graph-check", "harness-report", "ai-slop-review"]
+PLANNING_CMD = ["integrity-check", "graph-check", "harness-report", "harness-update", "ai-slop-review"]
 PLANNING_RULE = ["markdown"]
 # 스킬 디렉토리 통째가 아니라 파일 하나씩 보내는 것 — 기획 문서 렌더(plan-docs-check --render)가 dev-docs 화면 셸을
 #   쓰려고 셸 자산 두 개만 받는다. SKILL.md 가 가지 않으므로 기획 설치본에 dev-docs 스킬은 등록되지 않는다 (ADR 0087 결정 3).
@@ -96,7 +97,8 @@ PLANNING_ONLY_DOC = ["claude_docs/conventions/planning-docs.md", "claude_docs/co
                      "claude_docs/conventions/planning-html.md"]
 PLANNING_DOC = PLANNING_ONLY_DOC + ["claude_docs/project.md", "claude_docs/context.md",
                                     "claude_docs/conventions/prose.md", "claude_docs/conventions/report.md",
-                                    "claude_docs/conventions/explain.md", "claude_docs/conventions/compliance.md"]
+                                    "claude_docs/conventions/explain.md", "claude_docs/conventions/compliance.md",
+                                    "claude_docs/conventions/slop.md"]
 
 # 스택 이름의 SSOT — 설치 분기(install.py)·`--stack` 검사·CI 감지가 이 값을 읽는다 (ADR h0115, ADR 0086).
 STACKS = ("backend", "frontend", "mobile", "planning")
@@ -158,18 +160,18 @@ STACK_ONLY_ENGINE_CMD = {"backend": BACKEND_ENGINE_CMD,
 # 프론트에 남는 것 — **선언이다.** 배포는 REPO_ONLY·BACKEND 를 빼는 방식이고, 이 목록은
 # 그 결과(공용 + 프론트 전용)와 일치해야 한다 (test_deploy_lists 가 대조한다 — 스펙 0011 A10).
 FRONTEND_ENGINE_CMD = ["dev_docs", "doc_size_check", "doctor", "fe_check", "flow_trace", "glossary_check", "info", "install", "integrity_check", "link_planning", "naming_candidates", "prose_check",
-                       "project_view", "rebind", "scan", "security_check", "spec_check", "telemetry", "update", "validate", "verify"]
+                       "project_view", "rebind", "scan", "security_check", "slop_check", "spec_check", "telemetry", "update", "validate", "verify"]
 # 모바일에 남는 것 — 프론트와 같은 공용 바닥에 rn_check 하나다. 이것도 **선언이라**
 # 배포 결과(공용 + 모바일 전용)와 일치해야 한다 (test_deploy_lists 가 대조한다).
 MOBILE_ENGINE_CMD = ["dev_docs", "doc_size_check", "doctor", "flow_trace", "glossary_check", "info", "install",
                      "integrity_check", "link_planning", "naming_candidates", "project_view", "prose_check",
-                     "rebind", "rn_check", "rn_design", "rn_device", "rn_e2e", "scan", "security_check", "spec_check", "telemetry", "update",
+                     "rebind", "rn_check", "rn_design", "rn_device", "rn_e2e", "scan", "security_check", "slop_check", "spec_check", "telemetry", "update",
                      "validate", "verify"]
 # 기획 전용: 코드 스택 설치본에는 가지 않는다.
 PLANNING_ONLY_ENGINE_CMD = ["link_dev", "plan_docs_check"]
 # 기획에 가는 것 — **허용 목록이 곧 배포다** (프론트·모바일의 선언과 달리 이 목록이 prune 을 정한다).
 PLANNING_ENGINE_CMD = ["doc_size_check", "info", "install", "integrity_check", "link_dev", "plan_docs_check", "prose_check",
-                       "telemetry", "update"]
+                       "slop_check", "telemetry", "update"]
 
 # .gitignore 에 보태는 줄. `.project.md.bak` 은 scan/rebind 의 일회성 백업(claude_docs/ 밖).
 IGNORES = ["_workspace/", "_workspace_prev/", "settings.local.json", ".project.md.bak"]

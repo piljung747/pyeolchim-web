@@ -24,11 +24,15 @@ bash .claude/skills/graph-run/scripts/graph-run.sh <노드-id> --plan
 **2. 실행**
 
 ```bash
-bash .claude/skills/graph-run/scripts/graph-run.sh <노드-id> [--json=<파일>] [-- <노드 인자...>]
+bash .claude/skills/graph-run/scripts/graph-run.sh <노드-id> [--project=<경로>] [--json=<파일>] [-- <노드 인자...>]
 ```
 
 `--` 뒤의 인자는 노드 스크립트에 그대로 넘어간다
 (예: `graph-run.sh new-api -- order-service coupon --fields="..."`).
+
+다른 저장소를 판정하려면 `--project` 를 `--` 앞에 둔다
+(예: `graph-run.sh spec-check --project=../be -- --spec=0006 --ready`). 판정기 노드에서 `--` 뒤에 두면
+실행하지 않고 `2` 로 끝난다.
 
 **3. 보고** — 종료 코드를 그대로 읽는다.
 
