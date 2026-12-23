@@ -38,7 +38,13 @@ import type {
 export * from './constants';
 export * from './schema';
 export type * from './types';
-export { clearAccessToken, getHasSession, registerSessionHandlers, subscribeHasSession } from '@/shared/api';
+export {
+  clearAccessToken,
+  getHasSession,
+  getSessionChangeCount,
+  registerSessionHandlers,
+  subscribeHasSession,
+} from '@/shared/api';
 
 // 이 설정을 쓰는 엔드포인트 자신의 401(로그인 실패 100007, 리프레시 실패)은 리프레시 신호가 아니다. 로그아웃은 Bearer 엔드포인트라 리프레시를 탄다
 const WITHOUT_REFRESH: RequestConfig = { skipRefresh: true };

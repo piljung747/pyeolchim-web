@@ -57,7 +57,7 @@ pyeolchim-web/
 - `/search`(`ROUTES.CLUB_SEARCH`, SC-025 모임 찾기, 스펙 0015 · 0016): 세션이 있으면 인증 조회 E60, 없으면 공개 조회 E48 을 쓴다. E60 이 401 이면 E48 로 바꾼다.
 - `/introduction/[clubId]`(`ROUTES.CLUB_INTRODUCTION(clubId)`, SC-026 모임 소개, 스펙 0015): 세션이 있으면 인증 조회 E50, 없으면 공개 조회 E49 를 쓴다.
 
-위 세 화면은 세션 유무를 `useHasSession(hasSessionMarker)` 로 판정한다. 브라우저 문서에서 로그인, 갱신, 로그아웃을 겪었으면 그 상태를 쓰고, 아직 모르면 서버가 준 세션 마커를 쓴다. 세 화면이 브라우저의 뒤로 가기 캐시에서 되살아나면 문서를 다시 받는다 (ADR 0152).
+위 세 화면은 세션 유무를 `useHasSession(hasSessionMarker)` 로 판정한다. 브라우저 문서에서 로그인, 갱신, 로그아웃을 겪었으면 그 상태를 쓰고, 아직 모르면 서버가 준 세션 마커를 쓴다. 세 화면과 초대 코드 화면은 브라우저의 뒤로 가기 캐시에서 되살아난 문서에서 열리면 문서를 다시 받는다 (`useReloadOnRestore`, ADR 0152).
 
 ## 6. 공유 패키지
 

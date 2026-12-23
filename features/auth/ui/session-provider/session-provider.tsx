@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { ROUTES } from '@/constants/routes';
 import { isProtectedRoute } from '@/features/auth/return-to';
+import { useRestoreRecord } from '@/features/auth/use-reload-on-restore';
 import { clearAccessToken, refreshAccessToken, registerSessionHandlers } from '@/services/auth';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
@@ -22,6 +23,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const [sessionEndCount, setSessionEndCount] = useState(0);
   const pathnameRef = useRef(pathname);
+  useRestoreRecord();
 
   useEffect(() => {
     pathnameRef.current = pathname;

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
+import { useReloadOnRestore } from '@/features/auth';
 import { clearInviteCode, readInviteCode } from '@/features/club';
 import { useConfirmInviteCode, useJoinClubByInviteCode } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
@@ -18,6 +19,7 @@ import { useInviteJoinReason } from './use-invite-join-reason';
 export function InviteCodeContent() {
   const router = useRouter();
   const { showToast, hideToast } = useToast();
+  useReloadOnRestore();
   // 세션 게이트 뒤라 서버 HTML 에는 그려지지 않으므로, 첫 렌더에서 탭 저장소를 읽어도 하이드레이션이 어긋나지 않는다
   const [inviteCode] = useState(readInviteCode);
   const { mutate: confirm, ...confirmMutation } = useConfirmInviteCode();
