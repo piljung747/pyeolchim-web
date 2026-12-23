@@ -9,11 +9,13 @@ import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
 import { useClub } from '@/hooks/queries/club/use-club-queries';
 import {
+  useDeletePreparingMeeting,
   useMeeting,
   useSendReminder,
   useUpdateMemberRsvp,
   useUpdateMyRsvp,
 } from '@/hooks/queries/club/use-meeting-queries';
+import { usePreparingMeetingNotFound } from '@/hooks/use-preparing-meeting-not-found';
 import { useRsvpResult } from '@/hooks/use-rsvp-result';
 import { isUnauthorizedError } from '@/services/auth';
 import {
@@ -42,8 +44,10 @@ import { MEETING_REFETCH_INTERVAL_MS } from '../../constants';
 import { MEETING_TEXT } from '../constants';
 import type { MeetingContentProps, MemberRsvpUpdateHandler } from '../types';
 import { MeetingView } from './meeting-view';
+import { PreparingMeetingView } from './preparing-meeting-view';
 
 const ONLINE_JOIN_OPEN_MINUTES_BEFORE_START = 30;
+const BOOK_NEEDED_MINUTES_BEFORE_START = 7 * 24 * 60;
 
 const REFETCH_OPTIONS = { refetchInterval: MEETING_REFETCH_INTERVAL_MS } as const;
 
@@ -51,6 +55,10 @@ const isOnlineJoinable = ({ meetingMethod, meetingStat, startDtm }: MeetingRespo
   meetingMethod === 'ONLINE' &&
   meetingStat !== 'CANCELLED' &&
   !(now < addMinutesToDtm(startDtm, -ONLINE_JOIN_OPEN_MINUTES_BEFORE_START));
+
+// 서버가 책 알림을 보내는 조건과 같다. 정확히 7일 전도 든다
+const isBookNeededSoon = ({ startDtm }: MeetingResponse, now: string): boolean =>
+  !(now < addMinutesToDtm(startDtm, -BOOK_NEEDED_MINUTES_BEFORE_START));
 
 // 이 오류들은 로그인 화면이나 없는 페이지 화면이 이유를 보이므로 토스트를 띄우지 않는다
 const isMeetingInaccessibleError = (error: unknown): boolean =>
@@ -102,8 +110,16 @@ export function MeetingContent({ clubId, meetingId }: MeetingContentProps) {
   });
   const memberRsvpMutation = useUpdateMemberRsvp(clubId, meetingId, handleMemberRsvpError);
   const reminderMutation = useSendReminder(clubId, meetingId, handleMutationError);
+  const deleteMutation = useDeletePreparingMeeting(clubId, meetingId);
+  // 지우는 동안 다시 받은 상세도 없는 회차로 온다. 그때 화면을 내리면 목록이나 모임 홈으로 가는 이동 대신 없는 페이지가 남는다
+  const { isMeetingNotFound, isLeavingToClubHome, leaveToClubHome } = usePreparingMeetingNotFound({
+    clubId,
+    meetingId,
+    meeting,
+    isScreenKept: deleteMutation.isDeleting,
+  });
 
-  // [참여하기] 판정도 상세 재조회와 같은 주기로 다시 한다
+  // [참여하기] 와 준비 중 안내의 판정도 상세 재조회와 같은 주기로 다시 한다
   useEffect(() => {
     const timerId = window.setInterval(() => setNow(getKstNow()), MEETING_REFETCH_INTERVAL_MS);
     return () => window.clearInterval(timerId);
@@ -122,7 +138,7 @@ export function MeetingContent({ clubId, meetingId }: MeetingContentProps) {
       </>
     );
   }
-  if (isMeetingNotFoundError(meeting.error)) notFound();
+  if (isMeetingNotFound) notFound();
 
   // 카드에는 모임 이름·커버 이미지·회차 번호·날짜·책 제목·회차 주소만 싣는다. 장소·링크·안내문은 모임원에게만 보이는 값이다
   const shareMeeting = (club: ClubResponse, meetingNo: number, startDtm: string, bookTitle: string) => {
@@ -174,24 +190,43 @@ export function MeetingContent({ clubId, meetingId }: MeetingContentProps) {
           );
         }
         const isManager = isClubManager(club.myMemberRole);
+        const { meetingStat, bookTitle } = meetingData;
+        // 책 제목은 준비 중 회차만 null 이다
+        if (meetingStat === 'PREPARING' || bookTitle === null) {
+          return (
+            <PreparingMeetingView
+              clubName={club.clubName}
+              meeting={meetingData}
+              isClubManager={isManager}
+              isClubClosed={club.clubClosed}
+              isBookNeededSoon={isBookNeededSoon(meetingData, now)}
+              deleteMutation={deleteMutation}
+              isLeavingToClubHome={isLeavingToClubHome}
+              onForbidden={() => {
+                void refetchClub();
+                void refetchMeeting();
+              }}
+              onClubClosed={leaveToClubHome}
+            />
+          );
+        }
 
         return (
           <>
-            {isManager && meetingData.meetingStat !== 'CANCELLED' && <KakaoSdkScript />}
+            {isManager && meetingStat !== 'CANCELLED' && <KakaoSdkScript />}
             <MeetingView
               clubId={clubId}
               clubName={club.clubName}
               clubType={club.clubType}
               meeting={meetingData}
+              bookTitle={bookTitle}
               isClubManager={isManager}
               isClubClosed={club.clubClosed}
               isOnlineJoinable={isOnlineJoinable(meetingData, now)}
               isMyRsvpPending={myRsvpMutation.isPending}
               isMemberRsvpPending={memberRsvpMutation.isPending}
               isReminderPending={reminderMutation.isPending}
-              onKakaoShare={() =>
-                shareMeeting(club, meetingData.meetingNo, meetingData.startDtm, meetingData.bookTitle)
-              }
+              onKakaoShare={() => shareMeeting(club, meetingData.meetingNo, meetingData.startDtm, bookTitle)}
               onMyRsvpUpdate={(rsvpStat) =>
                 myRsvpMutation.mutate({ rsvpStat, rsvpReqSeq: meetingData.myRsvp.nextRsvpReqSeq })
               }

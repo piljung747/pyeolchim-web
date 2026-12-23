@@ -29,6 +29,7 @@ export function ClubAlertFrame({
   onClose,
   onConfirm,
   onFocusReturn,
+  children,
 }: ClubAlertFrameProps) {
   // 저장이 실패하면 알럿이 남으므로 누른 버튼으로 되돌린다. 닫힌 뒤의 초점은 onFocusReturn 이 맡는다
   const rememberConfirmButton = useReturnFocus(isPending, () => {});
@@ -51,6 +52,7 @@ export function ClubAlertFrame({
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription className={styles.description}>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <AlertDialogFooter>
           <AlertDialogCancel className={styles.action} disabled={isPending}>
             {CLUB_ALERT_FRAME_TEXT.BACK}

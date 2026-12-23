@@ -1,0 +1,56 @@
+{
+  "_형식": "벤치마크 Run 한 건 (ADR 0023·0059). 케이스 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 한 파일이 Run 하나다 — benchmark-ledger.sh new 가 ts·author 를 채워 만든다. Run 순번은 파일 이름 순서에서 파생하므로 적지 않는다. 모르는 값은 null 로 둔다. escaped_defects 는 게이트가 못 본 결함의 사후 기록이다(스펙 0016·이슈 #57) — 결함을 **만든 run** 에 소급해 {issue, desc, found} 원소를 붙인다(수집 지점: 오케스트레이터 Phase 3 이슈 초안). Score 에는 반영하지 않는다 — 결정론 파생(ADR 0037)을 지키고 렌더러가 별도 열로 보인다. 필드 부재는 미기록, [] 는 '기록했고 없음' 이다. missed_steps 와 rework_rounds 는 절차 감축의 전후 비교 축이다(스펙 0022) — missed_steps 는 그 실행에서 **실제로 건너뛰어진 필수 단계**를 {step, where, detail} 로 적고, rework_rounds 는 **같은 자리를 다시 고친 회차**를 {what, gate, why} 로 적는다. 둘 다 escaped_defects 와 같은 규율이며 Score 에는 반영하지 않는다. overall_score 와 judged_gates(게이트 6종 중 pass·fail 로 판정된 수)는 채점기가 채운다. unrun 은 분모에서 빠지므로 Score 는 judged_gates 와 함께 읽는다(스펙 0211).",
+  "author": "piljung7477",
+  "ts": "2026-12-23T16:45:43+0900",
+  "mode": "fullstack-dev-team (FE 트랙, front-dev-team)",
+  "model": "claude-opus-5-6",
+  "start_commit": "9370fbe",
+  "harness_rev": "fd2baa75",
+  "overall_score": 100,
+  "judged_gates": 6,
+  "duration_ms": null,
+  "tokens": {
+    "input": null,
+    "output": null
+  },
+  "human_interventions": 5,
+  "changed_files": 73,
+  "results": {
+    "build": "pass",
+    "test": "pass",
+    "contract_check": "pass",
+    "convention_check": "pass",
+    "regression_check": "pass",
+    "machine_gate": "pass"
+  },
+  "fail_reason": null,
+  "escaped_defects": [],
+  "missed_steps": [],
+  "rework_rounds": [
+    {
+      "what": "낡은 캐시로 정한 폼의 처음 값 · 지우는 중의 없는 페이지 · 이탈 경고 · 지운 뒤 목록 · 누름 높이 · 잠긴 칩과 체크박스 · 소비 표 · 개명 셋",
+      "gate": "defect-hunter · convention-auditor · design-comparer · naming-guardian",
+      "why": "결함 치명 1 · 경고 2, 감사 경고 4, 디자인 주요 2"
+    },
+    {
+      "what": "768~1023 상세의 패널 · 안내 카드 여백 · 지우기 200043 · 200039 뒤 모임 홈 · 공용 체크박스 되돌림 · 개명 하나",
+      "gate": "요청자 결정",
+      "why": "올린 질문 넷의 답"
+    },
+    {
+      "what": "열어 둔 준비 중 화면에서 모임이 끝났을 때 모임 홈으로 보내기",
+      "gate": "요청자 결정",
+      "why": "올린 질문 하나의 답(K256)"
+    },
+    {
+      "what": "회차 취소 때 비치는 카드(0018 전부터 있던 것)",
+      "gate": "오케스트레이터 결정",
+      "why": "FE 트랙이 올린 질문을 상위 오케스트레이터가 추천안으로 정함"
+    },
+    {
+      "what": "e2e '지우면서 정기 일정을 끝낸다' 가 체크박스 대신 이름표를 누르게 고침(시험만)",
+      "gate": "e2e-check",
+      "why": "이름표의 누름 영역이 체크박스를 덮어 시험 도구의 요소 클릭이 멈춤. 좌표 클릭과 키보드로는 정상"
+    }
+  ]
+}

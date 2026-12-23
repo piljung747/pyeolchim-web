@@ -204,7 +204,7 @@ test('누를 곳이 지워졌으면 없는 페이지가 보인다', async ({ pag
   const [clubId] = await registerClubsByApi(apiPage, leader, 1);
   const [meeting] = await registerMeetingsByApi(apiPage, leader, clubId, ['지워질 회차의 책']);
 
-  // 회차를 지우는 기능이 아직 없어 실서버가 이 응답을 줄 수 없다. 회차 상세 조회 하나만 실제 응답의 머리를 둔 채 200015 로 바꾼다
+  // 새 회차 알림이 가는 회차는 응답을 연 뒤라 지울 수 없어 실서버가 이 응답을 줄 수 없다. 회차 상세 조회 하나만 실제 응답의 머리를 둔 채 200015 로 바꾼다
   const meetingPath = API_PATH.MEETING(clubId, meeting.meetingId);
   await page.route(
     (url) => url.pathname === meetingPath,

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { KakaoSymbolIcon } from '@/components/common/icons/kakao-symbol-icon';
 import { SocialButton } from '@/components/common/social-button/social-button';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 import { MEETING_TEXT } from '../constants';
 import type { MeetingSidePanelProps } from '../types';
@@ -11,7 +12,7 @@ import { MyRsvp } from './my-rsvp';
 const MY_RSVP_TITLE_ID = 'meeting-my-rsvp-title';
 
 const styles = {
-  root: 'flex w-100 shrink-0 flex-col gap-4',
+  root: 'flex flex-col gap-4',
   panel: 'flex flex-col gap-3.5 rounded-lg border border-border-default bg-bg-page p-6',
   title: 'text-label-18-bold text-text-primary',
   attendeeCount: 'text-label-15-semibold text-text-primary',
@@ -27,6 +28,7 @@ export function MeetingSidePanel({
   attendeeCountText,
   meetingUpdateHref,
   onKakaoShare,
+  className,
 }: MeetingSidePanelProps) {
   const kakaoShareButton = onKakaoShare && (
     <SocialButton variant="kakao" onClick={onKakaoShare}>
@@ -37,7 +39,7 @@ export function MeetingSidePanel({
   const isPanelActionVisible = kakaoShareButton !== undefined && meetingUpdateHref !== null;
 
   return (
-    <div className={styles.root}>
+    <div className={cn(styles.root, className)}>
       <section aria-labelledby={MY_RSVP_TITLE_ID} className={styles.panel}>
         <h2 id={MY_RSVP_TITLE_ID} className={styles.title}>
           {MEETING_TEXT.MY_RSVP}

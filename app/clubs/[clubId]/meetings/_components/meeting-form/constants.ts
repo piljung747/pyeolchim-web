@@ -12,8 +12,8 @@ const toCountText = (count: number) => count.toLocaleString('ko-KR');
 
 export const MEETING_FORM_TEXT = {
   BOOK_LEGEND: '함께 읽을 책',
-  BOOK_EMPTY_TITLE: '함께 읽을 책을 골라 주세요',
-  BOOK_EMPTY_DESCRIPTION: '검색하거나 직접 입력할 수 있어요',
+  BOOK_EMPTY_TITLE: '아직 고른 책이 없어요',
+  BOOK_EMPTY_DESCRIPTION: '제목이나 저자로 찾을 수 있어요',
   BOOK_SEARCH: '책 찾기',
   BOOK_CHANGE: '바꾸기',
   DT_LABEL: '날짜',
@@ -35,17 +35,23 @@ export const MEETING_FORM_TEXT = {
   RSVP_DEADLINE_LABEL: '응답 마감',
   RSVP_DEADLINE_PLACEHOLDER: '응답 마감',
   RSVP_DEADLINE_TM_LABEL: '응답 마감 시간',
+  RSVP_DEADLINE_HELP: '마감 하루 전에 미응답자에게 알림이 가요',
   PRESENTER_LEGEND: '발제자',
   PRESENTER_MYSELF: (nickname: string) => `${nickname} (나)`,
   PRESENTER_HELP: '기본은 회차를 만든 모임 관리자예요. 모임원에게 맡길 수도 있어요',
   NOTICE_LABEL: '안내문 (선택)',
   NOTICE_LENGTH: (length: number) => `${toCountText(length)} / ${toCountText(NOTICE_MAX_LENGTH)}`,
   CANCEL: '취소',
-  SUBMIT: { register: '회차 만들기', update: '저장' } satisfies Record<MeetingFormVariant, string>,
+  SUBMIT: { register: '회차 만들기', update: '저장', openRsvp: '응답 받기 시작' } satisfies Record<
+    MeetingFormVariant,
+    string
+  >,
   SUBMIT_FAILED: {
     register: '회차를 만들지 못했어요. 다시 시도해 주세요',
     update: '회차를 저장하지 못했어요. 다시 시도해 주세요',
+    openRsvp: '응답 받기를 시작하지 못했어요. 다시 시도해 주세요',
   } satisfies Record<MeetingFormVariant, string>,
+  OPEN_RSVP_BOOK_REQUIRED: '책을 정하면 [응답 받기 시작]을 누를 수 있어요',
   ONE_TIME_CLUB_MEETING_ALREADY_EXISTS: '이미 열린 회차가 있어요',
 } as const;
 

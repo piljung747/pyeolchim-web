@@ -10,6 +10,7 @@ import { ClubFrameSpinner } from '../../_components/club-frame';
 import { MEETINGS_TEXT } from '../constants';
 import type { MeetingsViewProps } from '../types';
 import { MeetingRow } from './meeting-row';
+import { PreparingMeetingRow } from './preparing-meeting-row';
 
 const ID = {
   MEETING_PERIOD_LABEL: 'meetings-meeting-period-label',
@@ -41,6 +42,7 @@ export function MeetingsView({
   meetingList,
   isMeetingListPending,
   isMeetingRegisterVisible,
+  isBookChooseVisible,
   hasNextPage,
   isFetchingNextPage,
   onMeetingPeriodChange,
@@ -81,7 +83,15 @@ export function MeetingsView({
         <ul className={styles.list}>
           {meetingList.map((meetingItem) => (
             <li key={meetingItem.meetingId} className={styles.listItem}>
-              <MeetingRow meetingItem={meetingItem} href={ROUTES.MEETING(clubId, meetingItem.meetingId)} />
+              {meetingItem.meetingStat === 'PREPARING' ? (
+                <PreparingMeetingRow
+                  meetingItem={meetingItem}
+                  href={ROUTES.MEETING(clubId, meetingItem.meetingId)}
+                  meetingUpdateHref={isBookChooseVisible ? ROUTES.MEETING_UPDATE(clubId, meetingItem.meetingId) : null}
+                />
+              ) : (
+                <MeetingRow meetingItem={meetingItem} href={ROUTES.MEETING(clubId, meetingItem.meetingId)} />
+              )}
             </li>
           ))}
         </ul>

@@ -47,7 +47,11 @@ export function HomeView({
           focusFallbackRef={upcomingMeetingTitleRef}
         />
         <div className={styles.columns}>
-          <UpcomingMeetingSection meetingList={myMeetings.upcomingMeetingList} titleRef={upcomingMeetingTitleRef} />
+          <UpcomingMeetingSection
+            meetingList={myMeetings.upcomingMeetingList}
+            preparingMeetingList={myMeetings.preparingMeetingList}
+            titleRef={upcomingMeetingTitleRef}
+          />
           <MyClubSection myClubList={myClubList} />
         </div>
       </>

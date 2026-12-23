@@ -38,6 +38,8 @@ const NOTIFICATION_ROUTE: Readonly<
   Record<NotificationScreenType, (clubId: number, meetingId: number | null) => string | null>
 > = {
   MEETING: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING(clubId, meetingId)),
+  MEETING_LIST: (clubId) => ROUTES.MEETINGS(clubId),
+  MEETING_UPDATE: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING_UPDATE(clubId, meetingId)),
   MEETING_RECORD: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING(clubId, meetingId)),
   CLUB_MEMBER: (clubId) => ROUTES.CLUB_MEMBERS(clubId),
   CLUB_HOME: (clubId) => ROUTES.CLUB_HOME(clubId),

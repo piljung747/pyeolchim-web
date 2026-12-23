@@ -22,6 +22,7 @@ export const HOME_TEXT = {
   CALENDAR_DAY_MEETING_COUNT: (count: number) => `모임 ${count}개`,
   CALENDAR_LEGEND_TODAY: '오늘',
   CALENDAR_LEGEND_SELECTED_DT: '고른 날',
+  BOOK_PREPARING: '책 준비 중',
   MEETING_DETAIL: '회차 상세 보기',
   MY_CLUB_TITLE: '내 모임',
   MY_CLUB_ALL: '내 모임 전체',

@@ -2,6 +2,8 @@ import type { ClubImage } from '@/services/club';
 
 export type NotificationScreenType =
   | 'MEETING'
+  | 'MEETING_LIST'
+  | 'MEETING_UPDATE'
   | 'MEETING_RECORD'
   | 'CLUB_MEMBER'
   | 'CLUB_HOME'

@@ -67,9 +67,9 @@ export function MeetingsContent({ clubId }: MeetingsContentProps) {
     <ClubFrame clubId={clubId}>
       {(club) => {
         if (!meetingCountData) return isMeetingCountPending ? <ClubFrameSpinner /> : null;
+        const isBookChooseVisible = isClubManager(club.myMemberRole) && !club.clubClosed;
         const isMeetingRegisterVisible =
-          isClubManager(club.myMemberRole) &&
-          !club.clubClosed &&
+          isBookChooseVisible &&
           !(club.clubType === 'ONE_TIME' && meetingCountData.hasNotCancelledMeeting);
 
         return (
@@ -80,6 +80,7 @@ export function MeetingsContent({ clubId }: MeetingsContentProps) {
             meetingList={meetingsData ? toUniqueMeetingList(meetingsData.pages) : null}
             isMeetingListPending={isMeetingsPending}
             isMeetingRegisterVisible={isMeetingRegisterVisible}
+            isBookChooseVisible={isBookChooseVisible}
             hasNextPage={hasNextPage}
             isFetchingNextPage={isFetchingNextPage}
             onMeetingPeriodChange={setMeetingPeriod}

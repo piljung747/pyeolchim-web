@@ -5,7 +5,7 @@ import { SectionFrame } from '@/components/common/section-frame/section-frame';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
-import { isClubManager, type MeetingRegisterAvailability } from '@/services/club';
+import { isClubManager, toDtText, type MeetingRegisterAvailability } from '@/services/club';
 
 import { CLUB_HOME_TEXT, NEXT_MEETING_EMPTY_TEXT } from '../constants';
 import type { ClubHomeViewProps } from '../types';
@@ -39,12 +39,41 @@ const getNextMeetingEmptyText = (
 };
 
 export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHomeViewProps) {
-  const { nextMeeting, meetingRegisterAvailability, memberList } = clubHome;
+  const { nextMeeting, preparingMeeting, meetingRegisterAvailability, memberList } = clubHome;
   const isManager = isClubManager(club.myMemberRole);
   const isMeetingRegisterVisible =
     isManager &&
     (meetingRegisterAvailability === 'FIRST_REGISTER_AVAILABLE' ||
       meetingRegisterAvailability === 'NEXT_REGISTER_AVAILABLE');
+
+  const renderNextMeeting = () => {
+    if (nextMeeting) {
+      return (
+        // 저장하는 동안 다음 회차가 바뀌면 진행 중인 요청의 결과가 새 회차에 적히지 않게 카드를 새로 만든다
+        <ClubHomeNextMeetingCard
+          key={nextMeeting.meetingId}
+          nextMeeting={nextMeeting}
+          myRsvpMutationOptions={myRsvpMutationOptions}
+        />
+      );
+    }
+    if (preparingMeeting) {
+      const { startDtm, meetingId } = preparingMeeting;
+      return (
+        <SectionEmpty
+          title={NEXT_MEETING_EMPTY_TEXT.PREPARING(toDtText(startDtm, { hasDayOfWeek: true }))}
+          action={
+            isManager && meetingId !== null ? (
+              <Button asChild>
+                <Link href={ROUTES.MEETING_UPDATE(club.clubId, meetingId)}>{NEXT_MEETING_EMPTY_TEXT.BOOK_CHOOSE}</Link>
+              </Button>
+            ) : undefined
+          }
+        />
+      );
+    }
+    return <SectionEmpty {...getNextMeetingEmptyText(meetingRegisterAvailability, isManager)} />;
+  };
 
   return (
     <div className={styles.root}>
@@ -62,16 +91,7 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
               )
             }
           >
-            {nextMeeting ? (
-              // 저장하는 동안 다음 회차가 바뀌면 진행 중인 요청의 결과가 새 회차에 적히지 않게 카드를 새로 만든다
-              <ClubHomeNextMeetingCard
-                key={nextMeeting.meetingId}
-                nextMeeting={nextMeeting}
-                myRsvpMutationOptions={myRsvpMutationOptions}
-              />
-            ) : (
-              <SectionEmpty {...getNextMeetingEmptyText(meetingRegisterAvailability, isManager)} />
-            )}
+            {renderNextMeeting()}
           </SectionFrame>
         )}
         <RecentRecordSection isClubClosed={club.clubClosed} />

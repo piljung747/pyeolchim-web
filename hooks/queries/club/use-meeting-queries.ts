@@ -11,6 +11,7 @@ import {
 
 import {
   cancelMeeting,
+  deletePreparingMeeting,
   getMeeting,
   getMeetingCount,
   getMeetingForm,
@@ -18,7 +19,10 @@ import {
   getMyMeetings,
   BOOK_SEARCH_QUERY_MIN_LENGTH,
   isClubClosedError,
+  isMeetingNotFoundError,
+  isMeetingNotPreparingError,
   isMeetingNotUpdatableError,
+  openRsvp,
   registerMeeting,
   searchBooks,
   sendReminder,
@@ -28,6 +32,7 @@ import {
   type MeetingPeriod,
   type MeetingRegisterRequest,
   type MeetingUpdateRequest,
+  type PreparingMeetingDeleteParams,
   type RsvpResponse,
   type RsvpUpdateRequest,
 } from '@/services/club';
@@ -35,6 +40,7 @@ import { queryKeys } from '@/shared/lib/query-key-factory';
 
 import { useInvalidateQueryKeyList } from './use-club-member-queries';
 import { cancelPreviousFetches, clubHomeQueryOptions, type RefetchOptions } from './use-club-queries';
+import { getRegularScheduleUpdateQueryKeyList, removeQueriesOnScreenLeave } from './use-club-setting-queries';
 
 const FIRST_PAGE = 1;
 
@@ -101,7 +107,7 @@ export const useMeetings = (clubId: number, meetingPeriod: MeetingPeriod, option
 export const useMeetingCount = (clubId: number, options: RefetchOptions = {}) =>
   useQuery({ ...meetingCountQueryOptions(clubId), refetchInterval: options.refetchInterval });
 
-// 수정·취소가 이 키를 캐시에서 지우면, 지켜보던 수정 화면은 다시 받는 동안 같은 키의 마지막 값을 그대로 그린다.
+// 수정·취소·응답 받기 시작이 이 키를 캐시에서 지우면, 지켜보던 수정 화면은 다시 받는 동안 같은 키의 마지막 값을 그대로 그린다.
 // 그래서 이동 직전에 폼이 로딩으로 바뀌지 않는다. 새로 붙는 상세 화면은 마지막 값이 없어 새 값을 받아 그린다
 export const useMeeting = (clubId: number, meetingId: number, options: RefetchOptions = {}) => {
   const queryOptions = meetingQueryOptions(clubId, meetingId);
@@ -145,9 +151,9 @@ const useInvalidateAfterMeetingChange = (clubId: number) => {
   };
 };
 
-// 바꾼 회차와 시작했거나 취소된 회차(200017)의 상세 캐시는 낡았다. 낡음 표시만 하면 이동한 상세가 옛 값을 먼저 그리고,
+// 바꾼 회차와 시작했거나 취소된 회차(200017), 준비 중이 아닌 회차(200043)의 상세 캐시는 낡았다. 낡음 표시만 하면 이동한 상세가 옛 값을 먼저 그리고,
 // 다시 받기를 기다리면 수정 화면이 이동 전에 '고칠 수 없어요' 로 바뀐다. 그래서 기다리지 않고 지워 상세가 새로 받게 한다
-const useRemoveMeeting = (clubId: number, meetingId: number) => {
+export const useRemoveMeetingQueriesOnMeetingChange = (clubId: number, meetingId: number) => {
   const queryClient = useQueryClient();
   return () => queryClient.removeQueries({ queryKey: queryKeys.club.meeting(clubId, meetingId), exact: true });
 };
@@ -172,7 +178,7 @@ export const useRegisterMeeting = (clubId: number) => {
 
 export const useUpdateMeeting = (clubId: number, meetingId: number) => {
   const invalidateAfterMeetingChange = useInvalidateAfterMeetingChange(clubId);
-  const removeMeeting = useRemoveMeeting(clubId, meetingId);
+  const removeMeetingQueriesOnMeetingChange = useRemoveMeetingQueriesOnMeetingChange(clubId, meetingId);
   const refetchOnClubClosed = useRefetchOnClubClosed(clubId, [
     queryKeys.club.meetingForm(clubId),
     queryKeys.club.meeting(clubId, meetingId),
@@ -180,11 +186,11 @@ export const useUpdateMeeting = (clubId: number, meetingId: number) => {
   return useMutation({
     mutationFn: (body: MeetingUpdateRequest) => updateMeeting(clubId, meetingId, body),
     onSuccess: () => {
-      removeMeeting();
+      removeMeetingQueriesOnMeetingChange();
       return invalidateAfterMeetingChange();
     },
     onError: (error) => {
-      if (isMeetingNotUpdatableError(error)) removeMeeting();
+      if (isMeetingNotUpdatableError(error)) removeMeetingQueriesOnMeetingChange();
       refetchOnClubClosed(error);
     },
   });
@@ -192,7 +198,7 @@ export const useUpdateMeeting = (clubId: number, meetingId: number) => {
 
 export const useCancelMeeting = (clubId: number, meetingId: number) => {
   const invalidateAfterMeetingChange = useInvalidateAfterMeetingChange(clubId);
-  const removeMeeting = useRemoveMeeting(clubId, meetingId);
+  const removeMeetingQueriesOnMeetingChange = useRemoveMeetingQueriesOnMeetingChange(clubId, meetingId);
   const refetchOnClubClosed = useRefetchOnClubClosed(clubId, [
     queryKeys.club.meetingForm(clubId),
     queryKeys.club.meeting(clubId, meetingId),
@@ -200,14 +206,82 @@ export const useCancelMeeting = (clubId: number, meetingId: number) => {
   return useMutation({
     mutationFn: () => cancelMeeting(clubId, meetingId),
     onSuccess: () => {
-      removeMeeting();
+      removeMeetingQueriesOnMeetingChange();
       return invalidateAfterMeetingChange();
     },
     onError: (error) => {
-      if (isMeetingNotUpdatableError(error)) removeMeeting();
+      if (isMeetingNotUpdatableError(error)) removeMeetingQueriesOnMeetingChange();
       refetchOnClubClosed(error);
     },
   });
+};
+
+// 낡음 표시만 하면 이동한 목록이 다시 받는 동안 지운 회차를 그린다. 지우면 돌고 있던 재조회의 옛 응답도 버려진다
+const useCleanUpDeletedMeeting = (clubId: number, meetingId: number) => {
+  const queryClient = useQueryClient();
+  const invalidateAfterMeetingChange = useInvalidateAfterMeetingChange(clubId);
+  return (): void => {
+    removeQueriesOnScreenLeave(queryClient, [queryKeys.club.meeting(clubId, meetingId)]);
+    queryClient.removeQueries({ queryKey: queryKeys.club.meetingsRoot(clubId), type: 'inactive' });
+    void invalidateAfterMeetingChange();
+  };
+};
+
+// 서버가 모임을 끝내며 준비 중 회차도 지웠으므로, 모임 홈도 지운 회차가 담긴 캐시를 그리지 않게 한다
+export const useCleanUpOnClubClosed = (clubId: number, meetingId: number) => {
+  const queryClient = useQueryClient();
+  const cleanUpDeletedMeeting = useCleanUpDeletedMeeting(clubId, meetingId);
+  return (): void => {
+    queryClient.removeQueries({ queryKey: queryKeys.club.clubHome(clubId), type: 'inactive' });
+    cleanUpDeletedMeeting();
+    void queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) });
+  };
+};
+
+export const useOpenRsvp = (clubId: number, meetingId: number) => {
+  const invalidateAfterMeetingChange = useInvalidateAfterMeetingChange(clubId);
+  const removeMeetingQueriesOnMeetingChange = useRemoveMeetingQueriesOnMeetingChange(clubId, meetingId);
+  const cleanUpOnClubClosed = useCleanUpOnClubClosed(clubId, meetingId);
+  return useMutation({
+    mutationFn: (body: MeetingRegisterRequest) => openRsvp(clubId, meetingId, body),
+    onSuccess: () => {
+      removeMeetingQueriesOnMeetingChange();
+      return invalidateAfterMeetingChange();
+    },
+    onError: (error) => {
+      if (isMeetingNotPreparingError(error)) removeMeetingQueriesOnMeetingChange();
+      if (isClubClosedError(error)) cleanUpOnClubClosed();
+    },
+  });
+};
+
+export const useDeletePreparingMeeting = (clubId: number, meetingId: number) => {
+  const invalidateQueryKeyList = useInvalidateQueryKeyList();
+  const cleanUpDeletedMeeting = useCleanUpDeletedMeeting(clubId, meetingId);
+  const cleanUpOnClubClosed = useCleanUpOnClubClosed(clubId, meetingId);
+  const cleanUpAfterDelete = ({ deleteRegularSchedule }: PreparingMeetingDeleteParams): void => {
+    cleanUpDeletedMeeting();
+    if (deleteRegularSchedule) void invalidateQueryKeyList(getRegularScheduleUpdateQueryKeyList(clubId));
+  };
+  const mutation = useMutation({
+    mutationFn: (params: PreparingMeetingDeleteParams) => deletePreparingMeeting(clubId, meetingId, params),
+    onSuccess: (_data, params) => cleanUpAfterDelete(params),
+    onError: (error, params) => {
+      // 이미 지워진 회차라 지우기가 성공한 것과 같다
+      if (isMeetingNotFoundError(error)) return cleanUpAfterDelete(params);
+      if (isClubClosedError(error)) return cleanUpOnClubClosed();
+      if (isMeetingNotPreparingError(error)) {
+        void invalidateQueryKeyList([queryKeys.club.meeting(clubId, meetingId)]);
+      }
+    },
+  });
+  // 지웠거나 모임이 끝나 회차가 없어진 뒤 다른 화면으로 옮겨 가는 동안에도 지우는 중으로 둔다
+  const isDeleting =
+    mutation.isPending ||
+    mutation.isSuccess ||
+    isMeetingNotFoundError(mutation.error) ||
+    isClubClosedError(mutation.error);
+  return { ...mutation, isDeleting };
 };
 
 // 돌려준 약속이 끝날 때까지 isPending 이 이어진다. 화면을 떠난 뒤에도 불린다
@@ -246,6 +320,7 @@ export const useUpdateMyRsvp = (
         myMeetingsKey,
         (myMeetings) =>
           myMeetings && {
+            ...myMeetings,
             rsvpTargetMeetingIdList: myMeetings.rsvpTargetMeetingIdList.filter(
               (rsvpTargetMeetingId) => rsvpTargetMeetingId !== meetingId
             ),

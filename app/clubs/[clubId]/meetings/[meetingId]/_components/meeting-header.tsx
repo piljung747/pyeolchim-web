@@ -5,6 +5,7 @@ import { MEETING_STAT_TEXT } from '@/services/club';
 import { MEETING_STAT_BADGE_VARIANT } from '../../constants';
 import { MEETING_TEXT } from '../constants';
 import type { MeetingHeaderProps } from '../types';
+import { PreparingBookCover } from './preparing-book-cover';
 
 const styles = {
   root: 'flex items-start gap-8',
@@ -18,6 +19,16 @@ const styles = {
   infoRow: 'flex items-center gap-4',
   infoLabel: 'w-20 shrink-0 text-label-15-regular text-text-tertiary',
   infoValue: 'min-w-0 flex-1 text-label-15-medium text-text-primary',
+  mobileMeetingNo: 'text-label-13-semibold text-text-secondary',
+  mobileBookRow: 'flex items-center gap-4',
+  mobileCover: 'h-27.5 w-19 rounded-[6px]',
+  mobileBookBody: 'flex min-w-0 flex-1 flex-col gap-1',
+  mobileBookTitle: 'text-heading-22-bold break-words text-text-primary',
+  mobileBookAuthor: 'text-label-14-regular text-text-tertiary',
+  mobileInfoList: 'flex flex-col gap-2.5 rounded-lg bg-bg-subtle p-4 text-label-14-medium',
+  mobileInfoRow: 'flex items-center gap-3',
+  mobileInfoLabel: 'w-16 shrink-0 text-text-tertiary',
+  mobileInfoValue: 'min-w-0 flex-1 text-text-primary',
 } as const;
 
 export function MeetingHeader({
@@ -27,13 +38,49 @@ export function MeetingHeader({
   bookCoverUri,
   bookAuthorText,
   infoRowList,
+  variant,
 }: MeetingHeaderProps) {
+  const badge = <Badge variant={MEETING_STAT_BADGE_VARIANT[meetingStat]}>{MEETING_STAT_TEXT[meetingStat]}</Badge>;
+  const coverClassName = variant === 'web' ? styles.cover : styles.mobileCover;
+  const cover =
+    meetingStat === 'PREPARING' ? (
+      <PreparingBookCover className={coverClassName} />
+    ) : (
+      <BookCover src={bookCoverUri} alt="" className={coverClassName} />
+    );
+
+  if (variant === 'mobile') {
+    return (
+      <>
+        <div className={styles.badgeRow}>
+          {badge}
+          <span className={styles.mobileMeetingNo}>{MEETING_TEXT.MEETING_NO(meetingNo)}</span>
+        </div>
+        <div className={styles.mobileBookRow}>
+          {cover}
+          <div className={styles.mobileBookBody}>
+            <h2 className={styles.mobileBookTitle}>{bookTitle}</h2>
+            {bookAuthorText !== null && <p className={styles.mobileBookAuthor}>{bookAuthorText}</p>}
+          </div>
+        </div>
+        <dl className={styles.mobileInfoList}>
+          {infoRowList.map(({ label, value }) => (
+            <div key={label} className={styles.mobileInfoRow}>
+              <dt className={styles.mobileInfoLabel}>{label}</dt>
+              <dd className={styles.mobileInfoValue}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    );
+  }
+
   return (
     <div className={styles.root}>
-      <BookCover src={bookCoverUri} alt="" className={styles.cover} />
+      {cover}
       <div className={styles.body}>
         <div className={styles.badgeRow}>
-          <Badge variant={MEETING_STAT_BADGE_VARIANT[meetingStat]}>{MEETING_STAT_TEXT[meetingStat]}</Badge>
+          {badge}
           <span className={styles.meetingNo}>{MEETING_TEXT.MEETING_NO(meetingNo)}</span>
         </div>
         <h2 className={styles.bookTitle}>{bookTitle}</h2>

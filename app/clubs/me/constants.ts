@@ -15,6 +15,7 @@ export const MY_CLUBS_TEXT = {
   EMPTY_ENDED: '끝난 모임이 없어요',
   INVITE_CODE_GUIDE: '초대 코드를 받았다면',
   NEXT_MEETING: (dtText: string, bookTitle: string) => `다음 모임 ${dtText} · ${bookTitle}`,
+  BOOK_PREPARING: '책 준비 중',
   PENDING_JOIN_REQUEST_COUNT: (pendingJoinRequestCount: number) => `신청 ${pendingJoinRequestCount}`,
   JOIN_REQUEST_WAITING_APPROVAL: '승인 대기',
   JOIN_REQUEST_DT: (dtText: string) => `${dtText} 신청 · 7일 안에 결과를 알려 드려요`,

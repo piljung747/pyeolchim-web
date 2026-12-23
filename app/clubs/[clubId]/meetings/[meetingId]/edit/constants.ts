@@ -1,3 +1,8 @@
+export const MEETING_OPEN_RSVP_TEXT = {
+  TITLE: (meetingNo: number) => `${meetingNo}회차 준비`,
+  MEETING_DELETE: '이 회차 지우기',
+} as const;
+
 export const MEETING_UPDATE_TEXT = {
   TITLE: (meetingNo: number) => `${meetingNo}회차 수정`,
   MEETING_NOT_UPDATABLE_TITLE: '이 회차는 고칠 수 없어요',

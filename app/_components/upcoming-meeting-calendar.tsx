@@ -8,15 +8,18 @@ import {
 import { cn } from '@/lib/utils';
 import {
   HOME_REFETCH_INTERVAL_MS,
+  MEETING_STAT_TEXT,
   RSVP_STAT_TEXT,
   toDayOfWeekText,
   toDtText,
   type MyMeetingResponse,
+  type MyPreparingMeetingResponse,
 } from '@/services/club';
 import { getKstNow } from '@/shared/lib/kst-dtm';
 
 import { HOME_TEXT } from '../constants';
 import type { UpcomingMeetingCalendarProps } from '../types';
+import { PreparingMeetingCard } from './preparing-meeting-card';
 import { UpcomingMeetingCard } from './upcoming-meeting-card';
 
 const styles = {
@@ -34,31 +37,49 @@ const styles = {
   cardList: 'flex flex-col gap-3',
 };
 
-const LEGEND_LIST = [
+const getLegendList = (hasPreparingMeeting: boolean) => [
   { label: RSVP_STAT_TEXT.ATTENDING, markClassName: CALENDAR_DOT_CLASS_NAME.filled },
   { label: RSVP_STAT_TEXT.NO_RSVP, markClassName: CALENDAR_DOT_CLASS_NAME.outlined },
+  ...(hasPreparingMeeting
+    ? [{ label: MEETING_STAT_TEXT.PREPARING, markClassName: CALENDAR_DOT_CLASS_NAME.faint }]
+    : []),
   { label: HOME_TEXT.CALENDAR_LEGEND_TODAY, markClassName: styles.legendToday },
   { label: HOME_TEXT.CALENDAR_LEGEND_SELECTED_DT, markClassName: styles.legendSelectedDt },
-] as const;
+];
 
 const toDt = (dtm: string): string => dtm.slice(0, 10);
 
 const getToday = (): string => toDt(getKstNow());
 
-const toCalendarDot = (meetingList: MyMeetingResponse[]): CalendarDot | null => {
+const filterByDt = <T extends { startDtm: string }>(meetingList: T[], dt: string): T[] =>
+  meetingList.filter(({ startDtm }) => toDt(startDtm) === dt);
+
+const toCalendarDot = (
+  meetingList: MyMeetingResponse[],
+  preparingMeetingList: MyPreparingMeetingResponse[]
+): CalendarDot | null => {
   const rsvpStatList = meetingList.map(({ myRsvp }) => myRsvp.rsvpStat);
   if (rsvpStatList.includes('NO_RSVP')) return 'outlined';
-  return rsvpStatList.includes('ATTENDING') || rsvpStatList.includes('WAITING') ? 'filled' : null;
+  if (rsvpStatList.includes('ATTENDING') || rsvpStatList.includes('WAITING')) return 'filled';
+  return preparingMeetingList.length > 0 ? 'faint' : null;
 };
 
-const toDayLabel = (dt: string, meetingList: MyMeetingResponse[]): string => {
+const toDayLabel = (
+  dt: string,
+  meetingList: MyMeetingResponse[],
+  preparingMeetingList: MyPreparingMeetingResponse[]
+): string => {
   const dayText = HOME_TEXT.CALENDAR_DAY(toDtText(dt), toDayOfWeekText(dt));
-  if (meetingList.length === 0) return dayText;
-  const rsvpStatTextList = [...new Set(meetingList.map(({ myRsvp }) => RSVP_STAT_TEXT[myRsvp.rsvpStat]))];
-  return [dayText, HOME_TEXT.CALENDAR_DAY_MEETING_COUNT(meetingList.length), ...rsvpStatTextList].join(', ');
+  const meetingCount = meetingList.length + preparingMeetingList.length;
+  if (meetingCount === 0) return dayText;
+  const statTextSet = new Set([
+    ...meetingList.map(({ myRsvp }) => RSVP_STAT_TEXT[myRsvp.rsvpStat]),
+    ...preparingMeetingList.map(() => MEETING_STAT_TEXT.PREPARING),
+  ]);
+  return [dayText, HOME_TEXT.CALENDAR_DAY_MEETING_COUNT(meetingCount), ...statTextSet].join(', ');
 };
 
-export function UpcomingMeetingCalendar({ meetingList }: UpcomingMeetingCalendarProps) {
+export function UpcomingMeetingCalendar({ meetingList, preparingMeetingList }: UpcomingMeetingCalendarProps) {
   const [today, setToday] = useState(getToday);
   // 목록은 시작이 가까운 순서라 오늘 회차가 있으면 첫 회차가 오늘 것이다
   const initialDt = meetingList.length > 0 ? toDt(meetingList[0].startDtm) : today;
@@ -76,8 +97,18 @@ export function UpcomingMeetingCalendar({ meetingList }: UpcomingMeetingCalendar
     };
   }, []);
 
-  const getMeetingList = (dt: string) => meetingList.filter(({ startDtm }) => toDt(startDtm) === dt);
-  const selectedMeetingList = getMeetingList(selectedDt);
+  const selectedCardList = [
+    ...filterByDt(meetingList, selectedDt).map((meeting) => ({
+      meeting,
+      card: <UpcomingMeetingCard meeting={meeting} />,
+    })),
+    ...filterByDt(preparingMeetingList, selectedDt).map((meeting) => ({
+      meeting,
+      card: <PreparingMeetingCard meeting={meeting} />,
+    })),
+  ].sort(
+    (a, b) => a.meeting.startDtm.localeCompare(b.meeting.startDtm) || a.meeting.meetingId - b.meeting.meetingId
+  );
 
   return (
     <div className={styles.root}>
@@ -87,12 +118,12 @@ export function UpcomingMeetingCalendar({ meetingList }: UpcomingMeetingCalendar
           isPastSelectable
           value={selectedDt}
           today={today}
-          getCalendarDot={(dt) => toCalendarDot(getMeetingList(dt))}
-          getDayLabel={(dt) => toDayLabel(dt, getMeetingList(dt))}
+          getCalendarDot={(dt) => toCalendarDot(filterByDt(meetingList, dt), filterByDt(preparingMeetingList, dt))}
+          getDayLabel={(dt) => toDayLabel(dt, filterByDt(meetingList, dt), filterByDt(preparingMeetingList, dt))}
           onValueChange={setPickedDt}
         />
         <ul className={styles.legend}>
-          {LEGEND_LIST.map(({ label, markClassName }) => (
+          {getLegendList(preparingMeetingList.length > 0).map(({ label, markClassName }) => (
             <li key={label} className={styles.legendItem}>
               <span aria-hidden="true" className={cn(styles.legendMark, markClassName)} />
               {label}
@@ -103,16 +134,14 @@ export function UpcomingMeetingCalendar({ meetingList }: UpcomingMeetingCalendar
       <div className={styles.selectedDt}>
         <div aria-live="polite" className={styles.selectedDtHead}>
           <h3 className={styles.selectedDtTitle}>
-            {HOME_TEXT.SELECTED_DT_TITLE(toDtText(selectedDt), selectedMeetingList.length)}
+            {HOME_TEXT.SELECTED_DT_TITLE(toDtText(selectedDt), selectedCardList.length)}
           </h3>
-          {selectedMeetingList.length === 0 && <p className={styles.selectedDtEmpty}>{HOME_TEXT.SELECTED_DT_EMPTY}</p>}
+          {selectedCardList.length === 0 && <p className={styles.selectedDtEmpty}>{HOME_TEXT.SELECTED_DT_EMPTY}</p>}
         </div>
-        {selectedMeetingList.length > 0 && (
+        {selectedCardList.length > 0 && (
           <ul className={styles.cardList}>
-            {selectedMeetingList.map((meeting) => (
-              <li key={meeting.meetingId}>
-                <UpcomingMeetingCard meeting={meeting} />
-              </li>
+            {selectedCardList.map(({ meeting, card }) => (
+              <li key={meeting.meetingId}>{card}</li>
             ))}
           </ul>
         )}

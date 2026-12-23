@@ -14,7 +14,7 @@ export type ClubMemberMenuAction = 'assignSubLeader' | 'unassignSubLeader' | 'tr
 export type ClubType = 'REGULAR' | 'ONE_TIME';
 
 // 응답 마감·기록 받는 중·지난 회차는 서버가 조회 시각으로 판정한 값이라 화면이 일시로 다시 계산하지 않는다
-export type MeetingStat = 'RSVP_OPEN' | 'RSVP_CLOSED' | 'RECORD_OPEN' | 'PAST' | 'CANCELLED';
+export type MeetingStat = 'PREPARING' | 'RSVP_OPEN' | 'RSVP_CLOSED' | 'RECORD_OPEN' | 'PAST' | 'CANCELLED';
 
 export type RsvpStat = 'ATTENDING' | 'WAITING' | 'ABSENT' | 'NO_RSVP';
 
@@ -273,6 +273,8 @@ export interface MyClubResponse {
   representativeImage: ClubImage;
   memberCount: number;
   nextMeeting: MyClubNextMeetingResponse | null;
+  // nextMeeting 이 null 이고 준비 중 회차가 있을 때만 값이 있다
+  preparingMeetingStartDtm: string | null;
   // 내 역할이 모임 관리자인 모임만 수이고 그 밖은 null 이다
   pendingJoinRequestCount: number | null;
   clubClosed: boolean;
@@ -335,11 +337,16 @@ export interface MeetingItemResponse {
   meetingId: number;
   meetingNo: number;
   meetingStat: MeetingStat;
-  bookTitle: string;
+  // 준비 중 회차만 null 이다
+  bookTitle: string | null;
   bookCoverUri: string | null;
   startDtm: string;
   endDtm: string;
   attendeeCount: number;
+}
+
+export interface PreparingMeetingDeleteParams {
+  deleteRegularSchedule: boolean;
 }
 
 // rsvpReqSeq 는 서버가 준 nextRsvpReqSeq 를 그대로 싣는다. 참석이 될지 대기가 될지는 서버가 정한다
@@ -375,13 +382,13 @@ export interface ReminderResponse {
   reminderTargetCount: number;
 }
 
-// 장소·링크·안내문은 모임원에게만 실린다. 한 번 모임의 maxAttendeeCount 는 모임 정원이다
+// 장소·링크·안내문은 모임원에게만 실린다. 한 번 모임의 maxAttendeeCount 는 모임 정원이다. bookTitle 과 presenterAccountId 는 준비 중 회차만 null 이다
 export interface MeetingResponse {
   meetingId: number;
   clubId: number;
   meetingNo: number;
   meetingStat: MeetingStat;
-  bookTitle: string;
+  bookTitle: string | null;
   bookAuthor: string | null;
   bookIsbn: string | null;
   bookCoverUri: string | null;
@@ -399,7 +406,7 @@ export interface MeetingResponse {
   myRsvp: RsvpResponse;
   memberRsvpList: MemberRsvpResponse[];
   reminderAvailability: ReminderAvailability | null;
-  presenterAccountId: number;
+  presenterAccountId: number | null;
   presenterNickname: string | null;
   notice: string | null;
   cancelDtm: string | null;
@@ -426,10 +433,22 @@ export interface MyMeetingResponse {
   myRsvp: RsvpResponse;
 }
 
+export interface MyPreparingMeetingResponse {
+  meetingId: number;
+  clubId: number;
+  clubName: string;
+  meetingNo: number;
+  startDtm: string;
+  endDtm: string;
+  rsvpDeadlineDtm: string;
+}
+
 // rsvpTargetMeetingIdList 의 순서가 응답할 회차의 순서다
 export interface MyMeetingListResponse {
   rsvpTargetMeetingIdList: number[];
   upcomingMeetingList: MyMeetingResponse[];
+  // 내가 모임 관리자인 모임의 회차만 온다
+  preparingMeetingList: MyPreparingMeetingResponse[];
 }
 
 export type MeetingRegisterAvailability =
@@ -443,9 +462,17 @@ export interface ClubHomeMemberResponse {
   nickname: string | null;
 }
 
+export interface PreparingMeetingResponse {
+  startDtm: string;
+  // 모임 관리자에게만 값이 있다
+  meetingId: number | null;
+}
+
 // memberList 는 50명까지만 온다. 전체 수는 모임 조회의 memberCount 다
 export interface ClubHomeResponse {
   nextMeeting: MyMeetingResponse | null;
+  // nextMeeting 이 null 이고 준비 중 회차가 있을 때만 값이 있다
+  preparingMeeting: PreparingMeetingResponse | null;
   meetingRegisterAvailability: MeetingRegisterAvailability;
   memberList: ClubHomeMemberResponse[];
 }

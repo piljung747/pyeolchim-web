@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 import { NOTICE_MAX_LENGTH, ONLINE_URI_MAX_LENGTH, PLACE_MAX_LENGTH } from '@/services/club';
 
 import { BookField } from './book-field';
@@ -46,22 +47,26 @@ const styles = {
   groupTitle: 'text-label-16-semibold text-text-primary',
   bookMessage: 'mt-0',
   rowBlock: 'flex flex-col',
+  disabledChipGroup: 'opacity-45',
   row: 'grid grid-cols-1 gap-4 md:grid-cols-2',
   dtmRow: 'grid grid-cols-1 gap-4 md:grid-cols-3',
   rowMessage: 'mt-0.5',
   sameTmMeeting: 'mt-0.5 text-label-13-regular text-text-tertiary',
   inputBlock: 'flex flex-col gap-2',
   // 셀렉트와 도움말 사이는 Figma 대로 8 이다. FieldDescription 의 기본 당김(-mt-1.5)을 지운다
-  presenterHelp: 'mt-0',
+  selectHelp: 'mt-0',
   unlimited: 'flex items-center gap-2',
+  unlimitedCheckbox: 'disabled:opacity-45',
   unlimitedLabel: 'text-label-15-medium',
   notice: 'relative',
   noticeInput: 'block pb-9',
   noticeLength: 'pointer-events-none absolute right-4 bottom-3.5 text-label-13-regular text-text-tertiary',
   actions: 'flex flex-col gap-2 border-t border-border-default pt-6',
+  openRsvpActions: 'flex flex-col gap-8 border-t border-border-default pt-6',
   actionRow: 'flex gap-2 md:justify-end',
   action: 'flex-1 md:flex-none',
   submitReason: 'text-center text-label-13-regular text-text-tertiary md:text-right',
+  openRsvpSubmitReason: 'text-center text-special-13-regular-16 text-text-tertiary md:text-right',
 } as const;
 
 const describedBy = (...ids: (string | false)[]) => ids.filter(Boolean).join(' ') || undefined;
@@ -87,6 +92,7 @@ export function MeetingFormView({
   onBookSearchClick,
   onSubmit,
 }: MeetingFormViewProps) {
+  const isOpenRsvp = variant === 'openRsvp';
   const isOffline = form.meetingMethod === 'OFFLINE';
   const locationErrorMessage = isOffline ? fieldErrors.place : fieldErrors.onlineUri;
   const startDtmErrorMessage = fieldErrors.startDtm;
@@ -114,12 +120,16 @@ export function MeetingFormView({
         today={today}
         disabled={isInputDisabled}
         aria-invalid={fieldErrors.rsvpDeadlineDtm !== undefined}
-        aria-describedby={describedBy(fieldErrors.rsvpDeadlineDtm !== undefined && ID.RSVP_DEADLINE_MESSAGE)}
+        aria-describedby={ID.RSVP_DEADLINE_MESSAGE}
         onChange={onFormChange}
         onClose={() => onFieldTouch('rsvpDeadlineDtm')}
       />
-      {fieldErrors.rsvpDeadlineDtm !== undefined && (
+      {fieldErrors.rsvpDeadlineDtm !== undefined ? (
         <FieldError id={ID.RSVP_DEADLINE_MESSAGE}>{fieldErrors.rsvpDeadlineDtm}</FieldError>
+      ) : (
+        <FieldDescription id={ID.RSVP_DEADLINE_MESSAGE} className={styles.selectHelp}>
+          {MEETING_FORM_TEXT.RSVP_DEADLINE_HELP}
+        </FieldDescription>
       )}
     </Field>
   );
@@ -217,6 +227,7 @@ export function MeetingFormView({
           options={MEETING_METHOD_OPTION_LIST}
           disabled={isInputDisabled}
           aria-labelledby={ID.MEETING_METHOD_LEGEND}
+          className={cn(isInputDisabled && styles.disabledChipGroup)}
         />
         <div className={styles.inputBlock}>
           {isOffline ? (
@@ -279,6 +290,7 @@ export function MeetingFormView({
             <div className={styles.unlimited}>
               <Checkbox
                 id={ID.MAX_ATTENDEE_COUNT_UNLIMITED}
+                className={styles.unlimitedCheckbox}
                 checked={form.isMaxAttendeeCountUnlimited}
                 disabled={isInputDisabled}
                 onCheckedChange={(checked) =>
@@ -318,7 +330,7 @@ export function MeetingFormView({
               ))}
             </SelectContent>
           </Select>
-          <FieldDescription id={ID.PRESENTER_HELP} className={styles.presenterHelp}>
+          <FieldDescription id={ID.PRESENTER_HELP} className={styles.selectHelp}>
             {MEETING_FORM_TEXT.PRESENTER_HELP}
           </FieldDescription>
         </div>
@@ -344,7 +356,7 @@ export function MeetingFormView({
         </div>
       </div>
 
-      <div className={styles.actions}>
+      <div className={isOpenRsvp ? styles.openRsvpActions : styles.actions}>
         <div className={styles.actionRow}>
           {/* Link 가 아니라 문서 이동(a href)이라야 저장하지 않은 입력이 있을 때 브라우저 이탈 경고(beforeunload)가 뜬다 */}
           <Button asChild variant="secondary" size="lg" className={styles.action}>
@@ -362,7 +374,7 @@ export function MeetingFormView({
           </Button>
         </div>
         {submitReason !== null && (
-          <p id={ID.SUBMIT_REASON} className={styles.submitReason}>
+          <p id={ID.SUBMIT_REASON} className={isOpenRsvp ? styles.openRsvpSubmitReason : styles.submitReason}>
             {submitReason}
           </p>
         )}

@@ -69,6 +69,7 @@ export interface ClubAlertFrameProps {
   onClose: () => void;
   onConfirm: () => void;
   onFocusReturn: () => void;
+  children?: ReactNode;
 }
 
 export interface ClubLeaveAlertProps {

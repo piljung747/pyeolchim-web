@@ -1,8 +1,8 @@
 import { expect, type Locator, type Page, type Response } from '@playwright/test';
 
-import { expectLoggedIn, loginThroughScreen } from './helpers/account';
 import { BACKEND_SKIP_REASON, isBackendLive } from './helpers/backend';
 import {
+  loginAs,
   registerClubThroughScreen,
   registerClubsByApi,
   signupClubTestAccountThroughScreen,
@@ -87,11 +87,6 @@ let preparation: Preparation;
 
 test.skip(!isBackendLive(), BACKEND_SKIP_REASON);
 test.skip(!isMailpitConfigured(), MAILPIT_SKIP_REASON);
-
-async function loginAs(page: Page, { account }: ClubTestAccount): Promise<void> {
-  expect((await loginThroughScreen(page, account)).status(), `${account.nickname} 로그인 응답`).toBe(200);
-  await expectLoggedIn(page);
-}
 
 function waitForClubHome(page: Page, clubId: number): Promise<Response> {
   return page.waitForResponse(

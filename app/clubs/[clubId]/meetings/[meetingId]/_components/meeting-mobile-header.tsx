@@ -34,10 +34,10 @@ const styles = {
 export function MeetingMobileHeader({
   clubName,
   backHref,
-  meetingUpdateHref,
+  meetingUpdateHref = null,
   onKakaoShare,
-  reminderAvailability,
-  isReminderPending,
+  reminderAvailability = null,
+  isReminderPending = false,
   onReminderSend,
 }: MeetingMobileHeaderProps) {
   const reminderReason =
@@ -47,7 +47,7 @@ export function MeetingMobileHeader({
   // disabled 를 주면 키보드로 닿지 않아 이유를 들을 수 없으므로, 닿게 두고 선택만 막는다
   const handleReminderSelect = (event: Event) => {
     if (isReminderDisabled) return event.preventDefault();
-    onReminderSend();
+    onReminderSend?.();
   };
 
   return (

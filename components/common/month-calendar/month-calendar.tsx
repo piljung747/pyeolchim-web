@@ -15,12 +15,13 @@ const MONTH_CALENDAR_TEXT = {
   DAY_OF_WEEK_LIST: ['일', '월', '화', '수', '목', '금', '토'],
 } as const;
 
-export type CalendarDot = 'filled' | 'outlined';
+export type CalendarDot = 'filled' | 'outlined' | 'faint';
 
 // 1.5px border 는 브라우저가 1px 로 깎아 그려서 안쪽 ring 을 쓴다
 export const CALENDAR_DOT_CLASS_NAME: Readonly<Record<CalendarDot, string>> = {
   filled: 'size-1.5 rounded-full bg-status-danger',
   outlined: 'size-1.5 rounded-full inset-ring-[1.5px] inset-ring-border-strong',
+  faint: 'size-1.5 rounded-full bg-status-danger/60',
 };
 
 type MonthCalendarVariant = 'popover' | 'panel';

@@ -2,7 +2,13 @@ import { randomUUID } from 'node:crypto';
 
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 
-import { buildTestAccount, signupWithEmailThroughScreen, type E2eAccount } from './account';
+import {
+  buildTestAccount,
+  expectLoggedIn,
+  loginThroughScreen,
+  signupWithEmailThroughScreen,
+  type E2eAccount,
+} from './account';
 import { isPost, type ApiResponse } from './backend';
 import { waitForHydration } from './hydration';
 
@@ -27,6 +33,11 @@ export async function signupClubTestAccountThroughScreen(page: Page, testInfo: T
   const signupResponse = page.waitForResponse((response) => isPost(response, API_PATH.SIGNUP));
   await signupWithEmailThroughScreen(page, account);
   return { account, apiOrigin: new URL((await signupResponse).url()).origin };
+}
+
+export async function loginAs(page: Page, { account }: ClubTestAccount): Promise<void> {
+  expect((await loginThroughScreen(page, account)).status(), `${account.nickname} 로그인 응답`).toBe(200);
+  await expectLoggedIn(page);
 }
 
 export async function loginByApi(page: Page, testAccount: ClubTestAccount): Promise<string> {

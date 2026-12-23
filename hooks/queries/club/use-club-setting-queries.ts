@@ -113,7 +113,15 @@ const getRecruitUpdateQueryKeyList = (clubId: number): QueryKey[] => [
   ...getPublicClubInfoQueryKeyList(clubId),
 ];
 
-const getRegularScheduleUpdateQueryKeyList = (clubId: number): QueryKey[] => [
+// 정기 일정을 바꾸거나 끝내면, 또 모임을 끝내면 서버가 준비 중 회차를 함께 고치거나 지운다
+const getPreparingMeetingQueryKeyList = (clubId: number): QueryKey[] => [
+  queryKeys.club.meetingsRoot(clubId),
+  queryKeys.club.meetingRoot(),
+  queryKeys.club.clubHome(clubId),
+  queryKeys.club.myMeetings(),
+];
+
+export const getRegularScheduleUpdateQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.clubSetting(clubId),
   queryKeys.club.byId(clubId),
   queryKeys.club.myClubs(),
@@ -132,7 +140,7 @@ const getClubImageUpdateQueryKeyList = (clubId: number): QueryKey[] => [
 
 const getClubCloseQueryKeyList = (clubId: number): QueryKey[] => [
   ...getVisibilityUpdateQueryKeyList(clubId),
-  queryKeys.club.clubHome(clubId),
+  ...getPreparingMeetingQueryKeyList(clubId),
   queryKeys.club.myParticipation(),
   queryKeys.club.meetingForm(clubId),
   queryKeys.notification.all,
@@ -166,9 +174,8 @@ const getClubQueryKeyList = (clubId: number): QueryKey[] => [
 ];
 
 // 화면이 보고 있는 조회를 지우면 다음 렌더가 다시 불러 모임원 전용 화면이 잠깐 보인다. 보던 조회는 화면을 떠나 관찰이 끝날 때 지운다
-const removeClubQueriesOnScreenLeave = (queryClient: QueryClient, clubId: number): void => {
+export const removeQueriesOnScreenLeave = (queryClient: QueryClient, queryKeyList: readonly QueryKey[]): void => {
   const queryCache = queryClient.getQueryCache();
-  const queryKeyList = getClubQueryKeyList(clubId);
   const removeInactiveQueries = (): boolean => {
     for (const queryKey of queryKeyList) queryClient.removeQueries({ queryKey, type: 'inactive' });
     return queryKeyList.every((queryKey) => queryCache.findAll({ queryKey, type: 'active' }).length === 0);
@@ -313,7 +320,7 @@ export const useUpdateJoinSetting = (clubId: number) =>
 export const useUpdateRegularSchedule = (clubId: number) =>
   useClubSettingMutation(clubId, {
     mutationFn: (body: RegularScheduleRequest) => updateRegularSchedule(clubId, body),
-    queryKeyList: getRegularScheduleUpdateQueryKeyList(clubId),
+    queryKeyList: [...getRegularScheduleUpdateQueryKeyList(clubId), ...getPreparingMeetingQueryKeyList(clubId)],
     awaitedQueryKeyList: [queryKeys.club.clubSetting(clubId)],
     // 날짜는 서버가 센다. 규칙이 바뀌었으면 옛 날짜를 남기지 않고 비워 둔다
     getClubSettingPatch: (body, { regularSchedule }) => ({
@@ -333,7 +340,7 @@ export const useUpdateRegularSchedule = (clubId: number) =>
 export const useDeleteRegularSchedule = (clubId: number) =>
   useClubSettingMutation(clubId, {
     mutationFn: () => deleteRegularSchedule(clubId),
-    queryKeyList: getRegularScheduleUpdateQueryKeyList(clubId),
+    queryKeyList: [...getRegularScheduleUpdateQueryKeyList(clubId), ...getPreparingMeetingQueryKeyList(clubId)],
     awaitedQueryKeyList: [queryKeys.club.clubSetting(clubId)],
     getClubSettingPatch: () => ({ regularSchedule: null }),
     getClubPatch: () => ({ regularSchedule: null }),
@@ -398,7 +405,7 @@ const useCleanUpAfterClubLeave = (clubId: number) => {
   const queryClient = useQueryClient();
   const invalidateQueryKeyList = useInvalidateQueryKeyList();
   return (): void => {
-    removeClubQueriesOnScreenLeave(queryClient, clubId);
+    removeQueriesOnScreenLeave(queryClient, getClubQueryKeyList(clubId));
     void invalidateQueryKeyList(getAfterClubLeaveQueryKeyList());
   };
 };
