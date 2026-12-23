@@ -10,6 +10,7 @@ import {
   isJoinRequestAlreadyExistsError,
   isJoinRequestNotFoundError,
   isJoinRequestRegisterRejectedError,
+  isMyMemberRoleChangedError,
   isRecruitClosedError,
   registerJoinRequest,
   registerJoinRequestByInviteLink,
@@ -18,6 +19,7 @@ import {
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
+import { getMyMemberRoleQueryKeyList, useInvalidateQueryKeyList } from './use-club-member-queries';
 import { cancelPreviousFetches } from './use-club-queries';
 
 // 모임원이 아니거나(200014) 관리자가 아니면(900005) 다시 물어도 같다
@@ -34,7 +36,12 @@ export const myJoinRequestsQueryOptions = () =>
     queryFn: getMyJoinRequests,
   });
 
-export const useJoinRequests = (clubId: number) => useQuery(joinRequestsQueryOptions(clubId));
+// 관리자만 부를 수 있어서 화면이 enabled 를 준다. enabled 는 받아 둔 캐시를 지우지 않으므로 렌더 게이트를 함께 건다
+export const useJoinRequests = (clubId: number, options: { enabled?: boolean } = {}) => {
+  const enabled = options.enabled ?? true;
+  const query = useQuery({ ...joinRequestsQueryOptions(clubId), enabled });
+  return { ...query, data: enabled ? query.data : undefined };
+};
 
 export const useMyJoinRequests = () => useQuery(myJoinRequestsQueryOptions());
 
@@ -117,11 +124,13 @@ const isJoinRequestListStaleError = (error: unknown): boolean =>
 
 export const useApproveJoinRequest = (clubId: number) => {
   const queryClient = useQueryClient();
+  const invalidateQueryKeyList = useInvalidateQueryKeyList();
   return useMutation({
     mutationFn: (joinRequestId: number) => approveJoinRequest(clubId, joinRequestId),
     onSuccess: () => {
       cancelPreviousFetches(queryClient, [
         queryKeys.club.joinRequests(clubId),
+        queryKeys.club.clubMembers(clubId),
         queryKeys.club.myClubs(),
         queryKeys.club.clubHome(clubId),
         queryKeys.club.myMeetings(),
@@ -129,6 +138,7 @@ export const useApproveJoinRequest = (clubId: number) => {
       return Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.club.joinRequests(clubId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.club.clubMembers(clubId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() }),
@@ -142,12 +152,14 @@ export const useApproveJoinRequest = (clubId: number) => {
       if (isJoinRequestListStaleError(error)) {
         return queryClient.invalidateQueries({ queryKey: queryKeys.club.joinRequests(clubId) });
       }
+      if (isMyMemberRoleChangedError(error)) return invalidateQueryKeyList(getMyMemberRoleQueryKeyList(clubId));
     },
   });
 };
 
 export const useRejectJoinRequest = (clubId: number) => {
   const queryClient = useQueryClient();
+  const invalidateQueryKeyList = useInvalidateQueryKeyList();
   return useMutation({
     mutationFn: (joinRequestId: number) => rejectJoinRequest(clubId, joinRequestId),
     onSuccess: () => {
@@ -162,6 +174,7 @@ export const useRejectJoinRequest = (clubId: number) => {
       if (isJoinRequestNotFoundError(error)) {
         return queryClient.invalidateQueries({ queryKey: queryKeys.club.joinRequests(clubId) });
       }
+      if (isMyMemberRoleChangedError(error)) return invalidateQueryKeyList(getMyMemberRoleQueryKeyList(clubId));
     },
   });
 };

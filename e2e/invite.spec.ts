@@ -24,6 +24,7 @@ import {
   waitForClubInviteSettled,
 } from './helpers/invite';
 import { JOIN_ANSWER, JOIN_QUESTION, joinRequestDialog } from './helpers/join-request';
+import { abortKakaoSdk } from './helpers/kakao-share';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
 import { registerMeetingByApi, toMeetingDtmText } from './helpers/meeting';
 
@@ -75,7 +76,6 @@ const ERROR_CODE = {
 const MAX_UNUSED_INVITE_CODE_COUNT = 20;
 const INVITE_CODE_LOCK_ATTEMPT_COUNT = 5;
 const OPEN_CHAT_URI = 'https://open.kakao.com/o/sE2eInvite';
-const KAKAO_SDK_URI_GLOB = '**/kakao_js_sdk/**';
 // 초대 페이지에 실리면 안 되는 회차 값이다. 다른 데 나오지 않는 글자라야 없음을 판정할 수 있다
 const MEETING_PLACE = '이투이 비밀 책방 지하';
 const MEETING_NOTICE = '이투이 안내문 비밀 글자';
@@ -109,7 +109,7 @@ test('바뀐 링크는 안내 화면을 보인다', async ({ page }, testInfo) =
   await expect(page.getByRole('link', { name: '홈으로' })).toBeVisible();
 });
 
-// 바뀐 링크의 형식 검사 구간만 백엔드 없이 판정되므로, 나머지는 이름 없는 묶음에서 건너뛴다. 묶음 이름은 테스트 제목 앞에 붙어 스펙의 수단 제목과 어긋난다
+// 바뀐 링크의 형식 검사 구간만 백엔드 없이 판정되므로, 나머지는 묶음에서 건너뛴다. 묶음에 이름을 주면 테스트 제목 앞에 붙어 제목이 달라진다
 test.describe(() => {
   test.beforeEach(() => {
     test.skip(!isBackendLive(), BACKEND_SKIP_REASON);
@@ -173,13 +173,7 @@ test.describe(() => {
   });
 
   test('카카오톡 공유가 실패하면 링크를 복사한다', async ({ page }, testInfo) => {
-    // 키를 넣은 환경에서는 실제 SDK 가 카카오 공유 창을 열어 실패 갈래가 생기지 않으므로 SDK 스크립트 요청 하나만 끊는다.
-    // 키가 없는 기본 환경은 스크립트를 부르지 않아 이 주입이 쓰이지 않고, 키 없음 → 링크 복사의 실물 경로를 본다
-    let kakaoSdkAbortCount = 0;
-    await page.route(KAKAO_SDK_URI_GLOB, (route) => {
-      kakaoSdkAbortCount += 1;
-      return route.abort('failed');
-    });
+    const isKakaoSdkAborted = await abortKakaoSdk(page);
     await signupClubTestAccountThroughScreen(page, testInfo);
     await registerClubThroughScreen(page, { clubName: '카카오 공유 모임', visibility: '비공개' });
     const share = await readInviteShare(page);
@@ -189,7 +183,7 @@ test.describe(() => {
     await expect.poll(() => readClipboard(page)).toBe(share.inviteLinkUri);
     testInfo.annotations.push({
       type: 'kakao-sdk',
-      description: kakaoSdkAbortCount > 0 ? '키 있음 — SDK 로드 실패를 주입했다' : '키 없음 — 주입 없이 실물 경로',
+      description: isKakaoSdkAborted() ? '키 있음 — SDK 로드 실패를 주입했다' : '키 없음 — 주입 없이 실물 경로',
     });
   });
 

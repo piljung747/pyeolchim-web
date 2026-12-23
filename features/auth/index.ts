@@ -29,3 +29,4 @@ export {
 export { PermissionGuard } from './ui/permission-guard/permission-guard';
 export { SessionGuard } from './ui/session-guard/session-guard';
 export { SessionProvider, useEndSession, useSessionEndCount } from './ui/session-provider/session-provider';
+export { useHasSession } from './use-has-session';

@@ -24,7 +24,7 @@ const styles = {
   coverPicture: 'h-14.5 w-50',
   image: 'object-cover',
   // 그림은 32 높이 그대로 두고 누르는 영역만 44 로 넓힌다
-  change: 'before:absolute before:inset-x-0 before:-inset-y-1.5',
+  change: 'before:absolute before:inset-x-0 before:-inset-y-1.75',
   error: 'text-label-13-regular text-text-danger',
   help: 'text-label-13-regular text-text-tertiary',
   helpBreak: 'md:hidden',

@@ -11,7 +11,7 @@ const styles = {
   endedInviteCode: 'text-text-tertiary',
   info: 'text-label-13-regular text-text-tertiary',
   actions: 'flex shrink-0 gap-3',
-  action: 'before:absolute before:inset-x-0 before:-inset-y-1.5',
+  action: 'before:absolute before:inset-x-0 before:-inset-y-1.75',
 };
 
 export function InviteCodeRow({ inviteCode, info, isEnded = false, onCopy, onCancel, isCancelPending }: InviteCodeRowProps) {

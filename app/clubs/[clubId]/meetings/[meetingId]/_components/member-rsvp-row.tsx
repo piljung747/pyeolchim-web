@@ -36,6 +36,7 @@ const styles = {
   buttonGroup: 'w-50 [&_button]:basis-24',
   iconButton:
     'relative flex size-10 items-center justify-center rounded-md text-icon-primary outline-none before:absolute before:-inset-0.5 focus-visible:ring-2 focus-visible:ring-border-focus',
+  iconButtonPlaceholder: 'size-10',
   closeIcon: 'size-5',
 } as const;
 
@@ -69,7 +70,7 @@ export function MemberRsvpRow({
     <li ref={rowRef} className={cn(styles.root, isOpen ? styles.open : styles.idle)}>
       <InitialAvatar accountId={accountId} nickname={nickname} className={styles.avatar} />
       <span className={styles.nickname}>{nickname}</span>
-      {isClubManager(memberRole) && <ClubMemberRoleBadge memberRole={memberRole} />}
+      {memberRole !== null && isClubManager(memberRole) && <ClubMemberRoleBadge memberRole={memberRole} />}
       {isOpen ? (
         <div role="group" aria-label={updateLabel} className={styles.right}>
           {isFullReasonVisible && (
@@ -103,15 +104,19 @@ export function MemberRsvpRow({
       ) : (
         <div className={styles.right}>
           <span className={styles.rsvpStat}>{toRsvpStatText(memberRsvp)}</span>
-          <button
-            type="button"
-            aria-label={updateLabel}
-            disabled={isPending}
-            className={styles.iconButton}
-            onClick={onOpen}
-          >
-            <PencilIcon />
-          </button>
+          {memberRole === null ? (
+            <span aria-hidden="true" className={styles.iconButtonPlaceholder} />
+          ) : (
+            <button
+              type="button"
+              aria-label={updateLabel}
+              disabled={isPending}
+              className={styles.iconButton}
+              onClick={onOpen}
+            >
+              <PencilIcon />
+            </button>
+          )}
         </div>
       )}
     </li>

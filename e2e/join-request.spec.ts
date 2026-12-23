@@ -44,6 +44,7 @@ import {
 const API_PATH = {
   INTRODUCTION: (clubId: number) => `/v1/clubs/${clubId}/introduction`,
   PUBLIC_INTRODUCTION: (clubId: number) => `/v1/clubs/public/${clubId}/introduction`,
+  CLUB_MEMBERS: (clubId: number) => `/v1/clubs/${clubId}/members`,
   JOIN_REQUESTS: (clubId: number) => `/v1/clubs/${clubId}/join-requests`,
   MY_JOIN_REQUEST: (clubId: number) => `/v1/clubs/${clubId}/join-requests/me`,
   LOGIN: '/v1/auth/login',
@@ -218,6 +219,10 @@ function joinRequestRow(page: Page, nickname: string): Locator {
     .getByRole('region', { name: TEXT.JOIN_REQUEST_SECTION_PATTERN })
     .getByRole('listitem')
     .filter({ hasText: nickname });
+}
+
+function clubMemberRow(page: Page, nickname: string): Locator {
+  return page.getByRole('main').getByRole('table').getByRole('row').filter({ hasText: nickname });
 }
 
 async function openNotifications(page: Page): Promise<void> {
@@ -532,13 +537,13 @@ test('모임 관리자가 신청을 승인하고 거절한다', async ({ page, o
   await expect(approvedRow).toHaveCount(0);
   await expect(joinRequestSection(page, 1)).toBeVisible();
   await expect(main.getByRole('heading', { name: TEXT.MEMBERS_TITLE(2, DEFAULT_MAX_MEMBER_COUNT), level: 2 })).toBeVisible();
+  await expect(clubMemberRow(page, approvedNickname), '승인한 사람이 모임원 표에 들어온다').toBeVisible();
 
   const rejectedNickname = rejectedApplicant.account.nickname;
   const rejected = page.waitForResponse((response) => isPostMatching(response, API_PATH.JOIN_REQUEST_REJECT));
   await joinRequestRow(page, rejectedNickname).getByRole('button', { name: TEXT.REJECT, exact: true }).click();
   expect((await rejected).status(), '거절 응답').toBe(200);
   await expect(page.getByText(TEXT.REJECTED(rejectedNickname), { exact: true })).toBeVisible();
-  await expect(main.getByText(TEXT.EMPTY_JOIN_REQUESTED, { exact: true })).toBeVisible();
   await expect(main.getByRole('region', { name: TEXT.JOIN_REQUEST_SECTION_PATTERN })).toHaveCount(0);
   await expect(main.getByRole('heading', { name: TEXT.MEMBERS_TITLE(2, DEFAULT_MAX_MEMBER_COUNT), level: 2 })).toBeVisible();
 });
@@ -614,14 +619,15 @@ test('비공개 모임 소개 주소는 막힌다', async ({ page, openOtherPage
   await expect(joinRequestBox(page)).toHaveCount(0);
 });
 
-test('모임원 탭은 모임 관리자에게만 보인다', async ({ page, openOtherPage }, testInfo) => {
+test('모임원 화면의 참여 신청은 모임 관리자에게만 보인다', async ({ page, openOtherPage }, testInfo) => {
   const leader = await signupClubTestAccountThroughScreen(page, testInfo);
   const apiPage = await openOtherPage();
   const [region] = await readRegionPairByApi(apiPage, leader.apiOrigin);
   const memberPage = await openOtherPage();
   const member = toClubTestAccount(await signupOtherUserThroughScreen(memberPage, testInfo, '삼투이'), leader.apiOrigin);
+  const applicantPage = await openOtherPage();
   const applicant = toClubTestAccount(
-    await signupOtherUserThroughScreen(await openOtherPage(), testInfo, '오투이'),
+    await signupOtherUserThroughScreen(applicantPage, testInfo, '오투이'),
     leader.apiOrigin
   );
   const clubName = '모임원 탭 모임';
@@ -643,10 +649,21 @@ test('모임원 탭은 모임 관리자에게만 보인다', async ({ page, open
 
   await openClubHome(memberPage, clubId, clubName);
   const memberTabs = memberPage.getByRole('navigation', { name: TEXT.CLUB_TABS });
-  await expect(memberTabs.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB]);
-  await memberPage.goto(`/clubs/${clubId}/members`);
-  await expect(memberPage.getByRole('heading', { name: TEXT.CLUB_MEMBER_REQUIRED })).toBeVisible();
+  await expect(memberTabs.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB]);
+  await openClubMembers(memberPage, clubId, clubName);
+  await expect(clubMemberRow(memberPage, member.account.nickname)).toBeVisible();
+  await expect(memberPage.getByRole('main').getByRole('button', { name: TEXT.INVITE, exact: true })).toHaveCount(0);
   await expect(memberPage.getByRole('region', { name: TEXT.JOIN_REQUEST_SECTION_PATTERN })).toHaveCount(0);
+
+  const fetched = applicantPage.waitForResponse(
+    (response) => isGet(response, API_PATH.CLUB_MEMBERS(clubId)) && response.status() !== 401
+  );
+  await applicantPage.goto(`/clubs/${clubId}/members`);
+  const response = await fetched;
+  expect(response.status(), '모임원이 아닌 신청자의 모임원 목록 응답').toBe(403);
+  expect(await readErrorCode(response)).toBe(ERROR_CODE.CLUB_MEMBER_REQUIRED);
+  await expect(applicantPage.getByRole('heading', { name: TEXT.CLUB_MEMBER_REQUIRED, level: 1 })).toBeVisible();
+  await expect(applicantPage.getByText(member.account.nickname)).toHaveCount(0);
 
   await openNotifications(page);
   const row = notificationRow(page, TEXT.JOIN_REQUEST_REGISTERED_NOTIFICATION(applicant.account.nickname));
@@ -656,7 +673,7 @@ test('모임원 탭은 모임 관리자에게만 보인다', async ({ page, open
   await expect(joinRequestSection(page, 1)).toBeVisible();
 });
 
-// 부모임장 지정이 아직 없어서, 다른 모임 관리자의 처리는 같은 모임장 계정이 다른 컨텍스트에서 거절하는 것으로 만든다
+// 다른 모임 관리자의 처리는 같은 모임장 계정이 다른 컨텍스트에서 거절하는 것으로 만든다
 test('이미 처리된 신청을 누르면 목록이 새로 고쳐진다', async ({ page, openOtherPage }, testInfo) => {
   const leader = await signupClubTestAccountThroughScreen(page, testInfo);
   const apiPage = await openOtherPage();
@@ -682,5 +699,6 @@ test('이미 처리된 신청을 누르면 목록이 새로 고쳐진다', async
   expect(await readErrorCode(response)).toBe(ERROR_CODE.JOIN_REQUEST_NOT_FOUND);
   await expect(page.getByText(TEXT.ALREADY_PROCESSED, { exact: true })).toBeVisible();
   await expect(row).toHaveCount(0);
-  await expect(page.getByRole('main').getByText(TEXT.EMPTY_JOIN_REQUESTED, { exact: true })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('region', { name: TEXT.JOIN_REQUEST_SECTION_PATTERN })).toHaveCount(0);
+  await expect(clubMemberRow(page, leader.account.nickname), '신청 영역만 없어지고 모임원 표는 남는다').toBeVisible();
 });

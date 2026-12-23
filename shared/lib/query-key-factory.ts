@@ -1,3 +1,15 @@
+interface ClubSearchKeyParams {
+  query?: string;
+  clubType?: string;
+  sidoName?: string;
+  sigunguName?: string;
+  online?: boolean;
+  dayOfWeekList?: readonly string[];
+  recruitOpenOnly?: boolean;
+  clubSort?: string;
+  page?: number;
+}
+
 // 훅·화면에 배열 리터럴을 쓰면 invalidate 대상이 어긋나므로 쿼리 키는 여기서만 만든다 — 여는 줄은 /new-fe-domain 의 앵커다
 export const queryKeys = {
   club: {
@@ -32,24 +44,21 @@ export const queryKeys = {
     meeting: (clubId: number, meetingId: number) => [...queryKeys.club.meetingRoot(), clubId, meetingId] as const,
     booksRoot: () => [...queryKeys.club.all, 'books'] as const,
     books: (query: string) => [...queryKeys.club.booksRoot(), query] as const,
+    publicSearchRoot: () => [...queryKeys.club.all, 'publicSearch'] as const,
+    publicSearch: (params: ClubSearchKeyParams) => [...queryKeys.club.publicSearchRoot(), params] as const,
+    // 로그인 찾기는 막힘 표시가 보는 사람마다 달라서 공개 찾기와 캐시를 나눈다
     searchRoot: () => [...queryKeys.club.all, 'search'] as const,
-    search: (params: {
-      query?: string;
-      clubType?: string;
-      sidoName?: string;
-      sigunguName?: string;
-      online?: boolean;
-      dayOfWeekList?: readonly string[];
-      recruitOpenOnly?: boolean;
-      clubSort?: string;
-      page?: number;
-    }) => [...queryKeys.club.searchRoot(), params] as const,
+    search: (params: ClubSearchKeyParams) => [...queryKeys.club.searchRoot(), params] as const,
     publicIntroductionRoot: () => [...queryKeys.club.all, 'publicIntroduction'] as const,
     publicIntroduction: (clubId: number) => [...queryKeys.club.publicIntroductionRoot(), clubId] as const,
     introductionRoot: () => [...queryKeys.club.all, 'introduction'] as const,
     introduction: (clubId: number) => [...queryKeys.club.introductionRoot(), clubId] as const,
     joinRequestsRoot: () => [...queryKeys.club.all, 'joinRequests'] as const,
     joinRequests: (clubId: number) => [...queryKeys.club.joinRequestsRoot(), clubId] as const,
+    clubMembersRoot: () => [...queryKeys.club.all, 'clubMembers'] as const,
+    clubMembers: (clubId: number) => [...queryKeys.club.clubMembersRoot(), clubId] as const,
+    removedMembersRoot: () => [...queryKeys.club.all, 'removedMembers'] as const,
+    removedMembers: (clubId: number) => [...queryKeys.club.removedMembersRoot(), clubId] as const,
     myJoinRequests: () => [...queryKeys.club.all, 'me', 'joinRequests'] as const,
     recommendedClubs: () => [...queryKeys.club.all, 'recommended'] as const,
   },

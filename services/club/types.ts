@@ -9,6 +9,8 @@ export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDA
 
 export type ClubMemberRole = 'LEADER' | 'SUB_LEADER' | 'MEMBER';
 
+export type ClubMemberMenuAction = 'assignSubLeader' | 'unassignSubLeader' | 'transferLeader' | 'removeClubMember';
+
 export type ClubType = 'REGULAR' | 'ONE_TIME';
 
 // 응답 마감·기록 받는 중·지난 회차는 서버가 조회 시각으로 판정한 값이라 화면이 일시로 다시 계산하지 않는다
@@ -20,11 +22,13 @@ export type ReminderAvailability = 'AVAILABLE' | 'REMINDER_ALREADY_SENT' | 'REMI
 
 export type MeetingPeriod = 'UPCOMING' | 'PAST';
 
-// 버튼과 문구는 이 값 하나로 고른다. 참여 가능 여부를 화면이 다시 계산하지 않는다
+// 버튼과 문구는 이 값으로 고르고 참여 가능 여부를 화면이 다시 계산하지 않는다.
+// 초대 링크에서 신청인지 바로 참여인지(버튼 글자)만 joinRequestRequired 로 고른다
 export type JoinAvailability =
   | 'CLUB_MEMBER_ALREADY_EXISTS'
   | 'JOIN_REQUEST_ALREADY_EXISTS'
   | 'RECRUIT_CLOSED'
+  | 'REMOVED_MEMBER_JOIN_BLOCKED'
   | 'JOIN_REQUEST_RECENTLY_REJECTED'
   | 'PENDING_JOIN_REQUEST_COUNT_EXCEEDED'
   | 'PARTICIPATING_CLUB_COUNT_EXCEEDED'
@@ -137,6 +141,9 @@ export interface ClubInviteResponse {
   // 로그인 조회에서 승인 대기 신청이 있을 때만 값이다
   requestDtm: string | null;
   hasJoinAnswer: boolean;
+  // 공개 여부와 가입 승인 설정으로 다시 계산하지 않는다. 막힘이 풀린 사람은 승인을 끈 모임의 초대 링크에서도 신청해야 한다.
+  // 초대 코드로 들어오면 신청 없이 바로 모임원이 되므로 코드 확인 응답은 늘 false 다
+  joinRequestRequired: boolean;
 }
 
 // 공개 초대 응답이라 장소·링크·안내문·회차 번호를 싣지 않는다
@@ -281,7 +288,8 @@ export interface MemberRsvpResponse {
   accountId: number;
   nickname: string | null;
   myself: boolean;
-  memberRole: ClubMemberRole;
+  // 참석한 뒤 모임을 떠난 사람이면 null 이다
+  memberRole: ClubMemberRole | null;
   rsvpStat: RsvpStat;
   waitingNo: number | null;
   nextRsvpReqSeq: number;
@@ -420,6 +428,8 @@ export interface ClubSearchItemResponse {
   maxMemberCount: number;
   attendeeCount: number | null;
   nextMeeting: InviteNextMeetingResponse | null;
+  // 로그인한 찾기에서만 참일 수 있다. 공개 찾기는 보는 사람을 모르고, 추천 모임은 막힌 모임을 뺀다
+  joinBlocked: boolean;
 }
 
 export interface ReadBookResponse {
@@ -468,6 +478,33 @@ export interface JoinRequestItemResponse {
 export interface JoinRequestListResponse {
   joinRequestList: JoinRequestItemResponse[];
   approveAvailability: ApproveAvailability;
+}
+
+export interface ClubMemberItemResponse {
+  accountId: number;
+  nickname: string | null;
+  memberRole: ClubMemberRole;
+  joinDtm: string;
+  // 30일이 지났는지는 서버가 판정한다
+  recentlyJoinedByInviteCode: boolean;
+  attendedMeetingCount: number;
+  myself: boolean;
+}
+
+// memberList 는 모임원 전부다. 모임원 수는 목록 길이이고 서버가 준 순서를 그대로 쓴다
+export interface ClubMemberListResponse {
+  maxMemberCount: number;
+  memberList: ClubMemberItemResponse[];
+}
+
+export interface ClubMemberRoleUpdateRequest {
+  memberRole: Exclude<ClubMemberRole, 'LEADER'>;
+}
+
+export interface RemovedMemberResponse {
+  removedMemberId: number;
+  nickname: string | null;
+  removeDtm: string;
 }
 
 export interface MyJoinRequestResponse {

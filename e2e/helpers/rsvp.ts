@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
+import { buildHeaders } from './backend';
 import { loginByApi, type ClubTestAccount } from './club';
 import { addMinutesToDtm, getKstNow, roundUpToTmStep, type MeetingDtms } from './meeting';
 
@@ -29,11 +30,6 @@ interface E2eMeetingResponse {
   meetingStat: E2eMeetingStat;
   myRsvp: E2eRsvpResponse;
 }
-
-const buildHeaders = (accessToken: string) => ({
-  'X-Requested-With': 'XMLHttpRequest',
-  Authorization: `Bearer ${accessToken}`,
-});
 
 async function getMeetingByApi(
   apiPage: Page,

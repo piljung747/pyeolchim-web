@@ -13,6 +13,9 @@ export const useInviteJoinReason = (
   const participation = useMyClubParticipation({ enabled: isParticipatingClubCountExceeded });
 
   if (inviteCodeErrorMessage !== null) return { message: inviteCodeErrorMessage, isDanger: true };
+  if (joinAvailability === 'REMOVED_MEMBER_JOIN_BLOCKED') {
+    return { message: INVITE_TEXT.REMOVED_MEMBER_JOIN_BLOCKED, isDanger: false };
+  }
   if (joinAvailability === 'JOIN_REQUEST_RECENTLY_REJECTED') {
     return { message: INVITE_TEXT.JOIN_REQUEST_RECENTLY_REJECTED, isDanger: false };
   }

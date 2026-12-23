@@ -27,6 +27,7 @@ export interface ClubHomeNextMeetingCardProps {
 }
 
 export interface ClubMemberSectionProps {
+  clubId: number;
   memberCount: number;
   memberList: ClubHomeMemberResponse[];
 }
@@ -44,7 +45,6 @@ export interface ClubHeaderProps {
 export interface ClubTabsProps {
   clubId: number;
   selectedTab: ClubTab;
-  isManager: boolean;
 }
 
 export interface ClubFrameMobileHeaderProps {

@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 import { buildTestAccount, signupWithEmailThroughScreen, type E2eAccount } from './account';
-import { isPost } from './backend';
+import { isPost, type ApiResponse } from './backend';
 import { waitForHydration } from './hydration';
 
 const API_PATH = {
@@ -21,11 +21,6 @@ export interface ClubTestAccount {
   apiOrigin: string;
 }
 
-interface ApiEnvelope<T> {
-  code: string;
-  data: T;
-}
-
 // 모임 참여 수는 계정마다 따로 세므로 테스트마다 새 계정을 만든다. API 주소는 화면이 실제로 부른 가입 응답에서 읽는다
 export async function signupClubTestAccountThroughScreen(page: Page, testInfo: TestInfo): Promise<ClubTestAccount> {
   const account = buildTestAccount(testInfo);
@@ -40,7 +35,7 @@ export async function loginByApi(page: Page, testAccount: ClubTestAccount): Prom
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
   });
   expect(response.status()).toBe(200);
-  return ((await response.json()) as ApiEnvelope<{ accessToken: string }>).data.accessToken;
+  return ((await response.json()) as ApiResponse<{ accessToken: string }>).data.accessToken;
 }
 
 // 참여 수 상한을 화면으로 채우면 테스트 하나가 모임 열 개를 만드는 시간을 쓴다. 상한 판정만 보려고 만들기 API 를 직접 부른다.
@@ -76,7 +71,7 @@ export async function registerClubsByApi(
       headers: { 'X-Requested-With': 'XMLHttpRequest', Authorization: `Bearer ${accessToken}` },
     });
     expect(response.status(), `모임 ${index} 만들기 응답`).toBe(200);
-    clubIdList.push(((await response.json()) as ApiEnvelope<{ clubId: number }>).data.clubId);
+    clubIdList.push(((await response.json()) as ApiResponse<{ clubId: number }>).data.clubId);
   }
   return clubIdList;
 }
@@ -172,7 +167,7 @@ export async function registerClubThroughScreen(page: Page, input: ClubRegisterI
   await main.getByRole('button', { name: '모임 만들기', exact: true }).click();
   const registered = await response;
   expect(registered.status(), '모임 만들기 응답').toBe(200);
-  const { clubId } = ((await registered.json()) as ApiEnvelope<{ clubId: number }>).data;
+  const { clubId } = ((await registered.json()) as ApiResponse<{ clubId: number }>).data;
   const arrivalPath = isOneTime ? `/clubs/${clubId}/meetings/new` : `/clubs/${clubId}`;
   await expect(page).toHaveURL((url) => url.pathname === arrivalPath);
   return { clubId, clubName: input.clubName, requestBody: (await request).postDataJSON() as RegisteredClub['requestBody'] };

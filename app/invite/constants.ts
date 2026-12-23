@@ -16,6 +16,7 @@ export const INVITE_TEXT = {
   JOIN_REQUEST_DTM: (dtText: string, tmText: string, hasJoinAnswer: boolean) =>
     `${dtText} ${tmText} 신청${hasJoinAnswer ? ' · 신청 질문에 답했어요' : ''}`,
   JOIN_REQUEST_CANCEL: '신청 취소',
+  REMOVED_MEMBER_JOIN_BLOCKED: '이 모임에는 다시 신청할 수 없어요',
   JOIN_REQUEST_RECENTLY_REJECTED: '이번에는 함께하기 어려워요',
   PENDING_JOIN_REQUEST_COUNT_EXCEEDED: '신청은 5개까지 할 수 있어요',
   CLUB_MEMBER_COUNT_EXCEEDED: '모임 인원이 가득 찼어요. 모임장에게 문의해 주세요',
@@ -30,4 +31,5 @@ export const JOIN_ERROR_JOIN_AVAILABILITY: Readonly<Partial<Record<string, JoinA
   [CLUB_ERROR_CODE.PARTICIPATING_CLUB_COUNT_EXCEEDED]: 'PARTICIPATING_CLUB_COUNT_EXCEEDED',
   [CLUB_ERROR_CODE.CLUB_MEMBER_COUNT_EXCEEDED]: 'CLUB_MEMBER_COUNT_EXCEEDED',
   [CLUB_ERROR_CODE.RECRUIT_CLOSED]: 'RECRUIT_CLOSED',
+  [CLUB_ERROR_CODE.REMOVED_MEMBER_JOIN_BLOCKED]: 'REMOVED_MEMBER_JOIN_BLOCKED',
 };

@@ -4,7 +4,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { ROUTES } from '@/constants/routes';
-import { useRegions, useSearchClubs } from '@/hooks/queries/club/use-club-queries';
+import { useHasSession } from '@/features/auth';
+import { useRegions, useSearchClubs, useSearchPublicClubs } from '@/hooks/queries/club/use-club-queries';
 import { DEFAULT_CLUB_SEARCH_REQUEST, type ClubSearchRequest } from '@/services/club';
 
 import type { ClubSearchContentProps, ClubSearchRegion } from '../types';
@@ -27,6 +28,7 @@ import { ClubSearchView } from './club-search-view';
 export function ClubSearchContent({ hasSessionMarker }: ClubSearchContentProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const hasSession = useHasSession(hasSessionMarker);
   const regionsQuery = useRegions();
   const storedRegionSnapshot = useSyncExternalStore<string | null | undefined>(
     subscribeClubSearchRegion,
@@ -35,7 +37,7 @@ export function ClubSearchContent({ hasSessionMarker }: ClubSearchContentProps) 
   );
 
   // 저장한 지역은 로그인했고 주소에 찾기 조건이 하나도 없을 때만 기본으로 쓴다. 주소에는 싣지 않고 조회 조건에만 넣는다
-  const isStoredRegionUsed = hasSessionMarker && !hasClubSearchCondition(searchParams);
+  const isStoredRegionUsed = hasSession && !hasClubSearchCondition(searchParams);
   const isStoredRegionPending = isStoredRegionUsed && storedRegionSnapshot === undefined;
   const { sidoName, sigunguName, online, ...urlCondition } = toClubSearchCondition(searchParams);
   const regionCandidate: ClubSearchRegion = isStoredRegionUsed
@@ -50,7 +52,10 @@ export function ClubSearchContent({ hasSessionMarker }: ClubSearchContentProps) 
   const request = toClubSearchRequest(condition);
 
   const isRequestable = !isStoredRegionPending && !isRegionPending;
-  const searchQuery = useSearchClubs(request, { enabled: isRequestable });
+  // 비로그인 방문에 401 과 리프레시 실패를 만들지 않으려고 로그인 찾기는 세션이 있을 때만 부른다
+  const clubSearchQuery = useSearchClubs(request, { enabled: isRequestable && hasSession });
+  const publicClubSearchQuery = useSearchPublicClubs(request, { enabled: isRequestable && !hasSession });
+  const searchQuery = hasSession ? clubSearchQuery : publicClubSearchQuery;
   // enabled 는 받아 둔 캐시를 지우지 않으므로, 조건이 정해지기 전에 다른 조건의 결과가 보이지 않게 렌더 게이트를 함께 건다
   const clubSearch = isRequestable ? searchQuery.data : undefined;
 

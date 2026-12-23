@@ -26,6 +26,7 @@ export const CLUB_INTRODUCTION_TEXT = {
   JOIN_REQUEST_CANCEL: '신청 취소',
   ENDED: '끝난 모임이에요',
   SIMILAR_CLUB_SEARCH: '비슷한 모임 찾기',
+  REMOVED_MEMBER_JOIN_BLOCKED: '이 모임에는 다시 신청할 수 없어요',
   JOIN_REQUEST_RECENTLY_REJECTED: '이번에는 함께하기 어려워요',
   PENDING_JOIN_REQUEST_COUNT_EXCEEDED: '신청은 5개까지 할 수 있어요',
   PARTICIPATING_CLUB_COUNT_EXCEEDED: '모임은 10개까지 참여할 수 있어요',

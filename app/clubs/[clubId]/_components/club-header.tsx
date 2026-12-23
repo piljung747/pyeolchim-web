@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { CLUB_VISIBILITY_TEXT, isClubManager, toClubImageProps } from '@/services/club';
+import { CLUB_VISIBILITY_TEXT, toClubImageProps } from '@/services/club';
 
 import { CLUB_HOME_TEXT } from '../constants';
 import type { ClubHeaderProps } from '../types';
@@ -11,7 +11,8 @@ import { ClubTabs } from './club-tabs';
 const styles = {
   root: 'flex flex-col gap-5 border-b border-border-default pt-7',
   head: 'flex items-center gap-5',
-  representativeImage: 'relative size-14 shrink-0 overflow-hidden rounded-full bg-bg-subtle md:size-18',
+  representativeImage:
+    'relative size-14 shrink-0 overflow-hidden rounded-full border border-border-default bg-bg-subtle md:size-18',
   group: 'flex min-w-0 flex-col gap-1.5',
   clubName: 'text-heading-24-bold break-words text-text-primary md:text-heading-32-bold',
   info: 'text-label-15-regular text-text-secondary',
@@ -47,7 +48,7 @@ export function ClubHeader({ club, selectedTab, onInviteClick }: ClubHeaderProps
           </Button>
         )}
       </div>
-      <ClubTabs clubId={club.clubId} selectedTab={selectedTab} isManager={isClubManager(club.myMemberRole)} />
+      <ClubTabs clubId={club.clubId} selectedTab={selectedTab} />
     </div>
   );
 }
