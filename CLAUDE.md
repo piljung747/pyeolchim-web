@@ -45,3 +45,4 @@
 | 날짜 | 변경 요약 |
 |------|----------|
 | 2026-12-19 | 하네스 설치 — develop 기준 | `claude_docs/`, `.claude/`, `.cursor/`, `AGENTS.md`, `libs/du-nbiz-java-common-*.jar` | 공통 하네스 이관 |
+| 2026-12-23 | 하네스 갱신 — v1.49.0 → v1.51.0 (`fd2baa75`). 산출물 품질 검증 스킬 `ai-slop-review` 추가, `fe-check`·계약 대조 오탐 수정, 로그인 복귀 경로·매퍼 SQL 로그 규약 추가 |

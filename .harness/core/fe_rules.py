@@ -22,9 +22,11 @@ from pathlib import Path
 # `.claude/` 는 하네스가 설치한 자산이다. dev-docs 번들(docs.js·mermaid.min.js)의
 # innerHTML·eval 이 XSS 판정에 걸려 갓 생성한 프로젝트의 fe-check 가 항상 실패했다
 # (이슈 #352). 대상이 고칠 수 없는 파일이고 다음 갱신이 덮으므로 대상 코드로 세지 않는다.
-# `.cursor`·`.harness` 도 하네스 도구라 앱 번들에 들지 않는다 — security-check 의 EXCL_DIRS 와 같은 자리다.
-EXCL_DIRS = ("node_modules", ".next", "dist", "build", ".turbo", "storybook-static",
-             "_workspace", "_workspace_prev", ".claude", ".cursor", ".harness")
+#
+# 점으로 시작하는 폴더는 이름을 적지 않고 `_walk` 가 전부 뺀다. `.claude` 를 적은 뒤 `.cursor`·`.harness`,
+# 그다음 외부 도구가 만든 `.claude` 사본 `.agents/` 가 같은 오탐을 냈다 (이슈 #490). 앱 코드가 사는 자리가
+# 아니고, security-check 와 rn-check 의 순회도 같은 기준이다.
+EXCL_DIRS = ("node_modules", "dist", "build", "storybook-static", "_workspace", "_workspace_prev")
 
 def _walk(base, suffixes):
     """`grep -r --include=… --exclude-dir=…` 의 순회. 정렬하지 않는다 — 셸도 안 했다."""
@@ -34,7 +36,7 @@ def _walk(base, suffixes):
     if not os.path.isdir(base):
         return
     for dirpath, dirnames, filenames in os.walk(base):
-        dirnames[:] = [d for d in dirnames if d not in EXCL_DIRS]
+        dirnames[:] = [d for d in dirnames if d not in EXCL_DIRS and not d.startswith(".")]
         for fn in filenames:
             if suffixes and not fn.endswith(suffixes):
                 continue

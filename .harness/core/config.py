@@ -38,6 +38,12 @@ DEFAULTS = {
         "options": {},  # provider 별 자유형 절 (ai.options.{provider}.*) — 키는 어댑터가 해석
     },
     "design_compare": {},  # 자유형 절 — responsive 하위 키는 e2e-check/scripts/responsive-check.cjs 가 해석한다 (스펙 0037)
+    # 산출물 품질 검증(`ai-slop-review` 스킬·`slop-check`)의 실행 방식 (스펙 0233 · ADR h0185).
+    #   off     검증하지 않는다 — slop-check 가 미실행(2)으로 끝난다
+    #   manual  사용자가 요청할 때만 검증한다
+    #   advisory  팀 오케스트레이터가 최종 보고 전에 검증하고 결과만 보고한다 (스펙 0234)
+    #   enforce   위와 같되 CRITICAL 발견이나 미판정이면 완료로 보고하지 않는다 (스펙 0234)
+    "slop_review": {"mode": "manual"},
     "runs": {
         "keep": 20,  # _workspace/runs/ 완료 run 보존 개수 (report.json 없는 run 은 세지 않는다). 0 이하 = 무제한
     },
@@ -56,6 +62,9 @@ DEFAULTS = {
         "build_log_max_lines": 200,
     },
 }
+
+# 정해진 값만 받는 키. 밖의 값은 경고하고 기본값으로 돈다 — 오타가 조용히 다른 방식으로 돌지 않게 한다
+ENUMS = {"slop_review.mode": ("off", "manual", "advisory", "enforce")}
 
 _KEY_RE = re.compile(r"^([A-Za-z0-9_][A-Za-z0-9_.-]*):(?:\s+(.*))?$")
 
@@ -93,6 +102,21 @@ def _warn_unknown_keys(user, defaults, prefix=""):
                 _warn_unknown_keys(v, defaults[k], prefix + k + ".")
 
 
+def _reset_bad_enums(cfg):
+    for dotted, allowed in ENUMS.items():
+        value = cfg.get(dotted)
+        section, key = dotted.split(".")
+        if value is False and "off" in allowed:
+            cfg.data[section] = {key: "off"}    # 파서가 따옴표 없는 off 를 불리언으로 읽는다
+            continue
+        if value in allowed:
+            continue
+        default = DEFAULTS[section][key]
+        _log.warning("harness.yaml %s: %r 는 정해진 값이 아니다 (%s) — 기본값 %s 로 돈다",
+                     dotted, value, ", ".join(allowed), default)
+        cfg.data[section] = {key: default}
+
+
 def load(root):
     """root/.harness/harness.yaml 을 읽어 기본값 위에 깊은 병합한다. 파일이 없으면 기본값."""
     path = Path(root) / CONFIG_RELPATH
@@ -107,7 +131,9 @@ def load(root):
         parsed = parse(text, source=str(path))
         _warn_unknown_keys(parsed, DEFAULTS)
         _deep_merge(data, parsed)
-        return Config(data=data, path=path)
+        cfg = Config(data=data, path=path)
+        _reset_bad_enums(cfg)
+        return cfg
     return Config(data=data, path=None)
 
 

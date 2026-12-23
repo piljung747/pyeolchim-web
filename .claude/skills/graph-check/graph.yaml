@@ -173,6 +173,14 @@ node: doc-size-check
   json: yes
   note: 매 실행 읽히는 문서의 크기 — 실행 문서 48KB·등록형 SSOT 256KB·행 2KB 초과는 경고만 내고 막지 않는다(exit 0). 처리는 compliance.md (ADR 0084). 판정할 문서 없으면 미실행
 
+node: slop-check
+  kind: verifier
+  stack: all
+  script: .claude/skills/ai-slop-review/scripts/slop-check.sh
+  json: yes
+  base: yes
+  note: 산출물 문서의 관용 표현·같은 문장의 반복·숨은 문자 — 경고만 내고 막지 않는다(exit 0). 내용·근거·SSOT 정합성은 ai-slop-review 스킬 (스펙 0233 · ADR h0185). --verdict 는 그 스킬의 판정 파일을 확인한다(CRITICAL 발견 1, 미판정 2 — 스펙 0234). 바뀐 문서가 없거나 slop_review.mode 가 off 면 미실행
+
 node: dev-docs-check
   kind: verifier
   stack: both

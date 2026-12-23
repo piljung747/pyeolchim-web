@@ -38,6 +38,7 @@ python .harness/main.py validate    # 등록된 검증기 실행
 ./harness prose-check [<프로젝트>] [--base=<ref>|--all] [--files=] [--preserve] [--json=]   # Markdown 바뀐 문단 문장 판정 — 엠대시 둘 이상·피하는 표현·보존 대조 (양 스택, ADR 0077, 종료 0/1/2)
 ./harness telemetry <send|enable|disable|relay> [--endpoint=] [--header=] [--relay-port=] [--yes]   # 하네스 세션의 텔레메트리만 본문 없이 수집기로 — 켜기·끄기는 사용자 설정, send 는 훅이, relay(이 PC 의 중계기)는 send 가 띄운다 (세 스택, 스펙 0170·0171)
 ./harness doc-size-check [<프로젝트>] [--files=] [--json=]   # 매 실행 읽히는 문서 크기 경고 — 실행 문서 48KB·등록형 SSOT 256KB·행 2KB (양 스택, ADR 0084, 경고만 — 종료 0/2)
+./harness slop-check [<프로젝트>] [--files=] [--changed] [--base=<ref>] [--all] [--json=] | --mode | --verdict=<판정 JSON>   # 산출물 문서의 관용 표현·같은 문장의 반복·숨은 문자 경고(종료 0/2). --mode 는 slop_review.mode 출력, --verdict 는 ai-slop-review 판정 파일 확인(종료 0/1/2) (네 스택, 스펙 0233·0234·ADR h0185)
 ./harness flow-trace [<프로젝트>] [--task=] [--slug=] [--transcript=] [--since=]   # 세션 기록에서 실행 흐름 trace 생성 (세 스택, ADR h0180, 판정 없음)
 ./harness security-check [<프로젝트>] [--mode=changed|full|dependency|verify] [--base=<ref>] [--out=] [--triage=] [--json=] [--bench]   # Spring Boot·Next.js 보안 검사 — Semgrep·Gitleaks·Trivy·하네스 규칙, PASS/WARN/FAIL/NOT_RUN (양 스택, ADR 0082, 종료 0/1/2)
 ./harness dev-docs <analyze|build|check|flows-propose|status|test-capture|serve> [--be=] [--fe=] [--out=]   # 개발 산출물 생성·정합성 판정 (양 스택, ADR 0081, check 종료 0/1/2)

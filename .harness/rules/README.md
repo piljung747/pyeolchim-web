@@ -16,6 +16,8 @@
 - `verify-scope.yaml` — 변경 표면 → 최소 검증 범위. 변경 파일마다 등급(0 none·1 compile·
   2 module·3 all·4 smoke)을 매기고 실행 전체는 가장 높은 등급을 따른다 (`commands/scope.py` 가
   읽는다, ADR 0064)
+- `slop-lexicon.json`: 산출물 문서에서 정보를 더하지 않는 관용 표현·서론과 맺음 문구의 어휘 항목 (`commands/slop_check.py` 가
+  읽는다, 스펙 0233 · ADR h0185). 일부 항목은 epoko77-ai/im-not-ai(MIT)에서 가져왔고 출처와 고지가 파일 머리에 있다
 - `security/{spring,nextjs}/*.yml`: `security-check` 가 Semgrep 에 넘기는 보안 규칙 팩 (스펙 0069, ADR 0082).
   규칙의 대상 파일(`ruleid:`·`ok:` 주석)은 배포하지 않는 `tests/fixtures/security/rules/` 에 둔다.
 

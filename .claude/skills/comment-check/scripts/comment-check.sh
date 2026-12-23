@@ -77,7 +77,8 @@ write_json() {
 }
 
 # ── 판정 대상 수집 ────────────────────────────────────────────────
-# 하네스 자산(.claude/.cursor/.harness/claude_docs/…)과 빌드 산출물은 대상이 아니다 —
+# 하네스 자산(.claude/.cursor/.harness/claude_docs/…)과 외부 도구가 만든 그 사본(.agents/.codex),
+# 빌드 산출물은 대상이 아니다 —
 # 이 판정기의 대상은 **그 프로젝트의 소스**다.
 is_src() {
   case "$1" in
@@ -99,7 +100,7 @@ if [ -z "$BASE" ] && [ -z "${ALL:-}" ] && git rev-parse --is-inside-work-tree >/
     [ -n "$PREFIX" ] && { case "$f" in "$PREFIX"*) f="${f#"$PREFIX"}" ;; *) continue ;; esac; }
     [ -f "$f" ] || { MISSING=$((MISSING+1)); continue; }
     case "$f" in
-      .claude/*|.cursor/*|.harness/*|claude_docs/*|harness_docs/*|_workspace*|node_modules/*) continue ;;
+      .claude/*|.cursor/*|.harness/*|.agents/*|.codex/*|claude_docs/*|harness_docs/*|_workspace*|node_modules/*) continue ;;
     esac
     is_src "$f" && FILES="$FILES
 $f"
@@ -116,7 +117,7 @@ elif [ -n "$BASE" ] && git rev-parse --verify "$BASE" >/dev/null 2>&1; then
     [ -n "$f" ] || continue
     [ -f "$f" ] || { MISSING=$((MISSING+1)); continue; }
     case "$f" in
-      .claude/*|.cursor/*|.harness/*|claude_docs/*|harness_docs/*|_workspace*|node_modules/*) continue ;;
+      .claude/*|.cursor/*|.harness/*|.agents/*|.codex/*|claude_docs/*|harness_docs/*|_workspace*|node_modules/*) continue ;;
     esac
     is_src "$f" && FILES="$FILES
 $f"
@@ -129,7 +130,7 @@ else
   FILES="$(find . \
     \( -name node_modules -o -name .git -o -name .next -o -name dist -o -name build -o -name out \
        -o -name coverage -o -name target -o -name .gradle -o -name .idea \
-       -o -name .claude -o -name .cursor -o -name .harness \
+       -o -name .claude -o -name .cursor -o -name .harness -o -name .agents -o -name .codex \
        -o -name claude_docs -o -name harness_docs -o -name '_workspace*' \) -prune \
     -o -type f \( -name '*.java' -o -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' \) -print 2>/dev/null \
     | sed 's#^\./##' | sort)"

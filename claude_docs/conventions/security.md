@@ -80,8 +80,28 @@ XSS 도 평문 시크릿도 **정상 응답을 낸다.** 테스트가 통과한 
 - `href`/`src` 에 사용자 값이 들어가면 **스킴을 검사한다** (`javascript:`·`data:` 차단).
 - `window.open`·`postMessage` 대상 오리진을 `*` 로 두지 않는다.
 - 로그인 뒤 돌아갈 경로(`next`·`returnUrl` 같은 쿼리 값)는 **같은 오리진의 상대 경로만** 받는다.
-  `/` 로 시작하고 `//` 로 시작하지 않는 값만 쓰고, 나머지는 기본 화면으로 보낸다. 외부 주소를
-  그대로 `router.push` 하면 로그인 화면이 피싱 페이지로 가는 통로(오픈 리다이렉트)가 된다.
+  외부 주소를 그대로 `router.push` 하면 로그인 화면이 피싱 페이지로 가는 통로(오픈 리다이렉트)가 된다.
+  - **원문 문자열의 앞 글자만 보고 판정하지 않는다.** `/x/..//evil.example` 과 `/\evil.example` 은 `/` 로
+    시작하고 `//` 로 시작하지 않지만, URL 파서를 거치면 외부 주소가 된다.
+  - `/` 로 시작하는 값만 `new URL()` 로 정규화하고, 오리진이 그대로이며 정규화한 경로가 `//` 로 시작하지
+    않을 때만 쓴다. 나머지는 기본 화면으로 보낸다.
+  - 이동에는 원문이 아니라 **정규화한 값**을 쓴다. middleware·서버·클라이언트가 아래 함수 하나를 함께 쓴다.
+
+```ts
+// 요청의 Host 로 만들지 않는다. 판정 기준이 요청 값에 따라 바뀐다
+const REDIRECT_BASE = 'http://internal.invalid';
+
+export function toSafeRedirect(value: string | null | undefined, fallback = '/'): string {
+  if (!value?.startsWith('/')) return fallback;
+  try {
+    const url = new URL(value, REDIRECT_BASE);
+    if (url.origin !== REDIRECT_BASE || url.pathname.startsWith('//')) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
+}
+```
 
 **보안 응답 헤더를 기본으로 둔다.** `next.config` 의 `headers()` 로 모든 경로에
 `Content-Security-Policy: frame-ancestors 'none'`·`X-Frame-Options: DENY`·

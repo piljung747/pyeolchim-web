@@ -1,6 +1,6 @@
 ---
 description: 정의된 그래프 체인 실행 — 노드 + 그 뒤 판정기들 (git 에는 쓰지 않는다, graph-run.sh)
-argument-hint: <노드-id> [--plan] [--json=<파일>] [-- <노드 인자...>]
+argument-hint: <노드-id> [--project=<경로>] [--plan] [--json=<파일>] [-- <노드 인자...>]
 disable-model-invocation: true
 ---
 
@@ -23,7 +23,7 @@ bash .claude/skills/graph-run/scripts/graph-run.sh <노드-id> --plan
 **3. 실행**
 
 ```bash
-bash .claude/skills/graph-run/scripts/graph-run.sh <노드-id> [--json=<파일>] [-- <노드 인자...>]
+bash .claude/skills/graph-run/scripts/graph-run.sh <노드-id> [--project=<경로>] [--json=<파일>] [-- <노드 인자...>]
 ```
 
 **4. 보고** — 종료 코드를 그대로 읽는다. `0` 통과 / `1` 실패(멈춘 단계를 그대로 옮긴다) /

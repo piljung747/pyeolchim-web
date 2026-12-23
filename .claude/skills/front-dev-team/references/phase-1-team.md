@@ -16,7 +16,11 @@
 
 ```bash
 bash .claude/skills/graph-run/scripts/graph-run.sh spec-check -- --spec=<번호>   # -> _workspace/08_spec_report.md · graph-run 경유가 적재를 겸한다 (ADR 0038)
+# 스펙이 페어 백엔드에 있을 때
+bash .claude/skills/graph-run/scripts/graph-run.sh spec-check --project=<페어 백엔드 경로> -- --spec=<번호> --pair=<이 FE 저장소 절대 경로>
 ```
+
+`--project` 는 `graph-run` 의 인자라 `--` 앞에 둔다. `graph-run` 이 그 저장소로 이동해 실행하므로 `--pair` 는 절대 경로로 적는다.
 
 **fe-check 와 같은 취급이다** — 에이전트가 아니라 오케스트레이터가 직접 실행하는 기계
 게이트고, 종료 코드와 출력을 `08_spec_report.md` 에 기록한다.
@@ -42,11 +46,12 @@ bash .claude/skills/graph-run/scripts/graph-run.sh spec-check -- --spec=<번호>
 그린다 (크로스 스택 E2E 실측). 그 자리에서 사용자에게 올린다.
 
 **구현 단계 진입 조건 — 대상 스펙의 `spec-check --ready` exit 0 (상태 `확정` 이상 · 미해결
-0건). 예외는 없다** (ADR 0051 · 이슈 #157). 스펙이 있는 작업이면 Phase 2 를 열기 전에 돌린다
-(스펙이 페어 백엔드에 있으면 `--project=<페어 백엔드 경로>`):
+0건). 예외는 없다** (ADR 0051 · 이슈 #157). 스펙이 있는 작업이면 Phase 2 를 열기 전에 돌린다:
 
 ```bash
 bash .claude/skills/graph-run/scripts/graph-run.sh spec-check -- --spec=<번호> --ready   # -> 08_spec_report.md 에 함께 기록
+# 스펙이 페어 백엔드에 있을 때
+bash .claude/skills/graph-run/scripts/graph-run.sh spec-check --project=<페어 백엔드 경로> -- --spec=<번호> --ready --pair=<이 FE 저장소 절대 경로>
 ```
 
 사용자가 "일단 진행" 을 지시해도 **구현하지 않는다.** 그 지시는 남은 `[미해결]` 을 하나씩
