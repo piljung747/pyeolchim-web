@@ -13,6 +13,8 @@ import {
   signupOtherUserThroughScreen,
   test,
 } from './helpers/invite';
+import { abortKakaoSdk } from './helpers/kakao-share';
+import { visibleText } from './helpers/locator';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
 import {
   addMinutesToDtm,
@@ -121,7 +123,6 @@ const BOOK_AUTHOR = '대역 저자';
 const FAKE_BOOK_COUNT = 45;
 const CALENDAR_MONTH_PATTERN = /^\d{4}년 \d{1,2}월$/;
 const TM_OPTION_COUNT = (24 * 60) / 5;
-const KAKAO_SDK_URI_GLOB = '**/kakao_js_sdk/**';
 // 카드에 실리면 안 되는 회차 값이다. 다른 데 나오지 않는 글자라야 없음을 판정할 수 있다
 const SECRET_PLACE = '이투이 비밀 책방 지하';
 const SECRET_NOTICE = '이투이 회차 안내문 비밀 글자';
@@ -136,10 +137,6 @@ test.beforeEach(() => {
 
 function readClipboard(page: Page): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText());
-}
-
-function visibleText(scope: Locator | Page, text: string): Locator {
-  return scope.getByText(text, { exact: true }).filter({ visible: true });
 }
 
 function submitButton(main: Locator, name: string = TEXT.MEETING_REGISTER): Locator {
@@ -740,13 +737,7 @@ test('참석 수는 정원이 없으면 분모 없이 보인다', async ({ page 
 });
 
 test('카카오톡 공유 카드에 회차 정보를 담는다', async ({ page }, testInfo) => {
-  // 키를 넣은 환경에서는 실제 SDK 가 아래 대역을 덮어쓰므로 SDK 스크립트 요청 하나만 끊는다.
-  // 키가 없는 기본 환경은 스크립트를 부르지 않아 이 주입이 쓰이지 않는다
-  let kakaoSdkAbortCount = 0;
-  await page.route(KAKAO_SDK_URI_GLOB, (route) => {
-    kakaoSdkAbortCount += 1;
-    return route.abort('failed');
-  });
+  const isKakaoSdkAborted = await abortKakaoSdk(page);
   const sharedSettingsList: string[] = [];
   await page.exposeFunction('e2eReceiveKakaoShareSettings', (settings: string) => {
     sharedSettingsList.push(settings);
@@ -810,7 +801,7 @@ test('카카오톡 공유 카드에 회차 정보를 담는다', async ({ page }
   expect(serializedSettings).not.toContain(SECRET_NOTICE);
   testInfo.annotations.push({
     type: 'kakao-sdk',
-    description: kakaoSdkAbortCount > 0 ? '키 있음 — SDK 로드 실패를 주입했다' : '키 없음 — 주입 없이 대역만 썼다',
+    description: isKakaoSdkAborted() ? '키 있음 — SDK 로드 실패를 주입했다' : '키 없음 — 주입 없이 대역만 썼다',
   });
 });
 

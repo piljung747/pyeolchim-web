@@ -64,7 +64,7 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
         <RecentRecordSection />
       </div>
       <div className={styles.side}>
-        <ClubMemberSection memberCount={club.memberCount} memberList={memberList} />
+        <ClubMemberSection clubId={club.clubId} memberCount={club.memberCount} memberList={memberList} />
       </div>
     </div>
   );

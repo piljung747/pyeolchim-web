@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
+import { useReloadOnRestore } from '@/features/auth';
 import { clearInviteCode, readInviteCode } from '@/features/club';
 import { useConfirmInviteCode, useJoinClubByInviteCode } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
@@ -18,6 +19,7 @@ import { useInviteJoinReason } from './use-invite-join-reason';
 export function InviteCodeContent() {
   const router = useRouter();
   const { showToast, hideToast } = useToast();
+  useReloadOnRestore();
   // 세션 게이트 뒤라 서버 HTML 에는 그려지지 않으므로, 첫 렌더에서 탭 저장소를 읽어도 하이드레이션이 어긋나지 않는다
   const [inviteCode] = useState(readInviteCode);
   const { mutate: confirm, ...confirmMutation } = useConfirmInviteCode();
@@ -44,7 +46,7 @@ export function InviteCodeContent() {
     unknownResultToastIdRef.current = null;
   };
 
-  // 요청 번호가 없다. 처리된 첫 요청 뒤의 같은 코드 재요청은 서버가 같은 성공으로 돌려준다
+  // 요청 번호가 없다. 처리된 첫 요청 뒤의 같은 코드 재요청은 모임원으로 남아 있는 동안 서버가 같은 성공으로 돌려준다
   const submitJoin = (code: string) => {
     joinMutation.mutate(
       { inviteCode: code },
@@ -75,8 +77,7 @@ export function InviteCodeContent() {
     showToast({ message: COMMON_MESSAGE.REQ_FAILED });
   };
 
-  // 결과 모름 뒤 새로고침하면 E24 는 내가 쓴 코드도 사용됨으로 답한다. E25 는 내가 쓴 코드를 같은 성공으로 돌려주고
-  // 쓴 코드로는 새 참여를 만들지 않으므로 한 번 물어본다
+  // 결과 모름 뒤 새로고침하면 코드 확인은 내가 쓴 코드도 사용됨으로 답한다. 참여 요청은 모임원으로 남아 있는 동안 같은 성공으로 돌려주고 쓴 코드로는 새 참여를 만들지 않으므로 한 번 물어본다
   const retryJoinOnUsedCode = (code: string) => {
     joinMutation.mutate(
       { inviteCode: code },

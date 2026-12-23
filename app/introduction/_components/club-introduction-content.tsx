@@ -9,7 +9,7 @@ import { SectionSkeleton } from '@/components/common/section-skeleton/section-sk
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
-import { withReturnTo } from '@/features/auth';
+import { useHasSession, withReturnTo } from '@/features/auth';
 import {
   JOIN_REQUEST_CANCEL_ALERT_TEXT,
   JOIN_REQUEST_DIALOG_TEXT,
@@ -47,15 +47,9 @@ const styles = {
 export function ClubIntroductionContent({ clubId, hasSessionMarker, hasOpenJoinRequestParam }: ClubIntroductionContentProps) {
   const router = useRouter();
   const { showToast, hideToast } = useToast();
-  const [isClubIntroductionUnauthorized, setIsClubIntroductionUnauthorized] = useState(false);
-  // 비로그인 방문에 401 과 리프레시 실패를 만들지 않으려고 로그인 조회는 세션 마커가 있을 때만 먼저 부르고, 401 로 공개 조회에 내려간 뒤에는 다시 부르면 데이터 없는 쿼리가 pending 으로 돌아가 화면이 비고 401 이 또 나므로 끈다
-  const clubIntroduction = useClubIntroduction(clubId, {
-    enabled: hasSessionMarker && !isClubIntroductionUnauthorized,
-  });
-  if (!isClubIntroductionUnauthorized && clubIntroduction.isError && isUnauthorizedError(clubIntroduction.error)) {
-    setIsClubIntroductionUnauthorized(true);
-  }
-  const isGuest = !hasSessionMarker || isClubIntroductionUnauthorized;
+  // 비로그인 방문에 401 과 리프레시 실패를 만들지 않으려고 로그인 조회는 세션이 있을 때만 부른다
+  const isGuest = !useHasSession(hasSessionMarker);
+  const clubIntroduction = useClubIntroduction(clubId, { enabled: !isGuest });
   const publicClubIntroduction = usePublicClubIntroduction(clubId, { enabled: isGuest });
   const introductionQuery = isGuest ? publicClubIntroduction : clubIntroduction;
   const introduction = introductionQuery.data;
@@ -66,10 +60,16 @@ export function ClubIntroductionContent({ clubId, hasSessionMarker, hasOpenJoinR
   const [isOpenJoinRequestParamHandled, setIsOpenJoinRequestParamHandled] = useState(false);
   const unknownResultToastIdRef = useRef<number | null>(null);
 
-  // 로그인하고 돌아온 표식은 로그인 조회의 결과로 한 번만 판정한다. 신청할 수 없는 상태면 팝업 없이 그 상태를 그린다
+  // 로그인하고 돌아온 표식은 처음 온 조회 결과로 한 번만 판정하고 지운다. 비로그인이거나 신청할 수 없는 상태면 팝업 없이 그 상태를 그린다
   if (hasOpenJoinRequestParam && !isOpenJoinRequestParamHandled && introduction !== undefined) {
     setIsOpenJoinRequestParamHandled(true);
     if (!isGuest && introduction.joinAvailability === 'AVAILABLE') setIsJoinRequestDialogOpen(true);
+  }
+
+  // 열린 채 세션이 끝나면, 공개 조회가 온 뒤 비로그인 화면에 앞사람의 팝업이 다시 열리지 않게 닫아 둔다
+  if (isGuest && (isJoinRequestDialogOpen || isJoinRequestCancelAlertOpen)) {
+    setIsJoinRequestDialogOpen(false);
+    setIsJoinRequestCancelAlertOpen(false);
   }
 
   useEffect(() => {
@@ -83,12 +83,12 @@ export function ClubIntroductionContent({ clubId, hasSessionMarker, hasOpenJoinR
     if (isClubMember) router.replace(ROUTES.CLUB_HOME(clubId));
   }, [isClubMember, clubId, router]);
 
-  // 화면을 떠난 뒤의 [다시 확인] 은 이어 갈 화면이 없으므로 결과 모름 토스트를 함께 닫는다
+  // 화면을 떠나거나 세션이 끝난 뒤의 [다시 확인] 은 이어 갈 신청이 없으므로 결과 모름 토스트를 함께 닫는다
   useEffect(
     () => () => {
       if (unknownResultToastIdRef.current !== null) hideToast(unknownResultToastIdRef.current);
     },
-    [hideToast]
+    [hideToast, isGuest]
   );
 
   if (isClubMemberRequiredError(introductionQuery.error)) {
@@ -125,7 +125,7 @@ export function ClubIntroductionContent({ clubId, hasSessionMarker, hasOpenJoinR
   };
 
   const handleJoinRequest = () => {
-    // 그 사이 다른 탭에서 로그인했으면 middleware 가 이 페이지로 되돌리는데, 소프트 이동은 마커 없음 props 와 401 고정을 살려 다시 비로그인 화면이 되므로 문서를 새로 열어 마커를 다시 읽게 한다
+    // 다른 탭에서 로그인했으면 middleware 가 이 페이지로 되돌리는데, 소프트 이동으로는 이 문서의 비로그인 상태가 그대로 남으므로 문서를 새로 연다
     if (isGuest) return window.location.assign(joinRequestLoginUri);
     setIsJoinRequestDialogOpen(true);
   };

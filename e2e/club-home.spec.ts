@@ -61,6 +61,7 @@ const TEXT = {
   MEETINGS_TAB: '회차',
   MEMBERS_TAB: '모임원',
   INVITE: '초대하기',
+  ALL_MEMBERS: '모두 보기',
 } as const;
 
 const EMPTY_TEXT_LIST = [TEXT.FIRST_REGISTER, TEXT.NEXT_REGISTER, TEXT.MEMBER_EMPTY, TEXT.UPCOMING_EMPTY] as const;
@@ -282,6 +283,7 @@ test('뒤 슬라이스 칸은 비어 있거나 숨겨진다', async ({ page, ope
     TEXT.MEETINGS_TAB,
     TEXT.MEMBERS_TAB,
     TEXT.MEETING_REGISTER,
+    TEXT.ALL_MEMBERS,
   ]);
   await expect(main.getByRole('button')).toHaveText([TEXT.INVITE]);
   await expect(main.getByText(/투표|공지|최근 사진|\d\/3 완료/)).toHaveCount(0);

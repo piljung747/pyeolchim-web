@@ -19,6 +19,7 @@ export const CLUB_API = {
   MY_CLUBS: '/v1/clubs/me',
   REGIONS: '/v1/clubs/public/regions',
   PUBLIC_SEARCH: '/v1/clubs/public/search',
+  SEARCH: '/v1/clubs/search',
   PUBLIC_INTRODUCTION: (clubId: number) => `/v1/clubs/public/${clubId}/introduction`,
   INTRODUCTION: (clubId: number) => `/v1/clubs/${clubId}/introduction`,
   JOIN_REQUESTS: (clubId: number) => `/v1/clubs/${clubId}/join-requests`,
@@ -29,6 +30,13 @@ export const CLUB_API = {
   JOIN_REQUEST_REJECT: (clubId: number, joinRequestId: number) =>
     `/v1/clubs/${clubId}/join-requests/${joinRequestId}/reject`,
   MY_JOIN_REQUESTS: '/v1/clubs/me/join-requests',
+  CLUB_MEMBERS: (clubId: number) => `/v1/clubs/${clubId}/members`,
+  CLUB_MEMBER: (clubId: number, accountId: number) => `/v1/clubs/${clubId}/members/${accountId}`,
+  CLUB_MEMBER_ROLE: (clubId: number, accountId: number) => `/v1/clubs/${clubId}/members/${accountId}/role`,
+  LEADER_TRANSFER: (clubId: number, accountId: number) => `/v1/clubs/${clubId}/members/${accountId}/transfer-leader`,
+  REMOVED_MEMBERS: (clubId: number) => `/v1/clubs/${clubId}/removed-members`,
+  REMOVED_MEMBER_RELEASE: (clubId: number, removedMemberId: number) =>
+    `/v1/clubs/${clubId}/removed-members/${removedMemberId}/release`,
   RECOMMENDED_CLUBS: '/v1/clubs/recommended',
   REGULAR_SCHEDULE_NEXT_DTS: '/v1/clubs/regular-schedules/next-dts',
   PUBLIC_INVITE: (inviteLinkToken: string) => `/v1/clubs/public/invite-links/${inviteLinkToken}`,
@@ -90,12 +98,17 @@ export const CLUB_ERROR_CODE = {
   JOIN_REQUEST_ALREADY_APPROVED: '200031',
   JOIN_REQUEST_NOT_FOUND: '200032',
   JOIN_APPROVAL_NOT_REQUIRED: '200033',
+  CLUB_MEMBER_NOT_FOUND: '200034',
+  CLUB_MEMBER_ALREADY_LEFT: '200035',
+  REMOVED_MEMBER_ALREADY_RELEASED: '200036',
+  REMOVED_MEMBER_JOIN_BLOCKED: '200037',
 } as const;
 
 // 신청 쓰기가 거부된 이유는 다시 받은 소개·초대 정보의 참여 가능 상태가 문구로 보이므로 화면은 팝업을 닫고 다시 받기만 한다
 export const JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST: readonly string[] = [
   CLUB_ERROR_CODE.CLUB_MEMBER_ALREADY_EXISTS,
   CLUB_ERROR_CODE.RECRUIT_CLOSED,
+  CLUB_ERROR_CODE.REMOVED_MEMBER_JOIN_BLOCKED,
   CLUB_ERROR_CODE.JOIN_REQUEST_RECENTLY_REJECTED,
   CLUB_ERROR_CODE.PENDING_JOIN_REQUEST_COUNT_EXCEEDED,
   CLUB_ERROR_CODE.PARTICIPATING_CLUB_COUNT_EXCEEDED,

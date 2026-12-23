@@ -19,6 +19,7 @@ import {
   test,
   type InviteShare,
 } from './helpers/invite';
+import { visibleText } from './helpers/locator';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
 import {
   getKstNow,
@@ -119,10 +120,6 @@ async function openMeeting(page: Page, clubId: number, { meetingId, requestBody 
   await page.goto(`/clubs/${clubId}/meetings/${meetingId}`);
   await waitForHydration(page);
   await expect(page.getByRole('main').getByRole('heading', { name: requestBody.bookTitle, level: 2 })).toBeVisible();
-}
-
-function visibleText(scope: Page | Locator, text: string): Locator {
-  return scope.getByText(text, { exact: true }).filter({ visible: true });
 }
 
 function myRsvp(page: Page): Locator {

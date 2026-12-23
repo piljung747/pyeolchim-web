@@ -32,7 +32,11 @@ import type {
   ClubImageFieldKey,
   ClubIntroductionResponse,
   ClubInviteResponse,
+  ClubMemberItemResponse,
+  ClubMemberListResponse,
+  ClubMemberMenuAction,
   ClubMemberRole,
+  ClubMemberRoleUpdateRequest,
   ClubParticipationResponse,
   ClubRegisterRequest,
   ClubRegisterResponse,
@@ -65,6 +69,7 @@ import type {
   RegularScheduleNextDtResponse,
   RegularScheduleResponse,
   ReminderResponse,
+  RemovedMemberResponse,
   RsvpOption,
   RsvpResponse,
   RsvpStat,
@@ -241,20 +246,17 @@ export const searchBooks = async (query: string, page: number): Promise<BookSear
   return response.data;
 };
 
-// 한 쪽 개수는 서버가 24 로 고정해 보내지 않는다. dayOfWeekList 는 질의를 반복해 보낸다
-export const searchClubs = async ({
-  query,
-  clubType,
-  sidoName,
-  sigunguName,
-  online,
-  dayOfWeekList,
-  recruitOpenOnly,
-  clubSort,
-  page,
-}: ClubSearchRequest): Promise<PaginatedData<ClubSearchItemResponse>> => {
+// 한 쪽 개수는 서버가 24 로 고정해 보내지 않는다
+export const searchPublicClubs = async (params: ClubSearchRequest): Promise<PaginatedData<ClubSearchItemResponse>> => {
   const response = await httpClient.get<ApiResponse<PaginatedData<ClubSearchItemResponse>>>(CLUB_API.PUBLIC_SEARCH, {
-    params: { query, clubType, sidoName, sigunguName, online, dayOfWeekList, recruitOpenOnly, clubSort, page },
+    params: { ...params },
+  });
+  return response.data;
+};
+
+export const searchClubs = async (params: ClubSearchRequest): Promise<PaginatedData<ClubSearchItemResponse>> => {
+  const response = await httpClient.get<ApiResponse<PaginatedData<ClubSearchItemResponse>>>(CLUB_API.SEARCH, {
+    params: { ...params },
   });
   return response.data;
 };
@@ -306,6 +308,36 @@ export const getMyJoinRequests = async (): Promise<MyJoinRequestResponse[]> => {
 export const getRecommendedClubs = async (): Promise<ClubSearchItemResponse[]> => {
   const response = await httpClient.get<ApiResponse<ClubSearchItemResponse[]>>(CLUB_API.RECOMMENDED_CLUBS);
   return response.data;
+};
+
+export const getClubMembers = async (clubId: number): Promise<ClubMemberListResponse> => {
+  const response = await httpClient.get<ApiResponse<ClubMemberListResponse>>(CLUB_API.CLUB_MEMBERS(clubId));
+  return response.data;
+};
+
+export const updateClubMemberRole = async (
+  clubId: number,
+  accountId: number,
+  body: ClubMemberRoleUpdateRequest
+): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.CLUB_MEMBER_ROLE(clubId, accountId), body);
+};
+
+export const transferLeader = async (clubId: number, accountId: number): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.LEADER_TRANSFER(clubId, accountId));
+};
+
+export const removeClubMember = async (clubId: number, accountId: number): Promise<void> => {
+  await httpClient.delete<ApiResponse<null>>(CLUB_API.CLUB_MEMBER(clubId, accountId));
+};
+
+export const getRemovedMembers = async (clubId: number): Promise<RemovedMemberResponse[]> => {
+  const response = await httpClient.get<ApiResponse<RemovedMemberResponse[]>>(CLUB_API.REMOVED_MEMBERS(clubId));
+  return response.data;
+};
+
+export const releaseRemovedMember = async (clubId: number, removedMemberId: number): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(CLUB_API.REMOVED_MEMBER_RELEASE(clubId, removedMemberId));
 };
 
 // 올린 이미지는 공개 파일 주소라 Next 이미지 최적화를 거치지 않는다
@@ -401,6 +433,27 @@ export const getDefaultRsvpDeadlineDtm = (startDtm: string, now: string): string
 export const isClubManager = (memberRole: ClubMemberRole): boolean =>
   memberRole === 'LEADER' || memberRole === 'SUB_LEADER';
 
+// 바깥 키가 보는 사람의 역할, 안쪽 키가 그 줄의 역할이다. 배열 순서가 메뉴에 놓이는 순서다
+const CLUB_MEMBER_MENU_ACTION_LIST: Readonly<
+  Record<ClubMemberRole, Readonly<Record<ClubMemberRole, readonly ClubMemberMenuAction[]>>>
+> = {
+  LEADER: {
+    LEADER: [],
+    SUB_LEADER: ['unassignSubLeader', 'transferLeader'],
+    MEMBER: ['assignSubLeader', 'transferLeader', 'removeClubMember'],
+  },
+  SUB_LEADER: { LEADER: [], SUB_LEADER: [], MEMBER: ['removeClubMember'] },
+  MEMBER: { LEADER: [], SUB_LEADER: [], MEMBER: [] },
+};
+
+export const getClubMemberMenuActionList = (
+  myMemberRole: ClubMemberRole,
+  { memberRole, myself }: Pick<ClubMemberItemResponse, 'memberRole' | 'myself'>
+): readonly ClubMemberMenuAction[] => (myself ? [] : CLUB_MEMBER_MENU_ACTION_LIST[myMemberRole][memberRole]);
+
+export const isLeaderTransferred = (memberList: readonly ClubMemberItemResponse[], accountId: number): boolean =>
+  memberList.some((member) => member.accountId === accountId && member.memberRole === 'LEADER');
+
 export const isMeetingFull = ({
   attendeeCount,
   maxAttendeeCount,
@@ -449,6 +502,10 @@ export const isClubMemberRequiredError = (error: unknown): boolean =>
 export const isForbiddenError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === COMMON_ERROR_CODE.FORBIDDEN;
 
+// 900005 는 그새 내 역할이 바뀐 것이고 200014 는 내가 모임에서 빠진 것이다
+export const isMyMemberRoleChangedError = (error: unknown): boolean =>
+  isForbiddenError(error) || isClubMemberRequiredError(error);
+
 export const isBadRequestError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === COMMON_ERROR_CODE.BAD_REQUEST;
 
@@ -496,6 +553,18 @@ export const isJoinRequestAlreadyApprovedError = (error: unknown): boolean =>
 
 export const isJoinRequestNotFoundError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.JOIN_REQUEST_NOT_FOUND;
+
+export const isClubMemberNotFoundError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.CLUB_MEMBER_NOT_FOUND;
+
+export const isClubMemberAlreadyLeftError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.CLUB_MEMBER_ALREADY_LEFT;
+
+export const isRemovedMemberAlreadyReleasedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.REMOVED_MEMBER_ALREADY_RELEASED;
+
+export const isRemovedMemberJoinBlockedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.REMOVED_MEMBER_JOIN_BLOCKED;
 
 export const isJoinRequestRegisterRejectedError = (error: unknown): boolean =>
   error instanceof HttpError && JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST.includes(error.code);

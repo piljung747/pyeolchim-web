@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
-import { withReturnTo } from '@/features/auth';
+import { useHasSession, withReturnTo } from '@/features/auth';
 import {
   JOIN_REQUEST_CANCEL_ALERT_TEXT,
   JOIN_REQUEST_DIALOG_TEXT,
@@ -26,6 +26,7 @@ import {
   isJoinRequestAlreadyApprovedError,
   isJoinRequestAlreadyExistsError,
   isJoinRequestRegisterRejectedError,
+  isRemovedMemberJoinBlockedError,
   isUnknownResultError,
 } from '@/services/club';
 
@@ -37,14 +38,9 @@ import { useInviteJoinReason } from './use-invite-join-reason';
 export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteLinkContentProps) {
   const router = useRouter();
   const { showToast, hideToast } = useToast();
-  const [isClubInviteUnauthorized, setIsClubInviteUnauthorized] = useState(false);
-  // 비로그인 방문에 401 과 리프레시 실패를 만들지 않으려고, 로그인 조회는 세션 마커가 있을 때만 먼저 부른다.
-  // 401 로 공개 조회에 내려간 뒤에 다시 부르면 데이터 없는 쿼리가 pending 으로 돌아가 화면이 비고 401 이 또 나므로 끈다
-  const clubInvite = useClubInvite(inviteLinkToken, { enabled: hasSessionMarker && !isClubInviteUnauthorized });
-  if (!isClubInviteUnauthorized && clubInvite.isError && isUnauthorizedError(clubInvite.error)) {
-    setIsClubInviteUnauthorized(true);
-  }
-  const isGuest = !hasSessionMarker || isClubInviteUnauthorized;
+  // 비로그인 방문에 401 과 리프레시 실패를 만들지 않으려고 로그인 조회는 세션이 있을 때만 부른다
+  const isGuest = !useHasSession(hasSessionMarker);
+  const clubInvite = useClubInvite(inviteLinkToken, { enabled: !isGuest });
   const publicClubInvite = usePublicClubInvite(inviteLinkToken, { enabled: isGuest });
   const inviteQuery = isGuest ? publicClubInvite : clubInvite;
   const joinMutation = useJoinClubByInviteLink();
@@ -54,6 +50,13 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
   const [isJoinRequestDialogOpen, setIsJoinRequestDialogOpen] = useState(false);
   const [isJoinRequestCancelAlertOpen, setIsJoinRequestCancelAlertOpen] = useState(false);
   const unknownResultToastIdRef = useRef<number | null>(null);
+
+  // 세션이 끝난 뒤의 비로그인 화면에 앞사람의 참여 거부 이유나 열려 있던 팝업이 남지 않게 비운다
+  if (isGuest && (joinErrorCode !== null || isJoinRequestDialogOpen || isJoinRequestCancelAlertOpen)) {
+    setJoinErrorCode(null);
+    setIsJoinRequestDialogOpen(false);
+    setIsJoinRequestCancelAlertOpen(false);
+  }
 
   const invite = inviteQuery.data;
   const isLinkChanged =
@@ -78,20 +81,19 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
     if (memberClubId !== null && !isJoinNavigating) router.replace(ROUTES.CLUB_HOME(memberClubId));
   }, [memberClubId, isJoinNavigating, router]);
 
-  // 화면을 떠난 뒤의 [다시 확인] 은 이어 갈 화면이 없으므로 결과 모름 토스트를 함께 닫는다
+  // 화면을 떠나거나 세션이 끝난 뒤의 [다시 확인] 은 이어 갈 참여가 없으므로 결과 모름 토스트를 함께 닫는다
   useEffect(
     () => () => {
       if (unknownResultToastIdRef.current !== null) hideToast(unknownResultToastIdRef.current);
     },
-    [hideToast]
+    [hideToast, isGuest]
   );
 
   if (isLinkChanged) notFound();
   if (!invite || memberClubId !== null) return null;
 
   const loginUri = withReturnTo(ROUTES.LOGIN, ROUTES.INVITE(inviteLinkToken));
-  // 공개 모임과 가입 승인을 켠 비공개 모임은 링크로 바로 들어오지 않고 승인 대기 신청을 만든다
-  const isJoinRequestRequired = invite.visibility === 'PUBLIC' || invite.joinApprovalEnabled;
+  const { joinRequestRequired } = invite;
 
   const hideUnknownResultToast = () => {
     if (unknownResultToastIdRef.current === null) return;
@@ -99,7 +101,14 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
     unknownResultToastIdRef.current = null;
   };
 
-  // 요청 번호가 없다. 처리된 첫 요청 뒤의 같은 토큰 재요청은 200012 로 돌아와 모임 홈으로 간다
+  // 다시 받기의 401 은 비로그인 화면으로, 링크 바뀜은 안내 화면으로 스스로 바뀐다. 나머지 실패는 이전 화면이 그대로 남아 토스트로 알린다
+  const refetchInvite = async () => {
+    const { isError, error } = await inviteQuery.refetch();
+    if (!isError || isUnauthorizedError(error) || getErrorCode(error) === CLUB_ERROR_CODE.INVITE_LINK_NOT_FOUND) return;
+    showToast({ message: COMMON_MESSAGE.REQ_FAILED });
+  };
+
+  // 요청 번호가 없다. 처리된 첫 요청 뒤의 같은 토큰 재요청은 모임원으로 남아 있는 동안 200012 로 돌아와 모임 홈으로 간다
   const submitJoin = () => {
     joinMutation.mutate(inviteLinkToken, {
       onSuccess: ({ clubId, nextMeetingId }) => {
@@ -114,9 +123,9 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
         }
         if (isUnauthorizedError(error)) return router.push(loginUri);
         const code = getErrorCode(error);
-        // 조회 뒤에 모임이 가입 승인을 켰다. 다시 받은 초대 정보가 [참여 신청] 으로 그린다
-        if (code === CLUB_ERROR_CODE.JOIN_APPROVAL_REQUIRED) {
-          void inviteQuery.refetch();
+        // 막힘은 풀릴 수 있어 오류 코드로 고정하지 않고, 다시 받은 초대 정보가 [참여 신청] 이나 막힘 이유를 그린다
+        if (code === CLUB_ERROR_CODE.JOIN_APPROVAL_REQUIRED || isRemovedMemberJoinBlockedError(error)) {
+          void refetchInvite();
           return;
         }
         if (code === CLUB_ERROR_CODE.INVITE_LINK_NOT_FOUND || (code !== null && JOIN_ERROR_JOIN_AVAILABILITY[code])) {
@@ -189,10 +198,9 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
   };
 
   const handleJoin = () => {
-    // 그 사이 다른 탭에서 로그인했으면 middleware 가 이 페이지로 되돌린다. 소프트 이동은 마커 없음으로 받은 props 와
-    // 401 고정을 그대로 살려 다시 비로그인 화면이 되므로, 문서를 새로 열어 마커를 다시 읽게 한다
+    // 다른 탭에서 로그인했으면 middleware 가 이 페이지로 되돌리는데, 소프트 이동으로는 이 문서의 비로그인 상태가 그대로 남으므로 문서를 새로 연다
     if (isGuest) return window.location.assign(loginUri);
-    if (isJoinRequestRequired) return setIsJoinRequestDialogOpen(true);
+    if (joinRequestRequired) return setIsJoinRequestDialogOpen(true);
     submitJoin();
   };
 
@@ -200,7 +208,7 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
     <>
       <InviteView
         invite={invite}
-        joinLabel={isJoinRequestRequired ? INVITE_TEXT.JOIN_REQUEST : INVITE_TEXT.JOIN_BY_LINK}
+        joinLabel={joinRequestRequired ? INVITE_TEXT.JOIN_REQUEST : INVITE_TEXT.JOIN_BY_LINK}
         isJoinDisabled={joinAvailability !== 'AVAILABLE'}
         isJoinPending={joinMutation.isPending}
         joinReason={joinReason}
@@ -212,7 +220,7 @@ export function InviteLinkContent({ inviteLinkToken, hasSessionMarker }: InviteL
         }
         onJoinRequestCancelClick={() => setIsJoinRequestCancelAlertOpen(true)}
       />
-      {isJoinRequestRequired && (
+      {joinRequestRequired && (
         <>
           <JoinRequestDialog
             open={isJoinRequestDialogOpen}

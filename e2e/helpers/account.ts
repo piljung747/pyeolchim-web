@@ -90,22 +90,32 @@ export async function socialSignupWithKakaoThroughScreen(page: Page, email: stri
   await expectLoggedIn(page);
 }
 
-export async function logoutThroughScreen(page: Page): Promise<void> {
+// 보호 화면이 아니면 로그아웃해도 그 화면에 남으므로 이동은 부르는 쪽이 본다
+export async function submitLogout(page: Page): Promise<void> {
   const logoutResponse = page.waitForResponse((response) => isPost(response, API_PATH.LOGOUT));
   await page.getByRole('banner').getByRole('button', { name: / 님$/ }).click();
   await page.getByRole('menuitem', { name: '로그아웃' }).click();
   expect((await logoutResponse).status()).toBe(200);
+}
+
+export async function logoutThroughScreen(page: Page): Promise<void> {
+  await submitLogout(page);
   await expect(page).toHaveURL((url) => url.pathname === '/login');
 }
 
-export async function loginThroughScreen(page: Page, credentials: { email: string; password: string }): Promise<Response> {
-  await page.goto('/login');
-  await waitForHydration(page);
+// 문서를 새로 열면 안 되는 시험이 쓴다
+export async function submitLogin(page: Page, credentials: { email: string; password: string }): Promise<Response> {
   await page.getByLabel('이메일', { exact: true }).fill(credentials.email);
   await page.getByLabel('비밀번호', { exact: true }).fill(credentials.password);
   const responsePromise = page.waitForResponse((response) => isPost(response, API_PATH.LOGIN));
   await page.getByRole('button', { name: '로그인', exact: true }).click();
   return responsePromise;
+}
+
+export async function loginThroughScreen(page: Page, credentials: { email: string; password: string }): Promise<Response> {
+  await page.goto('/login');
+  await waitForHydration(page);
+  return submitLogin(page, credentials);
 }
 
 // 짧은 액세스 TTL 로 띄운 백엔드에서만 만료를 기다릴 수 있다. 긴 TTL 이면 전체 이동이나 새로고침이 메모리 토큰을 잃는 경우만 본다

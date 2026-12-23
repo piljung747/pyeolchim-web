@@ -46,7 +46,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings/new` | `ROUTES.MEETING_REGISTER(clubId)` | SC-008 회차 만들기 | 스펙 0011. 모임 관리자만 연다 |
 | `/clubs/[clubId]/meetings/[meetingId]` | `ROUTES.MEETING(clubId, meetingId)` | SC-009 회차 상세(768 미만은 SC-010) | 스펙 0011. 모임원만 본다 |
 | `/clubs/[clubId]/meetings/[meetingId]/edit` | `ROUTES.MEETING_UPDATE(clubId, meetingId)` | 회차 수정(SC-008 틀, 취소 알럿 SC-008-A01) | 스펙 0011. 모임 관리자만 연다 |
-| `/clubs/[clubId]/members` | `ROUTES.CLUB_MEMBERS(clubId)` | SC-015 모임원 화면(참여 신청 영역) | 스펙 0015. 모임 관리자 전용 탭이다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
+| `/clubs/[clubId]/members` | `ROUTES.CLUB_MEMBERS(clubId)` | SC-015 모임원 화면 | 스펙 0015 · 0016. 모든 모임원이 본다. 참여 신청 영역과 '내보낸 사람' 묶음은 모임 관리자에게만 보인다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
 | `/notifications` | `ROUTES.NOTIFICATIONS` | SC-005 알림 | 스펙 0014. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
 | `/invite/code` | `ROUTES.INVITE_CODE` | SC-002 코드로 옴 | 스펙 0010. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다. 코드는 주소에 싣지 않는다 |
@@ -54,8 +54,10 @@ pyeolchim-web/
 로그인이 필요 없는 공개 라우트는 이 표에 넣지 않고 아래 문단에 적는다. 지금은 세 개다. 셋 모두 `/clubs/` 밖에 두어 보호 접두에 걸리지 않는다.
 
 - `/invite/[inviteLinkToken]`(`ROUTES.INVITE(token)`, SC-002 링크로 옴, 스펙 0010): 비로그인 방문자도 열 수 있고, [참여하기] 를 누르면 `returnTo` 를 달아 `/login` 으로 보낸다.
-- `/search`(`ROUTES.CLUB_SEARCH`, SC-025 모임 찾기, 스펙 0015): 공개 조회 E48 을 쓴다.
-- `/introduction/[clubId]`(`ROUTES.CLUB_INTRODUCTION(clubId)`, SC-026 모임 소개, 스펙 0015): 세션 마커가 있으면 인증 조회 E50, 없으면 공개 조회 E49 를 쓴다.
+- `/search`(`ROUTES.CLUB_SEARCH`, SC-025 모임 찾기, 스펙 0015 · 0016): 세션이 있으면 인증 조회 E60, 없으면 공개 조회 E48 을 쓴다. E60 이 401 이면 E48 로 바꾼다.
+- `/introduction/[clubId]`(`ROUTES.CLUB_INTRODUCTION(clubId)`, SC-026 모임 소개, 스펙 0015): 세션이 있으면 인증 조회 E50, 없으면 공개 조회 E49 를 쓴다.
+
+위 세 화면은 세션 유무를 `useHasSession(hasSessionMarker)` 로 판정한다. 브라우저 문서에서 로그인, 갱신, 로그아웃을 겪었으면 그 상태를 쓰고, 아직 모르면 서버가 준 세션 마커를 쓴다. 세 화면과 초대 코드 화면은 브라우저의 뒤로 가기 캐시에서 되살아난 문서에서 열리면 문서를 다시 받는다 (`useReloadOnRestore`, ADR 0152).
 
 ## 6. 공유 패키지
 
@@ -168,7 +170,10 @@ pyeolchim-web/
 | `/introduction/[clubId]` | `2417-68947` | SC-026 모임 소개(끝난 모임) · `디자인/SC-026 · 끝난 모임` · 프레임 1920x1119 · 참조 `club-intro-ended.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)`) |
 | `/introduction/[clubId]` | `2417-68486` | SC-026-P01 참여 신청 팝업 · `디자인/SC-026-P01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 팝업은 화면 세로 가운데, 12_design_spec K34 · K161) · 참조 `join-request.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)`, 팝업이 열린 상태로 렌더) |
 | `/introduction/[clubId]` | `2417-68793` | SC-026-A01 신청 취소 알럿 · `디자인/SC-026-A01` · 대조 1920x1068(Figma 프레임의 위쪽을 자름, 알럿은 화면 세로 가운데, 12_design_spec K160) · 참조 `join-request-cancel-alert.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)`, 알럿이 열린 상태로 렌더) |
-| `/clubs/[clubId]/members` | `2491-7057` | SC-015 모임원(참여 신청 영역만) · `디자인/SC-015` · 프레임 1920x1541 · 참조 `club-member-join-request.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_MEMBERS(clubId)` — 이름 판정 `## 0015`. 모임 머리의 관리자 전용 '모임원' 탭 · section-head · 참여 신청 영역만, 모임원 표는 0016, 12_design_spec D13) |
+| `/clubs/[clubId]/members` | `2491-7057` | SC-015 모임원(모임장으로 볼 때) · `디자인/SC-015` · 프레임 1920x1541 · 참조 `club-member.png` (스펙 0015 · 0016, 라우트 확정 `ROUTES.CLUB_MEMBERS(clubId)`. 참여 신청 영역은 0015, 모임원 표 · 더 보기 · 접힌 '내보낸 사람' 은 0016. 모임 탭은 셋만 둔다, 12_design_spec K184) |
+| `/clubs/[clubId]/members` | `2491-7376` | SC-015 내보낸 사람 펼침 · `디자인/SC-015 · 내보낸 사람` · 프레임 1920x1630 · 참조 `club-member-removed.png` (스펙 0016, '내보낸 사람' 묶음을 편 상태로 렌더) |
+| `/clubs/[clubId]/members` | `2491-7703` | SC-015-A01 모임원 내보내기 알럿 · `디자인/SC-015-A01` · 프레임 1920x1541 · 참조 `club-member-remove-alert.png` (스펙 0016, 알럿이 열린 상태를 `--screen-height=1080` 으로 렌더, 알럿은 화면 세로 가운데, 12_design_spec K192) |
+| `/clubs/[clubId]/members` | `2491-7749` | SC-015-A02 모임장 넘기기 알럿 · `디자인/SC-015-A02` · 프레임 1920x1541 · 참조 `club-leader-transfer-alert.png` (스펙 0016, 알럿이 열린 상태를 `--screen-height=1080` 으로 렌더, 12_design_spec K192) |
 | `/clubs/me` | `2417-70408` | SC-027 내 모임 [신청 중] 탭 · `디자인/SC-027 · 신청 중` · 프레임 1920x696 · 참조 `my-clubs-requested.png` (스펙 0015, 라우트 확정 `ROUTES.MY_CLUBS`) |
 | `/clubs/me` | `2440-1612` | SC-027 모임 관리자 카드의 '신청 {n}' 배지 · `디자인/SC-027` 안의 카드 · 참조 `my-clubs.png` 안의 같은 자리 (스펙 0015, 0010 K56 이 미룬 배지) |
 | `/invite/[inviteLinkToken]` | `2533-16582` | SC-002 초대 페이지 승인 대기 · `디자인/SC-002 · 승인 대기` · 프레임 375x812 · 참조 `invite-pending.png` (스펙 0015, 라우트 확정 `ROUTES.INVITE(token)`. 안내 상자 아래 가운데에 [신청 취소] 를 더한다, 12_design_spec D15) |

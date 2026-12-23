@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, type Locator, type Page } from '@playwright/test';
 
 import type { E2eAccount } from './account';
+import { buildHeaders, type ApiResponse } from './backend';
 import { CLUB_INTRODUCTION, loginByApi, type ClubTestAccount, type E2eClubType } from './club';
 import { waitForHydration } from './hydration';
 import type { E2eDayOfWeek } from './meeting';
@@ -51,16 +52,6 @@ export interface E2eJoinRequestItem {
   joinAnswer: string | null;
 }
 
-interface ApiEnvelope<T> {
-  code: string;
-  data: T;
-}
-
-const buildHeaders = (accessToken: string) => ({
-  'X-Requested-With': 'XMLHttpRequest',
-  Authorization: `Bearer ${accessToken}`,
-});
-
 export function toClubTestAccount(account: E2eAccount, apiOrigin: string): ClubTestAccount {
   return { account, apiOrigin };
 }
@@ -76,7 +67,7 @@ export async function readRegionPairByApi(page: Page, apiOrigin: string): Promis
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
   });
   expect(response.status(), '지역 목록 응답').toBe(200);
-  const regionList = ((await response.json()) as ApiEnvelope<{ sidoName: string; sigunguNameList: string[] }[]>).data;
+  const regionList = ((await response.json()) as ApiResponse<{ sidoName: string; sigunguNameList: string[] }[]>).data;
   const sido = regionList.find(({ sigunguNameList }) => sigunguNameList.length >= 2);
   expect(sido, '구 · 군이 둘 이상인 시 · 도가 지역 목록에 있다').toBeDefined();
   const [firstSigunguName, secondSigunguName] = sido!.sigunguNameList;
@@ -120,7 +111,7 @@ export async function registerPublicClubByApi(
     headers: buildHeaders(accessToken),
   });
   expect(response.status(), `공개 모임 만들기 응답 ${await response.text()}`).toBe(200);
-  return ((await response.json()) as ApiEnvelope<{ clubId: number }>).data.clubId;
+  return ((await response.json()) as ApiResponse<{ clubId: number }>).data.clubId;
 }
 
 // 정원을 채우거나 모임원을 두려고 모임을 만들 때 생긴 초대 코드로 바로 참여한다. 승인을 거치지 않는 참여 경로다
@@ -135,7 +126,7 @@ export async function joinClubByInviteCodeByApi(
     headers: buildHeaders(managerToken),
   });
   expect(listed.status(), `초대 코드 목록 응답 ${await listed.text()}`).toBe(200);
-  const { unusedInviteCodeList } = ((await listed.json()) as ApiEnvelope<{ unusedInviteCodeList: { inviteCode: string }[] }>)
+  const { unusedInviteCodeList } = ((await listed.json()) as ApiResponse<{ unusedInviteCodeList: { inviteCode: string }[] }>)
     .data;
   expect(unusedInviteCodeList.length, '모임을 만들 때 생긴 초대 코드가 남아 있다').toBeGreaterThan(0);
 
@@ -171,7 +162,7 @@ export async function readJoinRequestListByApi(
     headers: buildHeaders(accessToken),
   });
   expect(response.status(), `신청 목록 응답 ${await response.text()}`).toBe(200);
-  return ((await response.json()) as ApiEnvelope<{ joinRequestList: E2eJoinRequestItem[] }>).data.joinRequestList;
+  return ((await response.json()) as ApiResponse<{ joinRequestList: E2eJoinRequestItem[] }>).data.joinRequestList;
 }
 
 // 신청이 하나뿐인 모임에서 그 신청을 처리한다. 화면이 아닌 쪽의 처리(다른 관리자, 승인 알림의 표본)를 만든다

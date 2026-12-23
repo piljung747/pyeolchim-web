@@ -19,12 +19,10 @@ const styles = {
   tab: 'relative flex h-10 items-start pt-1 pb-3 text-label-16-medium whitespace-nowrap text-text-secondary outline-none before:absolute before:inset-x-0 before:-inset-y-0.5 focus-visible:ring-2 focus-visible:ring-border-focus aria-[current=page]:text-label-16-bold aria-[current=page]:text-text-primary aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:bottom-0 aria-[current=page]:after:h-0.5 aria-[current=page]:after:bg-border-brand',
 } as const;
 
-export function ClubTabs({ clubId, selectedTab, isManager }: ClubTabsProps) {
-  const visibleTabList = isManager ? CLUB_TAB_LIST : CLUB_TAB_LIST.filter((tab) => tab !== 'members');
-
+export function ClubTabs({ clubId, selectedTab }: ClubTabsProps) {
   return (
     <nav aria-label={CLUB_HOME_TEXT.CLUB_TABS_LABEL} className={styles.list}>
-      {visibleTabList.map((tab) => (
+      {CLUB_TAB_LIST.map((tab) => (
         <Link
           key={tab}
           href={CLUB_TAB_HREF[tab](clubId)}

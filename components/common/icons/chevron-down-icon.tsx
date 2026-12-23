@@ -4,6 +4,7 @@ const CHEVRON_DOWN_ICON_VARIANT = {
   default: { size: 16, path: 'M4 6L8 10L12 6', strokeWidth: '1.33333' },
   select: { size: 16, path: 'M4 6L8 10L12 6', strokeWidth: '1.5' },
   faq: { size: 24, path: 'M5 11L12 17L19 11', strokeWidth: '1.5' },
+  removedMemberSection: { size: 20, path: 'M5 8L10 13L15 8', strokeWidth: '1.6' },
 } as const;
 
 type ChevronDownIconVariant = keyof typeof CHEVRON_DOWN_ICON_VARIANT;

@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { MEETING_UPDATE_TEXT } from '../constants';
 import type { MeetingCancelAlertProps } from '../types';
 
-// 공통 알럿은 화면 높이의 362/1117 지점에 서지만 이 알럿만 세로 가운데에 둔다
+// 공통 알럿은 화면 높이의 362/1117 지점에 서지만 이 알럿은 세로 가운데에 둔다
 const styles = {
   content: 'top-1/2 max-h-[calc(100dvh-48px)] max-w-[calc(100%-32px)] -translate-y-1/2',
   action: 'flex-1',

@@ -21,6 +21,8 @@ export const CLUB_HOME_TEXT = {
   RECENT_RECORD_EMPTY: '아직 남긴 기록이 없어요',
   RECENT_RECORD_EMPTY_GUIDE: '첫 모임이 끝나면 발제와 후기가 여기에 모여요',
   CLUB_MEMBER_TITLE: '모임원',
+  CLUB_MEMBERS_LINK: '모두 보기',
+  CLUB_MEMBERS_LINK_LABEL: '모임원 모두 보기',
   REMAINING_MEMBER_COUNT: (count: number) => `+${count}`,
   MEMBER_AVATAR_LIST_LABEL: (nicknameList: string[], remainingMemberCount: number) =>
     remainingMemberCount > 0 ? `${nicknameList.join(', ')} 외 ${remainingMemberCount}명` : nicknameList.join(', '),

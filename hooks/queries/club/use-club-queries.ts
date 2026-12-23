@@ -32,6 +32,7 @@ import {
   registerClub,
   registerInviteCode,
   searchClubs,
+  searchPublicClubs,
   type ClubSearchRequest,
   type InviteJoinResponse,
   type RegularScheduleNextDtParams,
@@ -117,6 +118,14 @@ export const regionsQueryOptions = () =>
   });
 
 // 900004 는 주소의 질의가 틀린 것이라 다시 물어도 같다
+export const searchPublicClubsQueryOptions = (params: ClubSearchRequest) =>
+  queryOptions({
+    queryKey: queryKeys.club.publicSearch(params),
+    queryFn: () => searchPublicClubs(params),
+    retry: false,
+  });
+
+// 401 은 화면이 공개 찾기로 바꿔 부르므로 재시도하지 않는다
 export const searchClubsQueryOptions = (params: ClubSearchRequest) =>
   queryOptions({
     queryKey: queryKeys.club.search(params),
@@ -174,6 +183,9 @@ export const useInviteLink = (clubId: number) => useQuery(inviteLinkQueryOptions
 export const useInviteCodes = (clubId: number) => useQuery(inviteCodesQueryOptions(clubId));
 
 export const useRegions = () => useQuery(regionsQueryOptions());
+
+export const useSearchPublicClubs = (params: ClubSearchRequest, options: { enabled?: boolean } = {}) =>
+  useQuery({ ...searchPublicClubsQueryOptions(params), enabled: options.enabled ?? true });
 
 export const useSearchClubs = (params: ClubSearchRequest, options: { enabled?: boolean } = {}) =>
   useQuery({ ...searchClubsQueryOptions(params), enabled: options.enabled ?? true });

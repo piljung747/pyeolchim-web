@@ -1,4 +1,4 @@
-import { getAccessToken, getSessionEndCount, markSessionEnded } from './access-token';
+import { clearAccessToken, getAccessToken, getSessionChangeCount, markSessionUnauthorized } from './access-token';
 import { COMMON_ERROR_CODE } from './error-code';
 import type { FieldErrorDetail } from './types';
 
@@ -49,15 +49,19 @@ export function registerSessionHandlers(handlers: SessionHandlers): () => void {
 }
 
 // 동시 401 이 각자 리프레시를 부르면 회전 정책에서 먼저 끝난 하나 말고는 전부 폐기된 리프레시 쿠키로 실패한다
+// 기다리는 사이 로그인하거나 종료했으면 성공해도 false 다 — 다시 보내면 앞 계정의 쓰기가 새 계정의 토큰으로 나간다
 function refreshOnce(handlers: SessionHandlers): Promise<boolean> {
+  const sentSessionChangeCount = getSessionChangeCount();
   refreshPromise ??= handlers
     .refresh()
     .then(
-      () => true,
+      () => getSessionChangeCount() === sentSessionChangeCount,
       (error: unknown) => {
         // 네트워크 실패로는 종료하지 않는다 — 쿠키가 남은 채 로그인으로 보내면 middleware 가 되돌려 보낸다
         if (error instanceof HttpError && error.status === 401) {
-          markSessionEnded();
+          // 앞 세션의 늦은 401 로 새 세션을 끝내지 않는다
+          if (getSessionChangeCount() !== sentSessionChangeCount) return false;
+          clearAccessToken();
           handlers.onSessionEnd();
           return false;
         }
@@ -138,7 +142,7 @@ async function request<T>(
   isRetry = false
 ): Promise<T> {
   const sentToken = getAccessToken();
-  const sentSessionEndCount = getSessionEndCount();
+  const sentSessionChangeCount = getSessionChangeCount();
   const res = await fetch(`${API_BASE_URI}${path}${toQuery(config?.params)}`, {
     method,
     headers: {
@@ -173,13 +177,14 @@ async function request<T>(
   const error = toHttpError(res.status, res.statusText, text);
 
   const handlers = sessionHandlers;
-  const hasSessionEndedSinceSent = getSessionEndCount() !== sentSessionEndCount;
-  if (!isRetry && handlers && !hasSessionEndedSinceSent && isRefreshTrigger(error, config)) {
+  const hasSessionChangedSinceSent = getSessionChangeCount() !== sentSessionChangeCount;
+  if (!isRetry && handlers && !hasSessionChangedSinceSent && isRefreshTrigger(error, config)) {
     const currentToken = getAccessToken();
     // 이 요청이 나간 사이 다른 요청이 이미 갱신했으면 리프레시 없이 새 토큰으로 다시 보낸다
     const refreshed = currentToken !== null && currentToken !== sentToken ? true : await refreshOnce(handlers);
     if (refreshed) return request<T>(method, path, body, config, true);
   }
+  if (isRetry && isRefreshTrigger(error, config)) markSessionUnauthorized(sentSessionChangeCount);
   throw error;
 }
 

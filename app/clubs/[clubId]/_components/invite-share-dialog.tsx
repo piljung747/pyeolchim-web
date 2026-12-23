@@ -44,7 +44,7 @@ const styles = {
   searchListedGuide:
     'flex items-center gap-2 rounded-[10px] bg-bg-brand-subtle px-4 py-3 text-body-14-medium text-text-brand',
   actions: 'flex gap-2',
-  smallButton: 'before:absolute before:inset-x-0 before:-inset-y-1.5',
+  smallButton: 'before:absolute before:inset-x-0 before:-inset-y-1.75',
   footer: 'flex flex-col items-center gap-2 pt-2',
 };
 
@@ -52,7 +52,7 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
   const { showToast } = useToast();
   const inviteLink = useInviteLink(clubId);
   const inviteLinkToken = inviteLink.data?.inviteLinkToken;
-  // 모임 조회 응답에는 모임장 닉네임과 가입 승인 여부가 없어서, 링크를 받은 사람이 보는 초대 정보를 그대로 읽는다
+  // 모임 조회 응답에는 모임장 닉네임과 신청으로 들어와야 하는지가 없어서, 링크를 받은 사람이 보는 초대 정보를 그대로 읽는다
   const clubInvite = usePublicClubInvite(inviteLinkToken ?? '', { enabled: inviteLinkToken !== undefined });
   const inviteCodes = useInviteCodes(clubId);
   const registerInviteCode = useRegisterInviteCode();
@@ -70,12 +70,11 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
 
   if (inviteLinkToken === undefined || !clubInvite.data || !inviteCodes.data) return <KakaoSdkScript />;
 
-  const { clubName, leaderNickname, coverImage, visibility, joinApprovalEnabled } = clubInvite.data;
+  const { clubName, leaderNickname, coverImage, visibility, joinRequestRequired } = clubInvite.data;
   const { unusedInviteCodeCount, maxUnusedInviteCodeCount, unusedInviteCodeList } = inviteCodes.data;
   const inviteLinkUri = `${window.location.origin}${ROUTES.INVITE(inviteLinkToken)}`;
   const latestInviteCode = unusedInviteCodeList[0] ?? null;
   const isUnusedInviteCodeCountExceeded = unusedInviteCodeCount >= maxUnusedInviteCodeCount;
-  const isJoinRequestRequired = visibility === 'PUBLIC' || joinApprovalEnabled;
 
   const copyText = (text: string, message: string) =>
     navigator.clipboard.writeText(text).then(
@@ -141,7 +140,7 @@ export function InviteShareDialog({ clubId, onInviteCodeManageClick, onClose }: 
               </Button>
             </div>
             <p className={styles.guide}>
-              {isJoinRequestRequired
+              {joinRequestRequired
                 ? INVITE_SHARE_DIALOG_TEXT.JOIN_REQUEST_INVITE_LINK_GUIDE
                 : INVITE_SHARE_DIALOG_TEXT.INVITE_LINK_GUIDE}
             </p>

@@ -1,7 +1,9 @@
 import {
   COMMON_ERROR_CODE,
+  getSessionChangeCount,
   HttpError,
   httpClient,
+  markSessionStarted,
   setAccessToken,
   type ApiResponse,
   type RequestConfig,
@@ -36,7 +38,13 @@ import type {
 export * from './constants';
 export * from './schema';
 export type * from './types';
-export { clearAccessToken, registerSessionHandlers } from '@/shared/api';
+export {
+  clearAccessToken,
+  getHasSession,
+  getSessionChangeCount,
+  registerSessionHandlers,
+  subscribeHasSession,
+} from '@/shared/api';
 
 // 이 설정을 쓰는 엔드포인트 자신의 401(로그인 실패 100007, 리프레시 실패)은 리프레시 신호가 아니다. 로그아웃은 Bearer 엔드포인트라 리프레시를 탄다
 const WITHOUT_REFRESH: RequestConfig = { skipRefresh: true };
@@ -84,19 +92,21 @@ export const resetPassword = async (body: PasswordResetRequest): Promise<void> =
 
 export const signup = async (body: SignupRequest): Promise<LoginResponse> => {
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.SIGNUP, body, WITHOUT_REFRESH);
-  setAccessToken(response.data.accessToken);
+  markSessionStarted(response.data.accessToken);
   return response.data;
 };
 
 export const login = async (body: LoginRequest): Promise<LoginResponse> => {
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.LOGIN, body, WITHOUT_REFRESH);
-  setAccessToken(response.data.accessToken);
+  markSessionStarted(response.data.accessToken);
   return response.data;
 };
 
 export const refreshAccessToken = async (): Promise<LoginResponse> => {
+  const sentSessionChangeCount = getSessionChangeCount();
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.REFRESH, undefined, WITHOUT_REFRESH);
-  setAccessToken(response.data.accessToken);
+  // 기다리는 사이 로그인하거나 종료했으면 앞 세션의 토큰이라 심지 않는다
+  if (getSessionChangeCount() === sentSessionChangeCount) setAccessToken(response.data.accessToken);
   return response.data;
 };
 
@@ -133,13 +143,13 @@ export const socialLogin = async ({
     body,
     WITHOUT_REFRESH
   );
-  setAccessToken(response.data.accessToken);
+  markSessionStarted(response.data.accessToken);
   return response.data;
 };
 
 export const socialSignup = async (body: SocialSignupRequest): Promise<LoginResponse> => {
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.SOCIAL_SIGNUP, body, WITHOUT_REFRESH);
-  setAccessToken(response.data.accessToken);
+  markSessionStarted(response.data.accessToken);
   return response.data;
 };
 
