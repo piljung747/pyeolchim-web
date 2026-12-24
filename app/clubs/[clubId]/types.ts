@@ -117,6 +117,18 @@ export interface ClubAlertFrameProps {
   children?: ReactNode;
 }
 
+export type FormCancelAlertProps = Pick<
+  ClubAlertFrameProps,
+  'isOpen' | 'isPending' | 'onClose' | 'onConfirm' | 'onFocusReturn'
+>;
+
+export interface RecordQuoteBoxProps {
+  quoteText: string;
+  quotePageNo: number | null;
+  // 여러 사람의 구절을 모은 화면만 준다
+  nickname?: string;
+}
+
 export interface ClubLeaveAlertProps {
   clubId: number;
   isOpen: boolean;
@@ -136,7 +148,7 @@ export interface ClubFrameProps {
   photoSelectable?: boolean;
   // 회차 만들기·수정과 모임 설정 화면이 준다. 모임 관리자가 아니면 본문 대신 권한 없음 화면을 그린다
   isClubManagerRequired?: boolean;
-  // 회차 상세가 준다. 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 상세가 자기 상단 바를 그린다
+  // 회차 상세와 회차 노트가 준다. 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 화면이 자기 상단 바를 그린다
   isClubHeaderMobileHidden?: boolean;
   // 기록 쓰기·고치기·상세가 준다. 모든 폭에서 모임 머리·탭 줄을 빼고 콘텐츠 열을 840 으로 좁힌다. 768 미만은 화면이 자기 상단 바와 여백을 그린다
   isClubHeaderHidden?: boolean;

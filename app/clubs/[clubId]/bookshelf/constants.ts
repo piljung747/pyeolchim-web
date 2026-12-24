@@ -20,6 +20,8 @@ export const BOOKSHELF_TEXT = {
   RECORD_EMPTY: '-',
   INFO_SEPARATOR: ' · ',
   LINK_LABEL_SEPARATOR: ', ',
+  MEETING_NOTE_LINK: '회차 노트 보기 ›',
+  MEETING_NOTE_LINK_LABEL: '회차 노트 보기',
   EMPTY: '첫 회차가 끝나면 여기에 책이 꽂혀요',
   SEARCH_EMPTY: (query: string) => `"${query}"로 찾은 책이 없어요`,
 } as const;

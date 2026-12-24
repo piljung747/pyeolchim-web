@@ -13,6 +13,7 @@ export const RECORD_QUESTION_TEXT_MAX_LENGTH = 200;
 export const MAX_RECORD_QUESTION_COUNT = 10;
 export const RECORD_ANSWER_TEXT_MAX_LENGTH = 2000;
 export const RECORD_COMMENT_TEXT_MAX_LENGTH = 500;
+export const NOTE_SUMMARY_TEXT_MAX_LENGTH = 1000;
 
 const QUOTE_PAGE_NO_PATTERN = new RegExp(`^([1-9]\\d{0,${QUOTE_PAGE_NO_MAX_LENGTH - 1}})?$`);
 
@@ -66,3 +67,8 @@ export type RecordFormValues = z.input<ReturnType<typeof getRecordSchema>>;
 export const recordAnswerSchema = getRequiredTextSchema(RECORD_ANSWER_TEXT_MAX_LENGTH);
 
 export const recordCommentSchema = getRequiredTextSchema(RECORD_COMMENT_TEXT_MAX_LENGTH);
+
+// 빈 글은 정리를 지우는 요청이라 막지 않는다
+export const noteSummarySchema = z.object({ summaryText: getTextSchema(NOTE_SUMMARY_TEXT_MAX_LENGTH) });
+
+export type NoteSummaryFormValues = z.input<typeof noteSummarySchema>;

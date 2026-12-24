@@ -147,6 +147,7 @@ export const useApproveJoinRequest = (clubId: number) => {
         queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingRoot() }),
         // 나갔던 발제자가 다시 들어오면 발제를 쓸 수 있는 사람이 바뀐다
         queryClient.invalidateQueries({ queryKey: queryKeys.record.listRoot(clubId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.record.meetingNoteRoot(clubId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
         // 투표의 모임원 수가 는다. 사진첩은 모임원이 바뀌는 자리마다 투표와 함께 다시 받는다
         invalidateQueryKeyList([queryKeys.vote.clubRoot(clubId), queryKeys.photo.clubRoot(clubId)]),

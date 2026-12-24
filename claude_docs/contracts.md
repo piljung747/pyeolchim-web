@@ -132,6 +132,8 @@
 | `/v1/clubs/{clubId}/photos/{photoId}/hidden` | pyeolchim-server `club-service` | 실패 `code` 900004·200014·900005·200062 (성공 `data` 는 `null`) | PUT(E112, 숨기기와 다시 보이기). 본문 `hidden`. 모임 관리자. 스펙 0022. 확정 계약 문서 기준, 실측 전 |
 | `/v1/files/photos/{fileId}` | pyeolchim-server `file-service` | 파일 바이트(봉투 아님), 응답 헤더 `Content-Disposition`(원본만), 실패 봉투 `code` 300004 | GET(E113, 보기용과 원본). `Authorization` 을 실어 받고 `<img src>` 에 넣지 않는다. `Content-Disposition` 은 게이트웨이 CORS 가 노출해야 읽힌다. 스펙 0022. 확정 계약 문서 기준, 실측 전 |
 | `/v1/files/photos/{fileId}/thumbnail` | pyeolchim-server `file-service` | 파일 바이트(봉투 아님), 실패 봉투 `code` 300004 | GET(E114, 작은 사진). 보기용의 파일 ID 로 부른다. 스펙 0022. 확정 계약 문서 기준, 실측 전 |
+| `/v1/clubs/{clubId}/meetings/{meetingId}/note` | pyeolchim-server `club-service` | `data.meetingId`·`meetingNo`·`startDtm`·`bookTitle`·`bookAuthor`(null 가능)·`bookCoverUri`(null 가능)·`attendeeCount`·`noteSummaryWritable`·`photoCount`·`recordRegisterAvailability`, `data.noteSummary`(null 가능)의 `summaryText`·`nickname`(null 가능)·`saveDtm`, `data.presentation`(null 가능)의 `recordId`·`nickname`(null 가능)·`questionList[]` 의 `questionId`·`questionNo`·`questionText`·`answerCount`·`answerList[]`(`answerId`·`accountId`·`nickname`(null 가능)·`answerText`·`answerDtm`), `data.reflectionList[]` 의 `recordId`·`nickname`(null 가능)·`recordDtm`·`previewRecordText`, `data.quoteList[]` 의 `recordId`·`quoteText`·`quotePageNo`(null 가능)·`nickname`(null 가능), `data.photoList[]` 의 `photoId`·`previewFileId`·`nickname`(null 가능)·`uploadDtm`·`hidden`, 실패 `code` 200014·200015 | GET(E115). 노트 화면. 모임원. `/contract-check` 대상. `bookCoverUri` 는 E33 과 같은 간접 소비다. 스펙 0023. 2026-12-25 실측 |
+| `/v1/clubs/{clubId}/meetings/{meetingId}/note/summary` | pyeolchim-server `club-service` | 실패 `code` 900004·200014·900005·200015·200039 (성공 `data` 는 `null`) | PUT(E116). 노트 화면. 모임 관리자. 본문 `summaryText`(빈 문자열이면 정리를 지운다). 결과를 모르면 다시 내지 않고 E115 를 다시 받아 확인한다. 스펙 0023. 2026-12-25 실측 |
 
 슬라이스 0006 근거는 페어 백엔드의 스펙 `0006-email-signup-login` 이다. 현재 코드는 `accessExpiresInSeconds` 를 아직 읽지 않지만 e2e 가 읽을 예정이라 표에 둔다. 소셜 로그인 세 행의 근거는 슬라이스 0007 이다. 비밀번호 재설정 세 행의 근거는 슬라이스 0008(페어 백엔드 스펙 `0008-password-reset`, BE ADR 0111·0112)이다. 모임 만들기 일곱 행의 근거는 슬라이스 0009(페어 백엔드 스펙 `0009-club-create`)이다. 초대 링크·코드·내 모임 열 행과 `/v1/clubs/{clubId}` 의 `data.myMemberRole` 의 근거는 슬라이스 0010(페어 백엔드 스펙 `0010-invite-link-code-my-clubs`)이다. 이 열 행은 확정 계약 문서 기준이고 실서버 실측 전이다.
 
@@ -162,6 +164,8 @@
 투표 여섯 행(E100~E107 의 여덟 엔드포인트를 경로로 묶었다)의 근거는 슬라이스 0021(페어 백엔드 스펙 `0021-club-vote`)이다. 모임 홈(E42) · 알림(E44) 행의 0021 추가분도 같다. 이 행들과 추가분은 확정 계약 문서 기준이고 실서버 실측 전이다.
 
 사진 여섯 행(E108~E114 의 일곱 엔드포인트를 경로로 묶었다)의 근거는 슬라이스 0022(페어 백엔드 스펙 `0022-photo-album`)이다. 파일 올리기(E19) · 회차 상세(E34) · 모임 홈(E42) · 알림(E44) · 모임 설정(E67) 행의 0022 추가분도 같다. 이 행들과 추가분은 확정 계약 문서 기준이고 실서버 실측 전이다.
+
+회차 노트 두 행(E115·E116)의 근거는 슬라이스 0023(페어 백엔드 스펙 `0023-meeting-note`)이다. 이 행들은 2026-12-25 에 실서버 응답과 대조했다(보조 대조 45건, 어긋남 0건).
 
 `fe-check` 는 이 표 행의 **첫 칸(엔드포인트)** 만 소비 계약으로 센다. 비고·표 밖 각주의 경로와 취소선(`~~…~~`)으로 남긴 삭제 행은 세지 않는다.
 

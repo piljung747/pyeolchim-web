@@ -62,6 +62,7 @@ const getLeaderTransferQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.introduction(clubId),
   // 발제자가 모임원이 아니면 모임 관리자가 발제를 쓰므로 역할과 모임원이 바뀌면 쓸 수 있는 종류도 바뀐다
   queryKeys.record.listRoot(clubId),
+  queryKeys.record.meetingNoteRoot(clubId),
   queryKeys.club.announcements(clubId),
   queryKeys.vote.clubRoot(clubId),
   queryKeys.photo.clubRoot(clubId),

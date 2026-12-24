@@ -48,7 +48,7 @@ const styles = {
   mobileBody: 'flex flex-1 flex-col gap-6 px-5 pt-2 pb-6',
   mobileBodyCancelled: 'pt-6',
   onlineUri: 'block truncate',
-  reflectionRegister: 'w-full',
+  recordActions: 'grid auto-cols-fr grid-flow-col gap-2',
   join: 'before:absolute before:inset-x-0 before:-inset-y-1.5',
 } as const;
 
@@ -97,6 +97,9 @@ export function MeetingView({
   const reflectionRegisterHref = records?.availableRecordTypeList.includes('REFLECTION')
     ? ROUTES.RECORD_REGISTER(clubId, meeting.meetingId, 'REFLECTION')
     : null;
+  // isStarted 는 끝난 모임의 시작하지 않은 회차에도 참이라 쓰지 않는다
+  const meetingNoteHref =
+    meetingStat === 'RECORD_OPEN' || meetingStat === 'PAST' ? ROUTES.MEETING_NOTE(clubId, meeting.meetingId) : null;
   // 끝난 모임과 후기를 받는 회차는 시작 전이 아니다. 회차 조회가 더 낡아 시작 전으로 남았어도 응답 버튼을 그리지 않는다
   const isRsvpAvailable = !isClubClosed && reflectionRegisterHref === null;
   const isRsvpOpen = isRsvpAvailable && meetingStat === 'RSVP_OPEN';
@@ -186,6 +189,7 @@ export function MeetingView({
             rsvpMessage={rsvpMessage}
             attendeeCountText={`${MEETING_TEXT.ATTENDEE_COUNT(attendeeCount, maxAttendeeCount)}${waitingCountText}`}
             reflectionRegisterHref={reflectionRegisterHref}
+            meetingNoteHref={meetingNoteHref}
             meetingUpdateHref={meetingUpdateHref}
             onKakaoShare={kakaoShareHandler}
             className={styles.webPanel}
@@ -233,11 +237,20 @@ export function MeetingView({
           {isPhotoBoxVisible && <MeetingPhotoBox {...photoBoxProps} />}
         </div>
         {isBeforeStart && <RsvpBottomBar rsvpMessage={rsvpClosedMessage} {...myRsvpProps} />}
-        {reflectionRegisterHref !== null && (
+        {(meetingNoteHref !== null || reflectionRegisterHref !== null) && (
           <MeetingBottomBar>
-            <Button asChild size="lg" className={styles.reflectionRegister}>
-              <Link href={reflectionRegisterHref}>{MEETING_TEXT.REFLECTION_REGISTER}</Link>
-            </Button>
+            <div className={styles.recordActions}>
+              {meetingNoteHref !== null && (
+                <Button asChild variant="secondary" size="lg">
+                  <Link href={meetingNoteHref}>{MEETING_TEXT.MEETING_NOTE_LINK}</Link>
+                </Button>
+              )}
+              {reflectionRegisterHref !== null && (
+                <Button asChild size="lg">
+                  <Link href={reflectionRegisterHref}>{MEETING_TEXT.REFLECTION_REGISTER}</Link>
+                </Button>
+              )}
+            </div>
           </MeetingBottomBar>
         )}
       </div>

@@ -58,7 +58,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             }}
           />
         )}
-        <ToastPrimitive.Viewport className={styles.viewport} />
+        <ToastPrimitive.Viewport data-toast-viewport="" className={styles.viewport} />
       </ToastPrimitive.Provider>
     </ToastContext.Provider>
   );

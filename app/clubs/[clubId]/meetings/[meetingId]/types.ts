@@ -195,6 +195,8 @@ export interface MeetingSidePanelProps {
   attendeeCountText: string;
   // 후기를 쓸 수 없으면 null 이다
   reflectionRegisterHref: string | null;
+  // 시작한 회차가 아니면 null 이다
+  meetingNoteHref: string | null;
   // 아래 둘은 모임 관리자에게만 준다. 시작한 회차에는 수정 주소가 없다
   meetingUpdateHref: string | null;
   onKakaoShare?: () => void;

@@ -48,10 +48,3 @@ export const ANNOUNCEMENT_DELETE_ALERT_TEXT = {
   TITLE: '이 공지를 지울까요?',
   CONFIRM: '지우기',
 } as const;
-
-export const ANNOUNCEMENT_FORM_CANCEL_ALERT_TEXT = {
-  TITLE: '작성 중인 내용이 저장되지 않아요.',
-  DESCRIPTION: '나갈까요?',
-  CANCEL: '계속 쓰기',
-  CONFIRM: '나가기',
-} as const;

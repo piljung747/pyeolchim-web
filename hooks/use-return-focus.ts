@@ -1,9 +1,10 @@
 import { useEffect, useEffectEvent, useRef, type MouseEvent } from 'react';
 
-// 포커스를 가진 버튼이 비활성이 되면 브라우저가 다음 프레임에 포커스를 body 로 보내므로 그 전후를 모두 잃은 것으로 본다
+// 포커스를 가진 버튼이 비활성이 되면 브라우저가 다음 프레임에 body 로, 포커스를 가진 토스트가 닫히면 Radix 가 토스트 목록으로 보내므로 그 전후를 모두 잃은 것으로 본다
 export const isFocusLost = (): boolean => {
   const { activeElement } = document;
-  return activeElement === null || activeElement === document.body || activeElement.matches(':disabled');
+  if (activeElement === null || activeElement === document.body) return true;
+  return activeElement.matches(':disabled, [data-toast-viewport]');
 };
 
 // 저장하는 동안 비활성이 된 버튼은 포커스를 잃는다. 끝나면 누른 버튼으로 되돌리고, 그 버튼을 쓸 수 없으면 focusFallback 에 맡긴다

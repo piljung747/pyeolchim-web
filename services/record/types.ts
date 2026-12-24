@@ -117,3 +117,80 @@ export interface RecordCommentRegisterRequest {
 export interface RecordCommentRegisterResponse {
   commentId: number;
 }
+
+export interface MeetingNoteSummaryResponse {
+  summaryText: string;
+  // 마지막에 저장한 사람과 일시다
+  nickname: string | null;
+  saveDtm: string;
+}
+
+export interface MeetingNoteAnswerResponse {
+  answerId: number;
+  accountId: number;
+  nickname: string | null;
+  answerText: string;
+  answerDtm: string;
+}
+
+export interface MeetingNoteQuestionResponse {
+  questionId: number;
+  questionNo: number;
+  questionText: string;
+  // 답 전체의 수다. answerList 에는 먼저 달린 2개까지만 온다
+  answerCount: number;
+  answerList: MeetingNoteAnswerResponse[];
+}
+
+export interface MeetingNotePresentationResponse {
+  recordId: number;
+  nickname: string | null;
+  questionList: MeetingNoteQuestionResponse[];
+}
+
+export interface MeetingNoteReflectionResponse {
+  recordId: number;
+  nickname: string | null;
+  recordDtm: string;
+  previewRecordText: string;
+}
+
+export interface MeetingNoteQuoteResponse {
+  recordId: number;
+  quoteText: string;
+  quotePageNo: number | null;
+  nickname: string | null;
+}
+
+export interface MeetingNotePhotoResponse {
+  photoId: number;
+  previewFileId: string;
+  nickname: string | null;
+  uploadDtm: string;
+  hidden: boolean;
+}
+
+export interface MeetingNoteResponse {
+  meetingId: number;
+  meetingNo: number;
+  startDtm: string;
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookCoverUri: string | null;
+  attendeeCount: number;
+  noteSummary: MeetingNoteSummaryResponse | null;
+  // 끝난 모임이 아니면 기록이 없는 회차에서도 모임 관리자에게는 true 다
+  noteSummaryWritable: boolean;
+  presentation: MeetingNotePresentationResponse | null;
+  reflectionList: MeetingNoteReflectionResponse[];
+  quoteList: MeetingNoteQuoteResponse[];
+  // 볼 수 있는 사진 전체의 수다. photoList 에는 앞의 4장까지만 온다
+  photoCount: number;
+  photoList: MeetingNotePhotoResponse[];
+  recordRegisterAvailability: RecordRegisterAvailability;
+}
+
+export interface MeetingNoteSummaryUpdateRequest {
+  // 빈 문자열이면 정리를 지운다
+  summaryText: string;
+}

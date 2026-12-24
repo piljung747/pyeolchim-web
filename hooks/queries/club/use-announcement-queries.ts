@@ -4,6 +4,8 @@ import {
   useMutation,
   useQueryClient,
   type InfiniteData,
+  type MutationKey,
+  type QueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
 
@@ -59,22 +61,23 @@ export const useIsAnnouncementsInvalidated = (clubId: number) => {
   return (): boolean => queryClient.getQueryState(queryKeys.club.announcements(clubId))?.isInvalidated ?? false;
 };
 
+export const waitForMutation = (queryClient: QueryClient, mutationKey: MutationKey): Promise<void> =>
+  new Promise((resolve) => {
+    const isMutating = (): boolean => queryClient.isMutating({ mutationKey }) > 0;
+    if (!isMutating()) return resolve();
+    const unsubscribe = queryClient.getMutationCache().subscribe(() => {
+      if (isMutating()) return;
+      unsubscribe();
+      resolve();
+    });
+  });
+
 // 저장 중에 떠났다 돌아온 화면은 앞 화면의 변경을 모르므로, 진행 중인 변경을 캐시에서 찾는다
 export const useAnnouncementChange = (clubId: number) => {
   const queryClient = useQueryClient();
   const mutationKey = queryKeys.club.announcements(clubId);
   const isAnnouncementChanging = (): boolean => queryClient.isMutating({ mutationKey }) > 0;
-
-  const waitForAnnouncementChange = (): Promise<void> =>
-    new Promise((resolve) => {
-      if (!isAnnouncementChanging()) return resolve();
-      const unsubscribe = queryClient.getMutationCache().subscribe(() => {
-        if (isAnnouncementChanging()) return;
-        unsubscribe();
-        resolve();
-      });
-    });
-
+  const waitForAnnouncementChange = (): Promise<void> => waitForMutation(queryClient, mutationKey);
   return { isAnnouncementChanging, waitForAnnouncementChange };
 };
 

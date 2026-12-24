@@ -36,7 +36,7 @@ const API_PATH = {
 const ROUTE = {
   CLUB_HOME: (clubId: number) => `/clubs/${clubId}`,
   BOOKSHELF: (clubId: number) => `/clubs/${clubId}/bookshelf`,
-  MEETING: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}`,
+  MEETING_NOTE: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}/note`,
 } as const;
 
 const TEXT = {
@@ -46,6 +46,7 @@ const TEXT = {
   LIST_VIEW: '목록',
   MEETING_HEAD: '회차',
   MEETING_NO: (meetingNo: number) => `${meetingNo}회차`,
+  MEETING_NOTE_TITLE: (meetingNo: number) => `${meetingNo}회차 노트`,
   RECORD_COUNT: (count: number) => `기록 ${count}`,
   RECORD_EMPTY: '-',
   EMPTY: '첫 회차가 끝나면 여기에 책이 꽂혀요',
@@ -150,7 +151,7 @@ const searchField = (page: Page): Locator => mainOf(page).getByPlaceholder(TEXT.
 
 const viewType = (page: Page, name: string): Locator => mainOf(page).getByRole('radio', { name, exact: true });
 
-// 표지 보기의 카드와 목록 보기의 줄은 모두 회차 상세로 가는 링크다. 모임 탭의 회차는 뒤에 회차 ID 가 없어 걸리지 않는다
+// 표지 보기의 카드와 목록 보기의 줄은 모두 회차 노트로 가는 링크다. 모임 탭의 회차는 뒤에 회차 ID 가 없어 걸리지 않는다
 const bookLinks = (page: Page): Locator =>
   mainOf(page).locator(`a[href^="/clubs/${preparation.clubId}/meetings/"]`).filter({ visible: true });
 
@@ -232,8 +233,8 @@ test('책장에 지난 회차 책이 보인다', async ({ page, openOtherPage },
   await loginAs(page, member);
   await openBookshelf(page);
   // 시작 시각이 같으면 나중에 만든 회차가 먼저다
-  await expect(bookLinks(page).nth(0)).toHaveAttribute('href', ROUTE.MEETING(clubId, unrecordedMeeting.meetingId));
-  await expect(bookLinks(page).nth(1)).toHaveAttribute('href', ROUTE.MEETING(clubId, recordedMeeting.meetingId));
+  await expect(bookLinks(page).nth(0)).toHaveAttribute('href', ROUTE.MEETING_NOTE(clubId, unrecordedMeeting.meetingId));
+  await expect(bookLinks(page).nth(1)).toHaveAttribute('href', ROUTE.MEETING_NOTE(clubId, recordedMeeting.meetingId));
   for (const [card, { bookTitle, meetingNo }] of [
     [recorded, RECORDED_BOOK],
     [unrecorded, UNRECORDED_BOOK],
@@ -265,8 +266,11 @@ test('책장에 지난 회차 책이 보인다', async ({ page, openOtherPage },
     await openBookshelf(page);
     await viewType(page, viewTypeName).click();
     await bookLink(page, book).click();
-    await expect(page).toHaveURL((url) => url.pathname === ROUTE.MEETING(clubId, meetingId));
-    await expect(mainOf(page).getByRole('heading', { name: book.bookTitle, level: 2, exact: true })).toBeVisible();
+    await expect(page).toHaveURL((url) => url.pathname === ROUTE.MEETING_NOTE(clubId, meetingId));
+    await expect(
+      mainOf(page).getByRole('heading', { name: TEXT.MEETING_NOTE_TITLE(book.meetingNo), exact: true })
+    ).toBeVisible();
+    await expect(visibleText(mainOf(page), `${book.bookTitle} · ${book.bookAuthor}`)).toBeVisible();
   }
 });
 

@@ -11,6 +11,8 @@ import {
   type RecordFieldErrorMessages,
 } from './constants';
 import type {
+  MeetingNoteResponse,
+  MeetingNoteSummaryUpdateRequest,
   RecordAnswerRegisterResponse,
   RecordAnswerRequest,
   RecordCommentListResponse,
@@ -106,6 +108,19 @@ export const registerRecordComment = async (
 
 export const deleteRecordComment = async (clubId: number, recordId: number, commentId: number): Promise<void> => {
   await httpClient.delete<ApiResponse<null>>(RECORD_API.RECORD_COMMENT(clubId, recordId, commentId));
+};
+
+export const getMeetingNote = async (clubId: number, meetingId: number): Promise<MeetingNoteResponse> => {
+  const response = await httpClient.get<ApiResponse<MeetingNoteResponse>>(RECORD_API.MEETING_NOTE(clubId, meetingId));
+  return response.data;
+};
+
+export const updateMeetingNoteSummary = async (
+  clubId: number,
+  meetingId: number,
+  body: MeetingNoteSummaryUpdateRequest
+): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(RECORD_API.MEETING_NOTE_SUMMARY(clubId, meetingId), body);
 };
 
 export const isRecordType = (value: unknown): value is RecordType =>

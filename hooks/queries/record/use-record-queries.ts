@@ -5,6 +5,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient, type QueryKey } fr
 import {
   isClubClosedError,
   isClubMemberRequiredError,
+  isForbiddenError,
   isMeetingNotFoundError,
   isUnknownResultError,
 } from '@/services/club';
@@ -12,6 +13,7 @@ import {
   deleteRecord,
   deleteRecordAnswer,
   deleteRecordComment,
+  getMeetingNote,
   getRecord,
   getRecordComments,
   getRecords,
@@ -22,8 +24,11 @@ import {
   registerRecord,
   registerRecordAnswer,
   registerRecordComment,
+  updateMeetingNoteSummary,
   updateRecord,
   updateRecordAnswer,
+  type MeetingNoteResponse,
+  type MeetingNoteSummaryUpdateRequest,
   type RecordAnswerRequest,
   type RecordCommentRegisterRequest,
   type RecordRegisterRequest,
@@ -32,7 +37,8 @@ import {
 } from '@/services/record';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
-import { useInvalidateQueryKeyList } from '../club/use-club-member-queries';
+import { waitForMutation } from '../club/use-announcement-queries';
+import { getMyMemberRoleQueryKeyList, useInvalidateQueryKeyList } from '../club/use-club-member-queries';
 import type { RefetchOptions } from '../club/use-club-queries';
 import { removeQueriesOnScreenLeave } from '../club/use-club-setting-queries';
 
@@ -58,6 +64,14 @@ export const recordCommentsQueryOptions = (clubId: number, recordId: number) =>
     retry: false,
   });
 
+// 노트 조회의 4xx(200014·200015)도 다시 물어도 같다
+export const meetingNoteQueryOptions = (clubId: number, meetingId: number) =>
+  queryOptions({
+    queryKey: queryKeys.record.meetingNote(clubId, meetingId),
+    queryFn: () => getMeetingNote(clubId, meetingId),
+    retry: false,
+  });
+
 // 재조회 주기는 회차 상세만 준다. 쓰기 화면은 폼을 연 때의 종류를 지키므로 주기를 받으면 의미 없는 요청만 는다
 export const useRecords = (clubId: number, meetingId: number, options: RefetchOptions = {}) =>
   useQuery({ ...recordsQueryOptions(clubId, meetingId), refetchInterval: options.refetchInterval });
@@ -67,9 +81,43 @@ export const useRecord = (clubId: number, recordId: number) => useQuery(recordQu
 export const useRecordComments = (clubId: number, recordId: number) =>
   useQuery(recordCommentsQueryOptions(clubId, recordId));
 
-const getRecordChangeQueryKeyList = (clubId: number): QueryKey[] => [
+export const useMeetingNote = (clubId: number, meetingId: number) =>
+  useQuery(meetingNoteQueryOptions(clubId, meetingId));
+
+// 낡음 표시와 떠난 화면이 보낸 저장은 조회 결과에 없어 부르는 때의 캐시에서 읽는다
+export const useIsMeetingNoteOutdated = (clubId: number, meetingId: number) => {
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.record.meetingNote(clubId, meetingId);
+  return (): boolean => {
+    const noteState = queryClient.getQueryState(queryKey);
+    const isRefetchRequired = noteState?.fetchStatus !== 'idle' || noteState.isInvalidated;
+    return isRefetchRequired || queryClient.isMutating({ mutationKey: queryKey }) > 0;
+  };
+};
+
+// 저장보다 먼저 떠난 조회의 응답을 받지 않게, 진행 중인 저장은 기다리고 돌던 조회는 끊는다
+export const useRefetchMeetingNote = (clubId: number, meetingId: number) => {
+  const queryClient = useQueryClient();
+  const queryKey = queryKeys.record.meetingNote(clubId, meetingId);
+  return async (): Promise<MeetingNoteResponse> => {
+    await waitForMutation(queryClient, queryKey);
+    await queryClient.cancelQueries({ queryKey });
+    return queryClient.fetchQuery({
+      ...meetingNoteQueryOptions(clubId, meetingId),
+      staleTime: 0,
+      networkMode: 'always',
+    });
+  };
+};
+
+const getRecordCommentChangeQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.record.listRoot(clubId),
   queryKeys.club.clubHome(clubId),
+];
+
+const getRecordChangeQueryKeyList = (clubId: number): QueryKey[] => [
+  ...getRecordCommentChangeQueryKeyList(clubId),
+  queryKeys.record.meetingNoteRoot(clubId),
 ];
 
 // 화면의 조회가 바뀌면 누른 자리가 사라져 mutate 에 준 실패 콜백이 불리지 않을 수 있으므로 다시 받기를 기다리지 않는다
@@ -127,6 +175,7 @@ export const useRegisterRecord = (clubId: number, meetingId: number) => {
         queryKeys.club.clubHome(clubId),
         queryKeys.club.meetingsRoot(clubId),
         queryKeys.club.bookshelfRoot(clubId),
+        queryKeys.record.meetingNote(clubId, meetingId),
       ]);
       // 올리는 중에 떠났으면 먼저 열린 회차 상세가 옛 목록을 보고 있을 수 있다
       if (isScreenLeftRef.current) {
@@ -230,7 +279,7 @@ export const useUpdateRecordAnswer = (clubId: number, recordId: number) => {
   return useMutation({
     mutationFn: ({ answerId, ...body }: RecordAnswerRequest & { answerId: number }) =>
       updateRecordAnswer(clubId, recordId, answerId, body),
-    onSuccess: () => invalidateQueryKeyList([queryKey]),
+    onSuccess: () => invalidateQueryKeyList([queryKey, queryKeys.record.meetingNoteRoot(clubId)], [queryKey]),
     onError: (error) => {
       if (isRecordAnswerNotFoundError(error)) return void invalidateQueryKeyList([queryKey]);
       refetchOnRecordRejected(error);
@@ -257,7 +306,7 @@ export const useRegisterRecordComment = (clubId: number, recordId: number) => {
   const { queryKey } = recordCommentsQueryOptions(clubId, recordId);
   return useMutation({
     mutationFn: (body: RecordCommentRegisterRequest) => registerRecordComment(clubId, recordId, body),
-    onSuccess: () => invalidateQueryKeyList([queryKey, ...getRecordChangeQueryKeyList(clubId)], [queryKey]),
+    onSuccess: () => invalidateQueryKeyList([queryKey, ...getRecordCommentChangeQueryKeyList(clubId)], [queryKey]),
     onError: refetchOnRecordRejected,
   });
 };
@@ -269,7 +318,40 @@ export const useDeleteRecordComment = (clubId: number, recordId: number) => {
   return useMutation({
     mutationFn: (commentId: number) =>
       deleteOnce(() => deleteRecordComment(clubId, recordId, commentId), isRecordCommentNotFoundError),
-    onSuccess: () => invalidateQueryKeyList([queryKey, ...getRecordChangeQueryKeyList(clubId)], [queryKey]),
+    onSuccess: () => invalidateQueryKeyList([queryKey, ...getRecordCommentChangeQueryKeyList(clubId)], [queryKey]),
     onError: refetchOnRecordRejected,
+  });
+};
+
+// onSaved 는 서버가 저장한 때, mutate 의 onSuccess 는 노트까지 다시 받은 때에 불린다
+export const useUpdateMeetingNoteSummary = (
+  clubId: number,
+  meetingId: number,
+  { onSaved }: { onSaved: () => void }
+) => {
+  const queryClient = useQueryClient();
+  const invalidateQueryKeyList = useInvalidateQueryKeyList();
+  const { queryKey } = meetingNoteQueryOptions(clubId, meetingId);
+  const refetchOnRecordRejected = useRefetchOnRecordRejected(clubId, queryKey);
+  return useMutation({
+    mutationKey: queryKey,
+    // 오프라인에서 연결을 기다리면 입력칸이 잠긴 채 남으므로 바로 보내 결과 모름으로 끝낸다
+    networkMode: 'always',
+    mutationFn: (body: MeetingNoteSummaryUpdateRequest) => updateMeetingNoteSummary(clubId, meetingId, body),
+    onSuccess: () => {
+      onSaved();
+      return invalidateQueryKeyList([queryKey]);
+    },
+    onError: (error) => {
+      if (isForbiddenError(error)) {
+        return void invalidateQueryKeyList([...getMyMemberRoleQueryKeyList(clubId), queryKey]);
+      }
+      if (!isUnknownResultError(error)) return refetchOnRecordRejected(error);
+      // 이미 돌던 조회는 저장 전의 글을 받아 와 낡음 표시를 지울 수 있어 먼저 끊는다
+      void queryClient.cancelQueries({ queryKey });
+      refetchOnRecordRejected(error);
+      // 처음 받던 조회는 끊기면 저절로 다시 나가지 않아 화면이 불러오는 중에 멈춘다
+      void queryClient.refetchQueries({ queryKey, type: 'active', predicate: ({ state }) => state.data === undefined });
+    },
   });
 };

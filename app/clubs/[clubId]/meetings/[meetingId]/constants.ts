@@ -40,6 +40,7 @@ export const MEETING_TEXT = {
   PHOTOS_LINK: '사진 보기',
   REFLECTION_GUIDE: '모임이 끝났어요. 후기를 남겨 보세요',
   REFLECTION_REGISTER: '후기 쓰기',
+  MEETING_NOTE_LINK: '회차 노트 보기',
   REMINDER_SEND: '리마인드 보내기',
   REMINDER_SENT: (reminderTargetCount: number) => `${reminderTargetCount}명에게 알림을 보냈어요`,
   REMINDER_ALREADY_SENT: '내일 다시 보낼 수 있어요',
