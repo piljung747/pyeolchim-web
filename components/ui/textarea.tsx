@@ -19,4 +19,32 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   )
 }
 
-export { Textarea }
+// 글자 수가 칸 안에 있어서 상자를 바깥 div 로 옮기고, 상태 모양은 안의 textarea 상태를 has-[] 로 읽어 Textarea 와 같게 그린다
+function TextareaWithLength({
+  className,
+  lengthText,
+  ...props
+}: Omit<React.ComponentProps<"textarea">, "maxLength"> & { lengthText: string }) {
+  return (
+    <div
+      data-slot="textarea"
+      className={cn(
+        "flex h-40 w-full min-w-0 flex-col rounded-md border border-border-default bg-bg-page",
+        "has-[textarea:focus-visible]:border-border-focus has-[textarea:focus-visible]:ring-1 has-[textarea:focus-visible]:ring-border-focus has-[textarea:focus-visible]:ring-inset",
+        "has-[textarea[aria-invalid=true]]:border-text-danger",
+        "has-[textarea:disabled]:cursor-not-allowed has-[textarea:disabled]:bg-bg-sunken",
+        className
+      )}
+    >
+      <textarea
+        className="peer min-h-0 w-full flex-1 resize-none bg-transparent px-4 pt-3.5 text-body-15-regular text-text-primary outline-none placeholder:text-text-tertiary disabled:cursor-not-allowed disabled:text-text-disabled disabled:placeholder:text-text-disabled"
+        {...props}
+      />
+      <span className="self-end px-4 pb-3.5 text-label-13-regular text-text-tertiary peer-disabled:text-text-disabled">
+        {lengthText}
+      </span>
+    </div>
+  )
+}
+
+export { Textarea, TextareaWithLength }

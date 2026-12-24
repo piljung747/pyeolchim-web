@@ -64,6 +64,16 @@ export const queryKeys = {
     myJoinRequests: () => [...queryKeys.club.all, 'me', 'joinRequests'] as const,
     recommendedClubs: () => [...queryKeys.club.all, 'recommended'] as const,
   },
+  record: {
+    all: ['record'] as const,
+    // 모임을 나가거나 모임이 끝나면 그 모임의 기록 조회를 한 번에 지우거나 다시 받으므로 모임을 앞에 둔다
+    clubRoot: (clubId: number) => [...queryKeys.record.all, clubId] as const,
+    listRoot: (clubId: number) => [...queryKeys.record.clubRoot(clubId), 'list'] as const,
+    list: (clubId: number, meetingId: number) => [...queryKeys.record.listRoot(clubId), meetingId] as const,
+    byId: (clubId: number, recordId: number) => [...queryKeys.record.clubRoot(clubId), 'byId', recordId] as const,
+    comments: (clubId: number, recordId: number) =>
+      [...queryKeys.record.clubRoot(clubId), 'comments', recordId] as const,
+  },
   notification: {
     all: ['notification'] as const,
     list: () => [...queryKeys.notification.all, 'list'] as const,

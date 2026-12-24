@@ -31,6 +31,7 @@ export const MEETINGS_TEXT = {
   MEETING_REGISTER: '회차 만들기',
   MEETING_NO: (meetingNo: number) => `${meetingNo}회차`,
   ATTENDEE_COUNT: (attendeeCount: number) => `참석 ${attendeeCount}`,
+  RECORD_COUNT: (recordCount: number) => `기록 ${recordCount}`,
   CANCELLED_ATTENDEE_COUNT: '-',
   PREPARING_BOOK_TITLE: '책 미정',
   PREPARING_META: (startDtmText: string) => `${startDtmText} · 모임 관리자에게만 보여요`,

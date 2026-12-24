@@ -145,6 +145,8 @@ export const useApproveJoinRequest = (clubId: number) => {
         // 한 번 모임은 승인과 함께 남은 회차의 참석 응답이 들어가 회차 목록·상세·다가오는 회차의 참석 수가 바뀐다
         queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingRoot() }),
+        // 나갔던 발제자가 다시 들어오면 발제를 쓸 수 있는 사람이 바뀐다
+        queryClient.invalidateQueries({ queryKey: queryKeys.record.listRoot(clubId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       ]);
     },

@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { KakaoSymbolIcon } from '@/components/common/icons/kakao-symbol-icon';
 import { SocialButton } from '@/components/common/social-button/social-button';
+import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 
@@ -26,6 +27,7 @@ export function MeetingSidePanel({
   myRsvpProps,
   rsvpMessage,
   attendeeCountText,
+  reflectionRegisterHref,
   meetingUpdateHref,
   onKakaoShare,
   className,
@@ -44,9 +46,20 @@ export function MeetingSidePanel({
         <h2 id={MY_RSVP_TITLE_ID} className={styles.title}>
           {MEETING_TEXT.MY_RSVP}
         </h2>
-        <MyRsvp {...myRsvpProps} />
+        <MyRsvp
+          {...myRsvpProps}
+          reflectionMessage={reflectionRegisterHref === null ? undefined : MEETING_TEXT.REFLECTION_GUIDE}
+        />
         <p className={styles.attendeeCount}>{attendeeCountText}</p>
         {rsvpMessage !== null && <p className={styles.rsvpMessage}>{rsvpMessage}</p>}
+        {reflectionRegisterHref !== null && (
+          <>
+            <Separator className={styles.separator} />
+            <Button asChild size="lg">
+              <Link href={reflectionRegisterHref}>{MEETING_TEXT.REFLECTION_REGISTER}</Link>
+            </Button>
+          </>
+        )}
         {isPanelActionVisible && (
           <>
             <Separator className={styles.separator} />

@@ -136,9 +136,12 @@ const SCREEN_BOUND_INVALIDATION = { refetchType: 'none' } as const;
 
 const useInvalidateAfterMeetingChange = (clubId: number) => {
   const queryClient = useQueryClient();
+  const invalidateQueryKeyList = useInvalidateQueryKeyList();
   return () => {
     cancelPreviousFetches(queryClient, [queryKeys.club.clubHome(clubId), queryKeys.club.myMeetings()]);
     return Promise.all([
+      // 발제자·일정·취소가 쓸 수 있는 기록 종류와 이미 있는 기록의 쓰기 가능을 함께 바꾼다
+      invalidateQueryKeyList([queryKeys.record.clubRoot(clubId)]),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingForm(clubId), ...SCREEN_BOUND_INVALIDATION }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
@@ -162,7 +165,12 @@ export const useRemoveMeetingQueriesOnMeetingChange = (clubId: number, meetingId
 const useRefetchOnClubClosed = (clubId: number, screenQueryKeyList: readonly QueryKey[] = []) => {
   const invalidateQueryKeyList = useInvalidateQueryKeyList();
   return (error: unknown): void => {
-    if (isClubClosedError(error)) void invalidateQueryKeyList([queryKeys.club.byId(clubId), ...screenQueryKeyList]);
+    if (!isClubClosedError(error)) return;
+    void invalidateQueryKeyList([
+      queryKeys.club.byId(clubId),
+      queryKeys.record.clubRoot(clubId),
+      ...screenQueryKeyList,
+    ]);
   };
 };
 
@@ -305,11 +313,12 @@ export const useUpdateMyRsvp = (
   const { queryKey: meetingKey } = meetingQueryOptions(clubId, meetingId);
   const { queryKey: clubHomeKey } = clubHomeQueryOptions(clubId);
   const { queryKey: myMeetingsKey } = myMeetingsQueryOptions();
+  const recordsKey = queryKeys.record.list(clubId, meetingId);
   return useMutation({
     mutationFn: (body: RsvpUpdateRequest) => updateMyRsvp(clubId, meetingId, body),
     onMutate,
     onSuccess: (myRsvp) => {
-      cancelPreviousFetches(queryClient, [meetingKey, clubHomeKey, myMeetingsKey]);
+      cancelPreviousFetches(queryClient, [meetingKey, clubHomeKey, myMeetingsKey, recordsKey]);
       queryClient.setQueryData(meetingKey, (meeting) => meeting && { ...meeting, myRsvp });
       queryClient.setQueryData(clubHomeKey, (clubHome) =>
         clubHome?.nextMeeting?.meetingId === meetingId
@@ -333,6 +342,7 @@ export const useUpdateMyRsvp = (
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) });
       void queryClient.invalidateQueries({ queryKey: clubHomeKey });
       void queryClient.invalidateQueries({ queryKey: myMeetingsKey });
+      void queryClient.invalidateQueries({ queryKey: recordsKey });
       void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
       onSuccess?.(myRsvp);
     },
@@ -348,11 +358,17 @@ export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: 
   const queryClient = useQueryClient();
   const refetchOnClubClosed = useRefetchOnClubClosed(clubId);
   const { queryKey } = meetingQueryOptions(clubId, meetingId);
+  const recordsKey = queryKeys.record.list(clubId, meetingId);
   return useMutation({
     mutationFn: ({ accountId, ...body }: RsvpUpdateRequest & { accountId: number }) =>
       updateMemberRsvp(clubId, meetingId, accountId, body),
     onSuccess: (rsvp, { accountId }) => {
-      cancelPreviousFetches(queryClient, [queryKey, queryKeys.club.clubHome(clubId), queryKeys.club.myMeetings()]);
+      cancelPreviousFetches(queryClient, [
+        queryKey,
+        queryKeys.club.clubHome(clubId),
+        queryKeys.club.myMeetings(),
+        recordsKey,
+      ]);
       queryClient.setQueryData(
         queryKey,
         (meeting) =>
@@ -370,6 +386,7 @@ export const useUpdateMemberRsvp = (clubId: number, meetingId: number, onError: 
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() });
       void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
+      void queryClient.invalidateQueries({ queryKey: recordsKey });
       return queryClient.invalidateQueries({ queryKey });
     },
     onError: (error) => {

@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { SectionFrame } from '@/components/common/section-frame/section-frame';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
@@ -12,12 +14,21 @@ import {
 } from '@/services/club';
 
 import { MEETING_TEXT } from '../constants';
-import type { MeetingHeaderProps, MeetingInfoRow, MeetingViewProps, MyRsvpProps, ReminderProps } from '../types';
+import type {
+  MeetingHeaderProps,
+  MeetingInfoRow,
+  RecordSectionProps,
+  MeetingViewProps,
+  MyRsvpProps,
+  ReminderProps,
+} from '../types';
 import { AttendeeMobileAvatarList } from './attendee-mobile-avatar-list';
+import { MeetingBottomBar } from './meeting-bottom-bar';
 import { MeetingCancelledBanner } from './meeting-cancelled-banner';
 import { MeetingHeader } from './meeting-header';
 import { MeetingMobileHeader } from './meeting-mobile-header';
 import { MeetingNotice } from './meeting-notice';
+import { RecordSection } from './record-section';
 import { MeetingSidePanel } from './meeting-side-panel';
 import { MemberRsvpSection } from './member-rsvp-section';
 import { RsvpBottomBar } from './rsvp-bottom-bar';
@@ -34,6 +45,7 @@ const styles = {
   mobileBody: 'flex flex-1 flex-col gap-6 px-5 pt-2 pb-6',
   mobileBodyCancelled: 'pt-6',
   onlineUri: 'block truncate',
+  reflectionRegister: 'w-full',
   join: 'before:absolute before:inset-x-0 before:-inset-y-1.5',
 } as const;
 
@@ -73,12 +85,19 @@ export function MeetingView({
   onMyRsvpUpdate,
   onMemberRsvpUpdate,
   onReminderSend,
+  records,
+  isRecordsPending,
+  onRecordsRetry,
 }: MeetingViewProps) {
   const { meetingStat, meetingNo, bookCoverUri, bookAuthor, publisherName, notice } = meeting;
   const { attendeeCount, maxAttendeeCount, waitingCount, myRsvp, memberRsvpList } = meeting;
-  // 끝난 모임에는 시작 전 회차가 없다. 회차 조회가 모임 조회보다 낡아 시작 전으로 남았어도 쓰기 버튼을 그리지 않는다
-  const isRsvpOpen = !isClubClosed && meetingStat === 'RSVP_OPEN';
-  const isRsvpClosed = !isClubClosed && meetingStat === 'RSVP_CLOSED';
+  const reflectionRegisterHref = records?.availableRecordTypeList.includes('REFLECTION')
+    ? ROUTES.RECORD_REGISTER(clubId, meeting.meetingId, 'REFLECTION')
+    : null;
+  // 끝난 모임과 후기를 받는 회차는 시작 전이 아니다. 회차 조회가 더 낡아 시작 전으로 남았어도 응답 버튼을 그리지 않는다
+  const isRsvpAvailable = !isClubClosed && reflectionRegisterHref === null;
+  const isRsvpOpen = isRsvpAvailable && meetingStat === 'RSVP_OPEN';
+  const isRsvpClosed = isRsvpAvailable && meetingStat === 'RSVP_CLOSED';
   const isCancelled = meetingStat === 'CANCELLED';
   const isBeforeStart = isRsvpOpen || isRsvpClosed;
   const meetingUpdateHref = isClubManager && isBeforeStart ? ROUTES.MEETING_UPDATE(clubId, meeting.meetingId) : null;
@@ -132,6 +151,14 @@ export function MeetingView({
     isReminderPending,
     onReminderSend,
   };
+  const recordSectionProps: Omit<RecordSectionProps, 'variant' | 'className'> = {
+    clubId,
+    meetingId: meeting.meetingId,
+    records,
+    isRecordsPending,
+    onRecordsRetry,
+    isCancelled,
+  };
 
   return (
     <>
@@ -149,6 +176,7 @@ export function MeetingView({
             myRsvpProps={myRsvpProps}
             rsvpMessage={rsvpMessage}
             attendeeCountText={`${MEETING_TEXT.ATTENDEE_COUNT(attendeeCount, maxAttendeeCount)}${waitingCountText}`}
+            reflectionRegisterHref={reflectionRegisterHref}
             meetingUpdateHref={meetingUpdateHref}
             onKakaoShare={kakaoShareHandler}
             className={styles.webPanel}
@@ -170,6 +198,7 @@ export function MeetingView({
             className={styles.webSection}
             {...reminderProps}
           />
+          <RecordSection {...recordSectionProps} variant="web" className={styles.webSection} />
         </div>
       </div>
       <div className={styles.mobile}>
@@ -190,8 +219,16 @@ export function MeetingView({
             memberRsvpList={memberRsvpList}
             isStarted={isStarted}
           />
+          <RecordSection {...recordSectionProps} variant="mobile" />
         </div>
         {isBeforeStart && <RsvpBottomBar rsvpMessage={rsvpClosedMessage} {...myRsvpProps} />}
+        {reflectionRegisterHref !== null && (
+          <MeetingBottomBar>
+            <Button asChild size="lg" className={styles.reflectionRegister}>
+              <Link href={reflectionRegisterHref}>{MEETING_TEXT.REFLECTION_REGISTER}</Link>
+            </Button>
+          </MeetingBottomBar>
+        )}
       </div>
     </>
   );

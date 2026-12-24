@@ -1,3 +1,5 @@
+import type { RecordType } from '@/services/record/types';
+
 // 필드명은 서버 JSON 키 그대로라 임의로 개명하지 않는다
 export type ClubVisibility = 'PUBLIC' | 'PRIVATE';
 
@@ -343,6 +345,8 @@ export interface MeetingItemResponse {
   startDtm: string;
   endDtm: string;
   attendeeCount: number;
+  // 발제와 후기의 수다. 취소된 회차도 실제 수가 온다
+  recordCount: number;
 }
 
 export interface PreparingMeetingDeleteParams {
@@ -468,6 +472,18 @@ export interface PreparingMeetingResponse {
   meetingId: number | null;
 }
 
+export interface RecentRecordResponse {
+  recordId: number;
+  meetingNo: number;
+  recordType: RecordType;
+  bookTitle: string;
+  recordDtm: string;
+  nickname: string | null;
+  questionCount: number;
+  answerCount: number;
+  commentCount: number;
+}
+
 // memberList 는 50명까지만 온다. 전체 수는 모임 조회의 memberCount 다
 export interface ClubHomeResponse {
   nextMeeting: MyMeetingResponse | null;
@@ -475,6 +491,8 @@ export interface ClubHomeResponse {
   preparingMeeting: PreparingMeetingResponse | null;
   meetingRegisterAvailability: MeetingRegisterAvailability;
   memberList: ClubHomeMemberResponse[];
+  // 최근에 올린 순으로 3개까지 온다
+  recentRecordList: RecentRecordResponse[];
 }
 
 export interface MeetingCountResponse {

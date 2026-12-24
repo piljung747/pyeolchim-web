@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { MEETING_ROUTE_PATTERN, ROUTE_PREFIX } from '@/constants/routes';
+import { MEETING_ROUTE_PATTERN, RECORD_SCREEN_ROUTE_PATTERN, ROUTE_PREFIX } from '@/constants/routes';
 
 interface AppFrameProps {
   header: ReactNode;
@@ -21,7 +21,7 @@ export function AppFrame({ header, footer, children }: AppFrameProps) {
   const pathname = usePathname();
   if (pathname.startsWith(ROUTE_PREFIX.INVITE)) return children;
 
-  if (MEETING_ROUTE_PATTERN.test(pathname)) {
+  if (MEETING_ROUTE_PATTERN.test(pathname) || RECORD_SCREEN_ROUTE_PATTERN.test(pathname)) {
     return (
       <>
         <div className={styles.hiddenBelowMd}>{header}</div>

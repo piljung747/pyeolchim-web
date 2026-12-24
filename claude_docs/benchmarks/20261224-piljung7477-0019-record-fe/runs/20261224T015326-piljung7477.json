@@ -1,0 +1,61 @@
+{
+  "_형식": "벤치마크 Run 한 건 (ADR 0023·0059). 케이스 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 한 파일이 Run 하나다 — benchmark-ledger.sh new 가 ts·author 를 채워 만든다. Run 순번은 파일 이름 순서에서 파생하므로 적지 않는다. 모르는 값은 null 로 둔다. escaped_defects 는 게이트가 못 본 결함의 사후 기록이다(스펙 0016·이슈 #57) — 결함을 **만든 run** 에 소급해 {issue, desc, found} 원소를 붙인다(수집 지점: 오케스트레이터 Phase 3 이슈 초안). Score 에는 반영하지 않는다 — 결정론 파생(ADR 0037)을 지키고 렌더러가 별도 열로 보인다. 필드 부재는 미기록, [] 는 '기록했고 없음' 이다. missed_steps 와 rework_rounds 는 절차 감축의 전후 비교 축이다(스펙 0022) — missed_steps 는 그 실행에서 **실제로 건너뛰어진 필수 단계**를 {step, where, detail} 로 적고, rework_rounds 는 **같은 자리를 다시 고친 회차**를 {what, gate, why} 로 적는다. 둘 다 escaped_defects 와 같은 규율이며 Score 에는 반영하지 않는다. overall_score 와 judged_gates(게이트 6종 중 pass·fail 로 판정된 수)는 채점기가 채운다. unrun 은 분모에서 빠지므로 Score 는 judged_gates 와 함께 읽는다(스펙 0211).",
+  "author": "piljung7477",
+  "ts": "2026-12-24T01:53:26+0900",
+  "mode": "fullstack-dev-team (FE 트랙, front-dev-team)",
+  "model": "claude-opus-5-6",
+  "start_commit": "f44aa7c",
+  "harness_rev": "fd2baa75",
+  "overall_score": 100,
+  "judged_gates": 6,
+  "duration_ms": null,
+  "tokens": {
+    "input": null,
+    "output": null
+  },
+  "human_interventions": 2,
+  "changed_files": 69,
+  "results": {
+    "build": "pass",
+    "test": "pass",
+    "contract_check": "pass",
+    "convention_check": "pass",
+    "regression_check": "pass",
+    "machine_gate": "pass"
+  },
+  "fail_reason": null,
+  "escaped_defects": [],
+  "missed_steps": [],
+  "rework_rounds": [
+    {
+      "what": "떠날 때의 임시 저장 · 계정이 바뀔 때 · 지우거나 올린 직후의 옛 목록 · 375 구절 칸 커서 · 하단 바의 기준 · 글자 수 초과 문구의 자리 · 취소된 행의 수치 · 결과 모름 토스트 두 벌 · 개명 일곱",
+      "gate": "defect-hunter · convention-auditor · design-comparer · comment-guardian · naming-guardian",
+      "why": "결함 경고 5, 감사 경고 5, 디자인 주요 3"
+    },
+    {
+      "what": "고치기(E87)의 결과 모름을 E86 으로 확인하고 A48 시험을 더함",
+      "gate": "요청자 결정",
+      "why": "2026-12-24 에 계약과 스펙이 바뀜"
+    },
+    {
+      "what": "다른 탭에서 계정이 바뀐 뒤 앞 사람의 임시 저장이 지워짐, A48 시험에 저장되지 않은 갈래",
+      "gate": "defect-hunter · convention-auditor 재판정",
+      "why": "새 경고 둘"
+    },
+    {
+      "what": "375 회차 목록의 수 줄 · 질문 10개 안내 · 쓸 수 없는 회차의 문구 · 지워진 답의 글 옮기기",
+      "gate": "요청자 결정",
+      "why": "올린 질문 일곱의 답 가운데 넷"
+    },
+    {
+      "what": "옮긴 글의 상한과 올리는 중의 옮기기 · 320 폭 정렬",
+      "gate": "defect-hunter · design-comparer",
+      "why": "결함 경고 1, 디자인 주요 1"
+    },
+    {
+      "what": "만료 뒤 새로고침 e2e 가 로그인 응답을 이동 뒤에 읽음",
+      "gate": "e2e (Phase 5)",
+      "why": "시험 코드의 실수. 고친 뒤 그 한 건을 다시 돌려 통과"
+    }
+  ]
+}

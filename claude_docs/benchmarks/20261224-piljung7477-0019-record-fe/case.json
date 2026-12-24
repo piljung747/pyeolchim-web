@@ -1,0 +1,8 @@
+{
+  "_형식": "벤치마크 케이스 메타 (ADR 0023·0059). 케이스 하나 = 장부 디렉토리 <케이스id>/ 하나이고, 이 파일은 그 안의 case.json 이다. Run 은 이 파일에 넣지 않고 같은 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 에 하나씩 둔다(형식은 benchmark-run.template.json). 직접 복사하지 말고 benchmark-ledger.sh new 로 만든다 — id·created 를 채워 준다. 케이스 id 는 <YYYYMMDD>-<작성자>-<작업슬러그> 다(일련번호를 쓰지 않는다 — 팀원끼리 겹치지 않게). 모르는 값은 null 로 둔다 — 렌더러가 '–' 로 표시한다. 지어내지 않는다.",
+  "id": "20261224-piljung7477-0019-record-fe",
+  "example": false,
+  "request": "펼침 슬라이스 0019(발제 · 후기, 질문별 답, 댓글)의 FE 트랙 오케스트레이터로 기록 쓰기 · 고치기 · 상세 화면, 회차 상세 · 회차 목록 · 모임 홈의 기록 자리, 알림 이동, e2e/record.spec.ts · e2e/record-mobile.spec.ts 를 구현한다(fullstack-dev-team Phase 4)",
+  "created": "2026-12-24",
+  "notes": "도중에 세션이 한 번 끊겨 이어서 했다. 화면 확인과 Figma 대조는 모의 응답 렌더로 했다. 실서버 e2e 와 contract-check 는 상위 Phase 5 의 몫이라 unrun 이다"
+}

@@ -3,7 +3,12 @@ import { httpClient, type ApiResponse } from '@/shared/api';
 import { addMinutesToDtm, getMinutesBetweenDtms } from '@/shared/lib/kst-dtm';
 
 import { NOTIFICATION_API, NOTIFICATION_DTM_TEXT } from './constants';
-import type { NotificationListResponse, NotificationScreenType, NotificationUnreadCountResponse } from './types';
+import type {
+  NotificationListResponse,
+  NotificationResponse,
+  NotificationScreenType,
+  NotificationUnreadCountResponse,
+} from './types';
 
 export * from './constants';
 export * from './schema';
@@ -33,14 +38,25 @@ export const markAllNotificationsRead = async (): Promise<void> => {
   await httpClient.put<ApiResponse<null>>(NOTIFICATION_API.ALL_READ);
 };
 
-// 기록 쓰기 화면이 생기기 전까지는 회차 상세로 보낸다. NONE 은 비공개 모임의 거절처럼 열어 볼 화면이 없는 알림이라 읽음만 한다
+type NotificationRouteParams = Pick<NotificationResponse, 'notificationType' | 'meetingId' | 'recordId'>;
+
+// NONE 은 비공개 모임의 거절처럼 열어 볼 화면이 없는 알림이라 읽음만 한다
 const NOTIFICATION_ROUTE: Readonly<
-  Record<NotificationScreenType, (clubId: number, meetingId: number | null) => string | null>
+  Record<NotificationScreenType, (clubId: number, params: NotificationRouteParams) => string | null>
 > = {
-  MEETING: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING(clubId, meetingId)),
+  MEETING: (clubId, { meetingId }) => (meetingId === null ? null : ROUTES.MEETING(clubId, meetingId)),
   MEETING_LIST: (clubId) => ROUTES.MEETINGS(clubId),
-  MEETING_UPDATE: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING_UPDATE(clubId, meetingId)),
-  MEETING_RECORD: (clubId, meetingId) => (meetingId === null ? null : ROUTES.MEETING(clubId, meetingId)),
+  MEETING_UPDATE: (clubId, { meetingId }) => (meetingId === null ? null : ROUTES.MEETING_UPDATE(clubId, meetingId)),
+  // 발제자에게 가는 알림도 이 화면 값을 쓰므로, 후기를 부탁하는 알림만 후기를 골라 연다
+  MEETING_RECORD: (clubId, { notificationType, meetingId }) =>
+    meetingId === null
+      ? null
+      : ROUTES.RECORD_REGISTER(
+          clubId,
+          meetingId,
+          notificationType === 'REFLECTION_NEEDED' ? 'REFLECTION' : undefined
+        ),
+  RECORD: (clubId, { recordId }) => (recordId === null ? null : ROUTES.RECORD(clubId, recordId)),
   CLUB_MEMBER: (clubId) => ROUTES.CLUB_MEMBERS(clubId),
   CLUB_HOME: (clubId) => ROUTES.CLUB_HOME(clubId),
   CLUB_INTRODUCTION: (clubId) => ROUTES.CLUB_INTRODUCTION(clubId),
@@ -54,13 +70,13 @@ const isNotificationScreenType = (screenType: string): screenType is Notificatio
   Object.hasOwn(NOTIFICATION_ROUTE, screenType);
 
 // 서버가 나중에 더한 화면 값이 이 화면에 오면 이동하지 않고 읽음만 한다
-export const resolveNotificationRoute = (
-  screenType: string,
-  clubId: number | null,
-  meetingId: number | null
-): string | null => {
+export const resolveNotificationRoute = ({
+  screenType,
+  clubId,
+  ...params
+}: NotificationRouteParams & Pick<NotificationResponse, 'screenType' | 'clubId'>): string | null => {
   if (clubId === null || !isNotificationScreenType(screenType)) return null;
-  return NOTIFICATION_ROUTE[screenType](clubId, meetingId);
+  return NOTIFICATION_ROUTE[screenType](clubId, params);
 };
 
 // Date 로 읽으면 브라우저 시간대만큼 밀려서 서버와 같은 한국 벽시계 문자열끼리 계산한다. now 는 getKstNow() 값이다

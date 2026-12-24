@@ -245,6 +245,7 @@ const useInvalidateAfterJoin = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myParticipation() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.record.clubRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),

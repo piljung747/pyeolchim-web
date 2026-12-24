@@ -133,9 +133,15 @@
   --text-body-15-regular: 15px;
   --text-body-15-regular--line-height: 23px;
   --text-body-15-regular--font-weight: 400;
+  --text-body-15-semibold: 15px;
+  --text-body-15-semibold--line-height: 23px;
+  --text-body-15-semibold--font-weight: 600;
   --text-body-18-medium: 18px;
   --text-body-18-medium--line-height: 27px;
   --text-body-18-medium--font-weight: 500;
+  --text-body-18-semibold: 18px;
+  --text-body-18-semibold--line-height: 27px;
+  --text-body-18-semibold--font-weight: 600;
   --text-label-13-regular: 13px;
   --text-label-13-regular--line-height: 15px;
   --text-label-13-regular--font-weight: 400;
@@ -169,6 +175,9 @@
   --text-label-15-semibold: 15px;
   --text-label-15-semibold--line-height: 20px;
   --text-label-15-semibold--font-weight: 600;
+  --text-label-15-bold: 15px;
+  --text-label-15-bold--line-height: 20px;
+  --text-label-15-bold--font-weight: 700;
   --text-label-16-regular: 16px;
   --text-label-16-regular--line-height: 21px;
   --text-label-16-regular--font-weight: 400;
@@ -184,6 +193,9 @@
   --text-label-17-semibold: 17px;
   --text-label-17-semibold--line-height: 22px;
   --text-label-17-semibold--font-weight: 600;
+  --text-label-17-bold: 17px;
+  --text-label-17-bold--line-height: 22px;
+  --text-label-17-bold--font-weight: 700;
   --text-label-18-regular: 18px;
   --text-label-18-regular--line-height: 23px;
   --text-label-18-regular--font-weight: 400;
@@ -202,6 +214,9 @@
   --text-caption-11-medium: 11px;
   --text-caption-11-medium--line-height: 16px;
   --text-caption-11-medium--font-weight: 500;
+  --text-caption-11-semibold: 11px;
+  --text-caption-11-semibold--line-height: 16px;
+  --text-caption-11-semibold--font-weight: 600;
   --text-caption-12-regular: 12px;
   --text-caption-12-regular--line-height: 16px;
   --text-caption-12-regular--font-weight: 400;
@@ -211,6 +226,9 @@
   --text-caption-12-semibold: 12px;
   --text-caption-12-semibold--line-height: 16px;
   --text-caption-12-semibold--font-weight: 600;
+  --text-caption-12-bold: 12px;
+  --text-caption-12-bold--line-height: 16px;
+  --text-caption-12-bold--font-weight: 700;
   --text-special-13-regular-16: 13px;
   --text-special-13-regular-16--line-height: 16px;
   --text-special-13-regular-16--font-weight: 400;

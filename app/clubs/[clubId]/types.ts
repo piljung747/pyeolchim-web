@@ -7,6 +7,7 @@ import type {
   ClubMemberRole,
   ClubResponse,
   MyMeetingResponse,
+  RecentRecordResponse,
 } from '@/services/club';
 
 export type ClubTab = 'home' | 'meetings' | 'members' | 'settings';
@@ -33,7 +34,14 @@ export interface ClubMemberSectionProps {
 }
 
 export interface RecentRecordSectionProps {
+  clubId: number;
   isClubClosed: boolean;
+  recentRecordList: RecentRecordResponse[];
+}
+
+export interface RecentRecordRowProps {
+  clubId: number;
+  recentRecord: RecentRecordResponse;
 }
 
 export interface ClubClosedBannerProps {
@@ -64,8 +72,9 @@ export interface ClubAlertFrameProps {
   isOpen: boolean;
   isPending: boolean;
   title: string;
-  description: string;
+  description?: string;
   confirmLabel: string;
+  cancelLabel?: string;
   onClose: () => void;
   onConfirm: () => void;
   onFocusReturn: () => void;
@@ -91,6 +100,8 @@ export interface ClubFrameProps {
   isClubManagerRequired?: boolean;
   // 회차 상세가 준다. 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 상세가 자기 상단 바를 그린다
   isClubHeaderMobileHidden?: boolean;
+  // 기록 쓰기·고치기·상세가 준다. 모든 폭에서 모임 머리·탭 줄을 빼고 콘텐츠 열을 840 으로 좁힌다. 768 미만은 화면이 자기 상단 바와 여백을 그린다
+  isClubHeaderHidden?: boolean;
   // 머리의 [초대하기] 와 같은 공유 팝업을 본문에서도 열 수 있게 여는 함수를 함께 넘긴다
   children: (club: ClubResponse, openInviteShareDialog: () => void) => ReactNode;
 }
