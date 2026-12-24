@@ -493,6 +493,59 @@ export interface ClubHomeResponse {
   memberList: ClubHomeMemberResponse[];
   // 최근에 올린 순으로 3개까지 온다
   recentRecordList: RecentRecordResponse[];
+  pinnedAnnouncement: PinnedAnnouncementResponse | null;
+}
+
+export interface PinnedAnnouncementResponse {
+  announcementId: number;
+  announcementTitle: string;
+  nickname: string | null;
+  announcementDtm: string;
+}
+
+export interface AnnouncementResponse extends PinnedAnnouncementResponse {
+  announcementText: string;
+  writable: boolean;
+  // 고정을 풀어도 true 다
+  pinNotificationSent: boolean;
+}
+
+// announcementList 는 고정 공지를 뺀 최대 20개다. 이어 읽는 응답에도 pinnedAnnouncement 가 온다
+export interface AnnouncementListResponse {
+  pinnedAnnouncement: AnnouncementResponse | null;
+  announcementList: AnnouncementResponse[];
+  hasNext: boolean;
+  announcementRegisterable: boolean;
+}
+
+export interface AnnouncementUpdateRequest {
+  announcementTitle: string;
+  announcementText: string;
+  pinned: boolean;
+}
+
+export interface AnnouncementRegisterRequest extends AnnouncementUpdateRequest {
+  announcementRegisterReqId: string;
+}
+
+export interface AnnouncementRegisterResponse {
+  announcementId: number;
+}
+
+export interface BookshelfItemResponse {
+  meetingId: number;
+  meetingNo: number;
+  startDtm: string;
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookCoverUri: string | null;
+  recordCount: number;
+}
+
+// readBookCount 는 검색어와 상관없는 전체 권수다
+export interface BookshelfResponse {
+  readBookCount: number;
+  bookshelfItemList: BookshelfItemResponse[];
 }
 
 export interface MeetingCountResponse {

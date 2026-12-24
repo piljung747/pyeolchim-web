@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useRegisterRecordComment } from '@/hooks/queries/record/use-record-queries';
+import { useFocusAfterRender } from '@/hooks/use-focus-after-render';
 import { useMaxLength } from '@/hooks/use-max-length';
 import { useUnknownResultToast } from '@/hooks/use-unknown-result-toast';
 import { isUnknownResultError } from '@/services/club';
@@ -16,7 +17,6 @@ import {
 
 import { RECORD_COMMENT_SECTION_TEXT } from '../constants';
 import type { RecordCommentFormProps } from '../types';
-import { useFocusAfterRender } from './use-focus-after-render';
 import { useRecordErrorToast } from './use-record-error-toast';
 
 const styles = {

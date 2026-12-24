@@ -108,7 +108,9 @@ const TEXT = {
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
+  BOOKSHELF_TAB: '책장',
   MEMBERS_TAB: '모임원',
+  ANNOUNCEMENTS_TAB: '공지',
   SETTING_TAB: '설정',
   ALL_MEMBERS: '모두 보기',
   ALL_MEMBERS_LABEL: '모임원 모두 보기',
@@ -771,7 +773,13 @@ test('모임원 탭은 모든 모임원에게 보인다', async ({ page, openOth
   const memberPathList = recordGetPaths(page);
   await openClubHome(page, clubId, clubName);
   const tabs = page.getByRole('navigation', { name: TEXT.CLUB_TABS });
-  await expect(tabs.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB]);
+  await expect(tabs.getByRole('link')).toHaveText([
+    TEXT.CLUB_HOME_TAB,
+    TEXT.MEETINGS_TAB,
+    TEXT.BOOKSHELF_TAB,
+    TEXT.MEMBERS_TAB,
+    TEXT.ANNOUNCEMENTS_TAB,
+  ]);
   const membersTab = tabs.getByRole('link', { name: TEXT.MEMBERS_TAB, exact: true });
   await membersTab.click();
   await expect(page).toHaveURL((url) => url.pathname === `/clubs/${clubId}/members`);
@@ -885,7 +893,13 @@ test('역할 알림을 누르면 정한 화면으로 간다', async ({ page, ope
   const { leader, apiPage, clubId } = setup;
   await joinThroughScreenSession(page, testInfo, setup, HANEUL);
   const tabs = page.getByRole('navigation', { name: TEXT.CLUB_TABS }).getByRole('link');
-  const memberTabList = [TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB];
+  const memberTabList = [
+    TEXT.CLUB_HOME_TAB,
+    TEXT.MEETINGS_TAB,
+    TEXT.BOOKSHELF_TAB,
+    TEXT.MEMBERS_TAB,
+    TEXT.ANNOUNCEMENTS_TAB,
+  ];
   const openClubHomeAsMember = async () => {
     await openClubHome(page, clubId, API_CLUB_NAME);
     await expect(tabs, '바뀌기 전의 역할로 그렸다').toHaveText(memberTabList);

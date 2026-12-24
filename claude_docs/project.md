@@ -49,6 +49,8 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings/[meetingId]/records/new` | `ROUTES.RECORD_REGISTER(clubId, meetingId, recordType?)` | SC-011 기록 쓰기(768 미만은 SC-012) | 스펙 0019. 모임원이 연다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/[clubId]/records/[recordId]` | `ROUTES.RECORD(clubId, recordId)` | SC-013 기록 상세(삭제 알럿 SC-013-A01) | 스펙 0019. 모임원만 본다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/records/[recordId]/edit` | `ROUTES.RECORD_UPDATE(clubId, recordId)` | SC-011 기록 고치기 | 스펙 0019. 작성자가 고친다. 같은 접두가 막는다 |
+| `/clubs/[clubId]/announcements` | `ROUTES.CLUB_ANNOUNCEMENTS(clubId)` | SC-016 공지 | 스펙 0020. 모임원만 본다. 같은 접두가 막는다 |
+| `/clubs/[clubId]/bookshelf` | `ROUTES.BOOKSHELF(clubId)` | SC-014 책장 | 스펙 0020. 모임원만 본다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/members` | `ROUTES.CLUB_MEMBERS(clubId)` | SC-015 모임원 화면 | 스펙 0015 · 0016. 모든 모임원이 본다. 참여 신청 영역과 '내보낸 사람' 묶음은 모임 관리자에게만 보인다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/[clubId]/settings` | `ROUTES.CLUB_SETTING(clubId)` | SC-017 모임 설정 | 스펙 0017. 모임 관리자만 연다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
@@ -169,9 +171,9 @@ pyeolchim-web/
 | `/` | `2387-109091` | SC-003 홈 [달력] · `디자인/SC-003 · 달력` · 프레임 1920x2495 · 참조 `home-calendar.png` (스펙 0013, 배너는 목록 프레임의 것으로 고정, 12_design_spec K111) |
 | `/` | `2387-109522` | SC-003 달력의 흐린 점(준비 중 회차) · `디자인/SC-003 · 달력` 안의 점 · 참조 `home-calendar.png` 안의 같은 자리 (스펙 0018, 모임 관리자에게만, 12_design_spec K238) |
 | `/` | `2408-110220` | SC-003 홈 처음 · `디자인/SC-003 · 처음` · 프레임 1920x2093 · 참조 `home-empty.png` (스펙 0013, 참여한 모임이 없는 계정으로 렌더) |
-| `/clubs/[clubId]` | `2456-2786` | SC-006 모임 홈(모임 관리자) · `디자인/SC-006` · 프레임 1920x2186 · 참조 `club-home.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절) |
+| `/clubs/[clubId]` | `2456-2786` | SC-006 모임 홈(모임 관리자) · `디자인/SC-006` · 프레임 1920x2186 · 참조 `club-home.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절. 고정 공지는 스펙 0020, 12_design_spec 22-9) |
 | `/clubs/[clubId]` | `2461-2776` | SC-006 모임 홈(막 만든 모임) · `디자인/SC-006 · 처음` · 프레임 1920x1942 · 참조 `club-home-empty.png` (스펙 0013, 시작 안내 카드는 두지 않음) |
-| `/clubs/[clubId]` | `2664-97122` | SC-006 모임 홈(모임원) · `디자인/SC-006 · 모임원` · 프레임 1920x2116 · 참조 `club-home-member.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절) |
+| `/clubs/[clubId]` | `2664-97122` | SC-006 모임 홈(모임원) · `디자인/SC-006 · 모임원` · 프레임 1920x2116 · 참조 `club-home-member.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절. 고정 공지는 스펙 0020, 12_design_spec 22-9) |
 | `/notifications` | `2415-19614` | SC-005 알림 · `디자인/SC-005` · 프레임 1920x1138 · 참조 `notification.png` (스펙 0014, 라우트 확정 `ROUTES.NOTIFICATIONS`. 빈 상태 · 모바일 웹 프레임 없음, 12_design_spec 16절) |
 | `/search` | `2411-931` | SC-025 찾기 · `디자인/SC-025` · 프레임 1920x1101 · 참조 `club-search.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_SEARCH` — 이름 판정 `02_naming_verdict.md` `## 0015`. 결과 없음 · 모바일 웹 프레임 없음, 12_design_spec 17절) |
 | `/introduction/[clubId]` | `2417-662` | SC-026 모임 소개(신청 전) · `디자인/SC-026` · 프레임 1920x1815 · 참조 `club-intro.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)` — 이름 판정 N3. 헤더 '찾기' 가 선택 모양, 12_design_spec K177) |
@@ -200,12 +202,15 @@ pyeolchim-web/
 | `/clubs/[clubId]/settings` | `2493-9267` | SC-017-A07 모임 나가기 알럿 · `디자인/SC-017-A07` · 프레임 1920x2097 · 참조 `club-settings-leave-alert.png` (스펙 0017, 부모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
 | `/clubs/[clubId]/settings` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 대조 1920x1068(K34) · 참조 `club-image-picker.png` (스펙 0017, 설정에서 커버 [바꾸기] 로 연 상태로 렌더) |
 | `/clubs/[clubId]/settings` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 대조 1920x1068(K34) · 참조 `club-image-crop.png` (스펙 0017, 설정에서 연 팝업의 자르기 상태로 렌더) |
-| `/clubs/[clubId]` | `2514-13901` | SC-006 모임 홈(끝난 모임) · `디자인/SC-006 · 끝난 모임` · 프레임 1920x1703 · 참조 `club-home-ended.png` (스펙 0017, 최근 사진 · 고정 공지는 두지 않음, 12_design_spec 19-7) |
+| `/clubs/[clubId]` | `2514-13901` | SC-006 모임 홈(끝난 모임) · `디자인/SC-006 · 끝난 모임` · 프레임 1920x1703 · 참조 `club-home-ended.png` (스펙 0017, 최근 사진은 두지 않음, 12_design_spec 19-7. 고정 공지는 스펙 0020, 12_design_spec 22-9) |
 | `/clubs/[clubId]/records/[recordId]/edit` | `2485-6066` | SC-011 발제 고치기 · `디자인/SC-011` · 프레임 1920x1461 · 참조 `record-edit.png` (스펙 0019, 라우트 확정 `ROUTES.RECORD_UPDATE`, 작성자 계정, 답이 달린 질문 셋, 12_design_spec 21절) |
 | `/clubs/[clubId]/meetings/[meetingId]/records/new` | `2499-10086` | SC-011 처음 쓰기(발제) · `디자인/SC-011 · 처음 쓰기` · 프레임 1920x1281 · 참조 `record-create.png` (스펙 0019, 라우트 확정 `ROUTES.RECORD_REGISTER`, 두 종류를 모두 쓸 수 있는 계정) |
 | `/clubs/[clubId]/meetings/[meetingId]/records/new` | `2647-25811` | SC-011 처음 쓰기(후기) · `디자인/SC-011 · 처음 쓰기 · 후기` · 프레임 1920x1038 · 참조 `record-create-review.png` · M `2535-16725` 375x812 (스펙 0019, 라우트 확정 `ROUTES.RECORD_REGISTER`, 모바일은 `디자인/SC-012`. [서식 넣기] 는 12_design_spec K257) |
 | `/clubs/[clubId]/records/[recordId]` | `2487-6202` | SC-013 기록 상세(발제) · `디자인/SC-013` · 프레임 1920x2136 · 참조 `record-detail.png` (스펙 0019, 라우트 확정 `ROUTES.RECORD`, 답을 쓴 모임원 계정. 375 는 웹 시안이 없어 `디자인/SC-013 · 앱` 을 배치 참고로 씀) |
 | `/clubs/[clubId]/records/[recordId]` | `2487-6728` | SC-013-A01 기록 삭제 알럿 · `디자인/SC-013-A01` · 프레임 1920x2136 · 참조 `record-delete-alert.png` (스펙 0019, 라우트 확정 `ROUTES.RECORD`, 작성자 계정에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K281) |
+| `/clubs/[clubId]/announcements` | `2492-7945` | SC-016 공지 · `디자인/SC-016` · 프레임 1920x1395 · 참조 `club-notice.png` (스펙 0020, 라우트 확정 `ROUTES.CLUB_ANNOUNCEMENTS`, 모임장 계정에서 [공지 쓰기] 를 펼친 상태로 렌더, 12_design_spec 22절) |
+| `/clubs/[clubId]/bookshelf` | `2490-6666` | SC-014 책장(표지) · `디자인/SC-014` · 프레임 1920x1441 · 참조 `bookshelf.png` (스펙 0020, 라우트 확정 `ROUTES.BOOKSHELF`, '회차 노트 보기' 는 두지 않음, 12_design_spec K292) |
+| `/clubs/[clubId]/bookshelf` | `2490-6883` | SC-014 책장(목록) · `디자인/SC-014 · 목록` · 프레임 1920x1508 · 참조 `bookshelf-list.png` (스펙 0020, 라우트 확정 `ROUTES.BOOKSHELF`, [목록] 을 고른 상태로 렌더, 12_design_spec K292) |
 
 ### 공통 요소 ↔ 노드
 
@@ -238,6 +243,8 @@ pyeolchim-web/
 | `ClubMemberRoleBadge` | `2424-772` | Code Connect `components/common/club-member-role-badge/club-member-role-badge.figma.ts` |
 | `SectionEmpty` | `2461-2773` | Code Connect `components/common/section-empty/section-empty.figma.ts`. 스펙 0013 |
 | `ClubSearchCard` | `2456-2666` | Code Connect `components/common/club-search-card/club-search-card.figma.ts`. 찾기 · 홈 추천이 쓴다(스펙 0015) |
+| `SearchField` | `2446-2718` | Code Connect `components/common/search-field/search-field.figma.ts`. 찾기 · 책장이 쓴다(스펙 0020) |
+| `ViewTypeGroup` | `2446-2366` | Code Connect `components/common/view-type-group/view-type-group.figma.ts`. 홈의 다가오는 모임 · 책장이 쓴다(스펙 0020) |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.
 추출은 메인/오케스트레이터 단계에서 하고 **확정 텍스트로 하달한다** (로스터 서브에이전트는

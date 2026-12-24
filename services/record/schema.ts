@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { trimText } from '@/shared/lib/blank-text';
+
 import { RECORD_FIELD_ERROR_MESSAGE } from './constants';
 import type { RecordType, RecordUpdateRequest } from './types';
 
@@ -19,7 +21,7 @@ export const getRecordTextMaxLength = (recordType: RecordType): number =>
 
 // 글자 수는 서버와 같이 앞뒤 공백을 지운 값의 string.length 로 센다
 const getTextSchema = (maxLength: number) =>
-  z.string().trim().max(maxLength, RECORD_FIELD_ERROR_MESSAGE.MAX_LENGTH_EXCEEDED(maxLength));
+  z.string().overwrite(trimText).max(maxLength, RECORD_FIELD_ERROR_MESSAGE.MAX_LENGTH_EXCEEDED(maxLength));
 
 const getRequiredTextSchema = (maxLength: number) =>
   getTextSchema(maxLength).min(1, RECORD_FIELD_ERROR_MESSAGE.BLANK);

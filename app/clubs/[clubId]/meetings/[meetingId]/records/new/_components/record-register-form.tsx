@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
+import { getIsMobile } from '@/hooks/use-is-mobile';
 import { useLeaveWarning } from '@/hooks/use-leave-warning';
 import { useUnknownResultToast } from '@/hooks/use-unknown-result-toast';
 import {
@@ -35,7 +36,6 @@ import {
   toRecordFormState,
 } from '../../../../../records/_components/record-form/record-form-state';
 import type { RecordFormState } from '../../../../../records/_components/record-form/types';
-import { getIsMobile } from '../../../../../records/_components/record-form/use-is-mobile';
 import { RECORD_REGISTER_TEXT } from '../constants';
 import type { RecordRegisterFormProps } from '../types';
 

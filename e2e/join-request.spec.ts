@@ -116,7 +116,9 @@ const TEXT = {
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
+  BOOKSHELF_TAB: '책장',
   MEMBERS_TAB: '모임원',
+  ANNOUNCEMENTS_TAB: '공지',
   SETTING_TAB: '설정',
   CLUB_MEMBER_REQUIRED: '이 모임의 모임원만 볼 수 있어요',
   NOTIFICATIONS: '알림',
@@ -646,7 +648,9 @@ test('모임원 화면의 참여 신청은 모임 관리자에게만 보인다',
   await expect(tabs.getByRole('link')).toHaveText([
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
+    TEXT.ANNOUNCEMENTS_TAB,
     TEXT.SETTING_TAB,
   ]);
   const membersTab = tabs.getByRole('link', { name: TEXT.MEMBERS_TAB, exact: true });
@@ -660,7 +664,13 @@ test('모임원 화면의 참여 신청은 모임 관리자에게만 보인다',
 
   await openClubHome(memberPage, clubId, clubName);
   const memberTabs = memberPage.getByRole('navigation', { name: TEXT.CLUB_TABS });
-  await expect(memberTabs.getByRole('link')).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB]);
+  await expect(memberTabs.getByRole('link')).toHaveText([
+    TEXT.CLUB_HOME_TAB,
+    TEXT.MEETINGS_TAB,
+    TEXT.BOOKSHELF_TAB,
+    TEXT.MEMBERS_TAB,
+    TEXT.ANNOUNCEMENTS_TAB,
+  ]);
   await openClubMembers(memberPage, clubId, clubName);
   await expect(clubMemberRow(memberPage, member.account.nickname)).toBeVisible();
   await expect(memberPage.getByRole('main').getByRole('button', { name: TEXT.INVITE, exact: true })).toHaveCount(0);

@@ -24,6 +24,9 @@ export const CLUB_HOME_TEXT = {
   ) =>
     `참석 ${attendeeCount}${maxAttendeeCount === null ? '' : `/${maxAttendeeCount}`}명 · 응답 마감 ${rsvpDeadlineDtmText}`,
   MY_RSVP: '내 응답',
+  PINNED: '고정',
+  ANNOUNCEMENT: '공지',
+  PINNED_ANNOUNCEMENT_META: (dtText: string, nickname: string) => `${dtText} · ${nickname}`,
   RECENT_RECORD_TITLE: '최근 기록',
   RECENT_RECORD_META: (nickname: string, recordChildCountText: string) => `${nickname} · ${recordChildCountText}`,
   RECENT_RECORD_EMPTY: '아직 남긴 기록이 없어요',
@@ -63,7 +66,9 @@ export const CLUB_CLOSED_BANNER_TEXT = {
 export const CLUB_TAB_TEXT: Readonly<Record<ClubTab, string>> = {
   home: '모임 홈',
   meetings: '회차',
+  bookshelf: '책장',
   members: '모임원',
+  announcements: '공지',
   settings: '설정',
 };
 

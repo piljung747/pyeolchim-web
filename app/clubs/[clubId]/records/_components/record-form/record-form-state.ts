@@ -6,6 +6,7 @@ import type {
   RecordType,
   RecordUpdateRequest,
 } from '@/services/record';
+import { isBlankText, trimText } from '@/shared/lib/blank-text';
 
 import type { RecordFormState, RecordQuestionFieldValue } from './types';
 
@@ -32,8 +33,6 @@ export const toRecordUpdateFormState = (record: RecordResponse): RecordFormState
     quotePageNo: record.quotePageNo === null ? '' : String(record.quotePageNo),
     questionList: record.questionList,
   });
-
-export const isBlankText = (text: string): boolean => text.trim() === '';
 
 export const isRecordFormEmpty = ({ recordText, quoteText, quotePageNo, questionList }: RecordFormState): boolean =>
   [recordText, quoteText, quotePageNo, ...questionList.map(({ questionText }) => questionText)].every(isBlankText);
@@ -68,7 +67,7 @@ export const matchSavedQuestionIds = <T extends RecordQuestionRequest>(
   );
   return questionList.map((question) => {
     if (savedQuestionList.some(({ questionId }) => questionId === question.questionId)) return question;
-    const index = unmatchedList.findIndex(({ questionText }) => questionText === question.questionText.trim());
+    const index = unmatchedList.findIndex(({ questionText }) => questionText === trimText(question.questionText));
     return { ...question, questionId: index < 0 ? null : unmatchedList.splice(index, 1)[0].questionId };
   });
 };

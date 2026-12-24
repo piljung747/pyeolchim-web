@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import { useMaxLength } from '@/hooks/use-max-length';
 import {
   RECORD_FIELD_ERROR_MESSAGE,
@@ -10,14 +11,13 @@ import {
   type RecordFieldErrorMessages,
   type RecordType,
 } from '@/services/record';
+import { isBlankText } from '@/shared/lib/blank-text';
 
 import { RECORD_FORM_ID, RECORD_FORM_TEXT, REFLECTION_TEMPLATE_TEXT } from './constants';
 import { RecordFormLeaveAlert } from './record-form-leave-alert';
 import { RecordFormMobileView } from './record-form-mobile-view';
-import { isBlankText } from './record-form-state';
 import { RecordFormView } from './record-form-view';
 import type { RecordFormProps, RecordFormViewProps } from './types';
-import { useIsMobile } from './use-is-mobile';
 
 const QUESTION_ERROR_KEY_PREFIX = 'questionList.';
 

@@ -4,6 +4,7 @@ import { useToast } from '@/components/common/toast/use-toast';
 import { useRegularScheduleNextDtText, type RegularScheduleFormState } from '@/features/club';
 import { useUpdateRegularSchedule } from '@/hooks/queries/club/use-club-setting-queries';
 import { useReturnFocus } from '@/hooks/use-return-focus';
+import { useSingleRequest } from '@/hooks/use-single-request';
 import {
   getClubFieldErrorMessages,
   regularScheduleUpdateSchema,
@@ -12,7 +13,6 @@ import {
 
 import { CLUB_SETTING_TEXT } from '../constants';
 import type { RequestErrorHandler } from '../types';
-import { useSingleRequest } from './use-single-request';
 
 interface UseRegularScheduleFormParams {
   clubId: number;

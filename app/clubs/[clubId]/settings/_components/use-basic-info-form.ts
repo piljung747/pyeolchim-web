@@ -5,6 +5,7 @@ import { useToast } from '@/components/common/toast/use-toast';
 import { clubSettingQueryOptions, useUpdateBasicInfo } from '@/hooks/queries/club/use-club-setting-queries';
 import { useRegions } from '@/hooks/queries/club/use-club-queries';
 import { useReturnFocus } from '@/hooks/use-return-focus';
+import { useSingleRequest } from '@/hooks/use-single-request';
 import {
   CLUB_FIELD_ERROR_MESSAGE,
   getBasicInfoSchema,
@@ -21,7 +22,6 @@ import {
 
 import { CLUB_SETTING_TEXT } from '../constants';
 import type { BasicInfoFormState, RequestErrorHandler } from '../types';
-import { useSingleRequest } from './use-single-request';
 
 interface UseBasicInfoFormParams {
   clubId: number;

@@ -97,7 +97,9 @@ const TEXT = {
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
+  BOOKSHELF_TAB: '책장',
   MEMBERS_TAB: '모임원',
+  ANNOUNCEMENTS_TAB: '공지',
   SETTING_TAB: '설정',
   INVITE: '초대하기',
   CLUB_MENU: '모임 메뉴',
@@ -560,7 +562,9 @@ test('모임장에게 모든 설정이 보인다', async ({ page, openOtherPage 
   await expect(clubTabs(page)).toHaveText([
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
+    TEXT.ANNOUNCEMENTS_TAB,
     TEXT.SETTING_TAB,
   ]);
   await expect(clubTabs(page).filter({ hasText: TEXT.SETTING_TAB })).toHaveAttribute('aria-current', 'page');
@@ -671,7 +675,13 @@ test('부모임장과 모임원에게 보이는 설정이 권한표와 같다', 
   await expect(memberPage.getByRole('heading', { name: TEXT.CLUB_MANAGER_REQUIRED, level: 1 })).toBeVisible();
   await expect(settingSection(memberPage, SECTION.BASIC_INFO)).toHaveCount(0);
   await openClubHome(memberPage, clubId, clubName);
-  await expect(clubTabs(memberPage)).toHaveText([TEXT.CLUB_HOME_TAB, TEXT.MEETINGS_TAB, TEXT.MEMBERS_TAB]);
+  await expect(clubTabs(memberPage)).toHaveText([
+    TEXT.CLUB_HOME_TAB,
+    TEXT.MEETINGS_TAB,
+    TEXT.BOOKSHELF_TAB,
+    TEXT.MEMBERS_TAB,
+    TEXT.ANNOUNCEMENTS_TAB,
+  ]);
   expect(memberPathList, '요청 기록이 모임 조회를 잡았다').toContain(API_PATH.CLUB(clubId));
   expect(memberPathList, '모임원에게는 설정 조회를 부르지 않는다').not.toContain(API_PATH.CLUB_SETTING(clubId));
 });

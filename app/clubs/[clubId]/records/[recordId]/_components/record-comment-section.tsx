@@ -4,13 +4,13 @@ import { SectionFailed } from '@/components/common/section-failed/section-failed
 import { SectionFrame } from '@/components/common/section-frame/section-frame';
 import { SectionSkeleton } from '@/components/common/section-skeleton/section-skeleton';
 import { useDeleteRecordComment } from '@/hooks/queries/record/use-record-queries';
+import { focusFirst } from '@/hooks/use-focus-after-render';
 
 import { RECORD_COMMENT_SECTION_TEXT } from '../constants';
 import type { RecordCommentSectionProps } from '../types';
 import { RecordCommentDeleteAlert } from './record-comment-delete-alert';
 import { RecordCommentForm } from './record-comment-form';
 import { RecordCommentRow } from './record-comment-row';
-import { focusFirst } from './use-focus-after-render';
 import { useRecordErrorToast } from './use-record-error-toast';
 
 const styles = {

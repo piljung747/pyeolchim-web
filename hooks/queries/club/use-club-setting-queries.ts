@@ -144,6 +144,8 @@ const getClubCloseQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.myParticipation(),
   queryKeys.club.meetingForm(clubId),
   queryKeys.record.clubRoot(clubId),
+  queryKeys.club.announcements(clubId),
+  queryKeys.club.bookshelfRoot(clubId),
   queryKeys.notification.all,
 ];
 
@@ -171,6 +173,8 @@ const getClubQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.meetingsRoot(clubId),
   queryKeys.club.meetingRoot(),
   queryKeys.record.clubRoot(clubId),
+  queryKeys.club.announcements(clubId),
+  queryKeys.club.bookshelfRoot(clubId),
   ...getClubIntroductionQueryKeyList(clubId),
   ...getClubInviteQueryKeyList(),
 ];
@@ -195,7 +199,11 @@ const useRefetchOnClubSettingFailed = (clubId: number, unknownResultQueryKeyList
     if (isUnauthorizedError(error) || isBadRequestError(error)) return;
     if (isClubMemberRequiredError(error)) return void invalidateQueryKeyList([queryKeys.club.byId(clubId)]);
     if (isForbiddenError(error) || isClubClosedError(error)) {
-      return void invalidateQueryKeyList([queryKeys.club.byId(clubId), queryKeys.club.clubSetting(clubId)]);
+      return void invalidateQueryKeyList([
+        queryKeys.club.byId(clubId),
+        queryKeys.club.clubSetting(clubId),
+        queryKeys.club.announcements(clubId),
+      ]);
     }
     // 결과를 모르는 요청은 서버에 저장됐을 수 있어, 화면이 옛 값을 보이지 않게 다시 받는다
     void invalidateQueryKeyList(unknownResultQueryKeyList);

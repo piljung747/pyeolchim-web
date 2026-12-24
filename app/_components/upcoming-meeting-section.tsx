@@ -1,12 +1,12 @@
 import { useId, useState } from 'react';
 
 import { SectionEmpty } from '@/components/common/section-empty/section-empty';
+import { ViewTypeGroup } from '@/components/common/view-type-group/view-type-group';
 
-import { HOME_TEXT } from '../constants';
+import { HOME_TEXT, UPCOMING_MEETING_VIEW_TYPE_OPTION_LIST } from '../constants';
 import type { UpcomingMeetingSectionProps, UpcomingMeetingViewType } from '../types';
 import { UpcomingMeetingCalendar } from './upcoming-meeting-calendar';
 import { UpcomingMeetingRow } from './upcoming-meeting-row';
-import { UpcomingMeetingViewTypeGroup } from './upcoming-meeting-view-type-group';
 import { readUpcomingMeetingViewType, saveUpcomingMeetingViewType } from './upcoming-meeting-view-type-storage';
 
 const styles = {
@@ -48,7 +48,12 @@ export function UpcomingMeetingSection({ meetingList, preparingMeetingList, titl
         <h2 ref={titleRef} id={titleId} tabIndex={-1} className={styles.title}>
           {HOME_TEXT.UPCOMING_MEETING_TITLE}
         </h2>
-        <UpcomingMeetingViewTypeGroup value={viewType} onValueChange={handleViewTypeChange} />
+        <ViewTypeGroup
+          value={viewType}
+          onValueChange={handleViewTypeChange}
+          options={UPCOMING_MEETING_VIEW_TYPE_OPTION_LIST}
+          aria-label={HOME_TEXT.UPCOMING_MEETING_VIEW_TYPE}
+        />
       </div>
       {renderMeetingList()}
     </section>
