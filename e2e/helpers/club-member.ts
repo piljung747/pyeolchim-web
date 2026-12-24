@@ -112,6 +112,16 @@ async function readMemberAccountId(
   return accountIdList[0];
 }
 
+export async function readMemberAccountIdByApi(
+  apiPage: Page,
+  testAccount: ClubTestAccount,
+  clubId: number,
+  nickname: string
+): Promise<number> {
+  const accessToken = await loginByApi(apiPage, testAccount);
+  return readMemberAccountId(apiPage, testAccount.apiOrigin, accessToken, clubId, nickname);
+}
+
 export async function updateClubMemberRoleByApi(
   apiPage: Page,
   leader: ClubTestAccount,

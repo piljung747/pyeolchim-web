@@ -5,6 +5,7 @@ export type NotificationScreenType =
   | 'MEETING_LIST'
   | 'MEETING_UPDATE'
   | 'MEETING_RECORD'
+  | 'RECORD'
   | 'CLUB_MEMBER'
   | 'CLUB_HOME'
   | 'CLUB_INTRODUCTION'
@@ -21,6 +22,8 @@ export interface NotificationResponse {
   screenType: string;
   clubId: number | null;
   meetingId: number | null;
+  // screenType 이 RECORD 일 때만 값이 있다
+  recordId: number | null;
   clubName: string | null;
   representativeImage: ClubImage | null;
   notificationDtm: string;

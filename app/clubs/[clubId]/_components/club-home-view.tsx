@@ -39,7 +39,7 @@ const getNextMeetingEmptyText = (
 };
 
 export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHomeViewProps) {
-  const { nextMeeting, preparingMeeting, meetingRegisterAvailability, memberList } = clubHome;
+  const { nextMeeting, preparingMeeting, meetingRegisterAvailability, memberList, recentRecordList } = clubHome;
   const isManager = isClubManager(club.myMemberRole);
   const isMeetingRegisterVisible =
     isManager &&
@@ -94,7 +94,11 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
             {renderNextMeeting()}
           </SectionFrame>
         )}
-        <RecentRecordSection isClubClosed={club.clubClosed} />
+        <RecentRecordSection
+          clubId={club.clubId}
+          isClubClosed={club.clubClosed}
+          recentRecordList={recentRecordList}
+        />
       </div>
       <div className={styles.side}>
         <ClubMemberSection clubId={club.clubId} memberCount={club.memberCount} memberList={memberList} />

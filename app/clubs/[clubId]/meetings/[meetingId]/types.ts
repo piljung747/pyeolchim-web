@@ -9,13 +9,39 @@ import type {
   ReminderAvailability,
   RsvpOption,
 } from '@/services/club';
+import type { RecordItemResponse, RecordListResponse } from '@/services/record';
 
 export interface MeetingContentProps {
   clubId: number;
   meetingId: number;
 }
 
-export interface MeetingViewProps {
+// 기록 조회는 회차 조회와 따로 실패한다. 받지 못했으면 records 가 null 이다
+export interface MeetingRecordsProps {
+  records: RecordListResponse | null;
+  isRecordsPending: boolean;
+  onRecordsRetry: () => void;
+}
+
+export interface MeetingRecordsContentProps extends Omit<MeetingViewProps, keyof MeetingRecordsProps> {
+  onMeetingRefetch: () => void;
+}
+
+export interface RecordSectionProps extends MeetingRecordsProps {
+  clubId: number;
+  meetingId: number;
+  isCancelled: boolean;
+  variant: MeetingLayoutVariant;
+  className?: string;
+}
+
+export interface RecordCardProps {
+  clubId: number;
+  recordItem: RecordItemResponse;
+  variant: MeetingLayoutVariant;
+}
+
+export interface MeetingViewProps extends MeetingRecordsProps {
   clubId: number;
   clubName: string;
   clubType: ClubType;
@@ -95,13 +121,19 @@ export interface MeetingCancelledBannerProps {
 
 export interface MyRsvpProps {
   rsvpText: string | null;
+  reflectionMessage?: string;
   optionList: RsvpOption[];
   disabled: boolean;
   isPending: boolean;
   onSelect: (rsvpStat: RsvpOption['value']) => void;
 }
 
-export interface RsvpBottomBarProps extends MyRsvpProps {
+export interface MeetingBottomBarProps {
+  label?: string;
+  children: ReactNode;
+}
+
+export interface RsvpBottomBarProps extends Omit<MyRsvpProps, 'reflectionMessage'> {
   rsvpMessage: string | null;
 }
 
@@ -154,7 +186,9 @@ export interface MeetingSidePanelProps {
   myRsvpProps: MyRsvpProps;
   rsvpMessage: string | null;
   attendeeCountText: string;
-  // 둘 다 모임 관리자에게만 준다. 시작한 회차에는 수정 주소가 없다
+  // 후기를 쓸 수 없으면 null 이다
+  reflectionRegisterHref: string | null;
+  // 아래 둘은 모임 관리자에게만 준다. 시작한 회차에는 수정 주소가 없다
   meetingUpdateHref: string | null;
   onKakaoShare?: () => void;
   className?: string;

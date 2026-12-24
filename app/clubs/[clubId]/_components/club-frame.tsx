@@ -26,7 +26,10 @@ const styles = {
   main: 'flex-1 bg-bg-page px-5 pt-6 pb-12 md:px-10 md:pt-10 md:pb-30',
   mainClubSetting: 'md:pb-20',
   mainClubHeaderMobileHidden: 'flex-1 bg-bg-page md:px-10 md:pt-10 md:pb-30',
+  mainClubHeaderHidden: 'flex-1 bg-bg-page md:px-10 md:pt-10 md:pb-20',
   container: 'mx-auto w-full md:max-w-360',
+  containerClubHeaderHidden: 'mx-auto w-full md:max-w-210',
+  sectionStateClubHeaderHidden: 'max-md:px-5 max-md:pt-6',
   clubHeaderMobileHidden: 'max-md:hidden',
   mobileHeader: 'flex h-14 items-center border-b border-border-default bg-bg-page px-2 md:hidden',
   back: 'relative flex size-10 shrink-0 items-center justify-center rounded-md text-icon-primary outline-none before:absolute before:inset-x-0 before:-inset-y-0.5 focus-visible:ring-2 focus-visible:ring-border-focus',
@@ -46,7 +49,7 @@ export function ClubFrameSpinner() {
   );
 }
 
-// 768 미만 회차 상세는 웹 머리말과 모임 머리를 모두 숨기므로, 상세가 자기 상단 바를 그리기 전의 화면에는 돌아갈 길을 따로 둔다
+// 768 미만에서 웹 머리말과 모임 머리를 모두 숨기는 화면은, 자기 상단 바를 그리기 전에 돌아갈 길이 없어 따로 둔다
 export function ClubFrameMobileHeader({ clubId }: ClubFrameMobileHeaderProps) {
   return (
     <div className={styles.mobileHeader}>
@@ -57,12 +60,23 @@ export function ClubFrameMobileHeader({ clubId }: ClubFrameMobileHeaderProps) {
   );
 }
 
+const getMainClassName = ({
+  selectedTab,
+  isClubHeaderMobileHidden,
+  isClubHeaderHidden,
+}: Pick<ClubFrameProps, 'selectedTab' | 'isClubHeaderMobileHidden' | 'isClubHeaderHidden'>): string => {
+  if (isClubHeaderHidden) return styles.mainClubHeaderHidden;
+  if (isClubHeaderMobileHidden) return styles.mainClubHeaderMobileHidden;
+  return cn(styles.main, selectedTab === 'settings' && styles.mainClubSetting);
+};
+
 // 모임 조회의 200003 은 없는 페이지가 아니라 모임원 전용 화면이다. 비공개 모임이 있는지 드러내지 않는다
 export function ClubFrame({
   clubId,
   selectedTab = 'meetings',
   isClubManagerRequired = false,
   isClubHeaderMobileHidden = false,
+  isClubHeaderHidden = false,
   children,
 }: ClubFrameProps) {
   const isClubHome = selectedTab === 'home';
@@ -72,7 +86,8 @@ export function ClubFrame({
   const isClubMemberRequired = club.isError && isClubNotFoundError(club.error);
   const isFailed =
     club.isError && !isClubMemberRequired && !isUnauthorizedError(club.error) && club.data === undefined;
-  const failedDtm = isFailed && !isClubHome ? club.errorUpdatedAt : 0;
+  const isSectionStateVisible = isClubHome || isClubHeaderHidden;
+  const failedDtm = isFailed && !isSectionStateVisible ? club.errorUpdatedAt : 0;
 
   // 개발 모드의 엄격 모드는 초기값 함수를 두 번 부르므로, 신호는 초기값에서가 아니라 마운트 뒤에 지운다
   useEffect(() => {
@@ -87,7 +102,7 @@ export function ClubFrame({
   const closeInviteShareDialog = useCallback(() => setIsInviteShareDialogOpen(false), []);
 
   const withMobileHeader = (content: ReactNode) =>
-    isClubHeaderMobileHidden ? (
+    isClubHeaderMobileHidden || isClubHeaderHidden ? (
       <>
         <ClubFrameMobileHeader clubId={clubId} />
         {content}
@@ -98,14 +113,13 @@ export function ClubFrame({
 
   if (isClubMemberRequired) return withMobileHeader(<NotFoundView title={CLUB_FRAME_TEXT.CLUB_MEMBER_REQUIRED} />);
 
-  const mainClassName = isClubHeaderMobileHidden
-    ? styles.mainClubHeaderMobileHidden
-    : cn(styles.main, selectedTab === 'settings' && styles.mainClubSetting);
+  const mainClassName = getMainClassName({ selectedTab, isClubHeaderMobileHidden, isClubHeaderHidden });
+  const containerClassName = isClubHeaderHidden ? styles.containerClubHeaderHidden : styles.container;
   if (!club.data) {
-    if (isClubHome && (club.isPending || isFailed)) {
-      return (
+    if (isSectionStateVisible && (club.isPending || isFailed)) {
+      return withMobileHeader(
         <main className={mainClassName}>
-          <div className={styles.container}>
+          <div className={cn(containerClassName, isClubHeaderHidden && styles.sectionStateClubHeaderHidden)}>
             {isFailed ? <SectionFailed onRetry={() => void club.refetch()} /> : <SectionSkeleton variant="card" />}
           </div>
         </main>
@@ -136,9 +150,10 @@ export function ClubFrame({
   return (
     <>
       <main className={mainClassName}>
-        <div className={styles.container}>
+        <div className={containerClassName}>
           {isClubHome && <ClubCoverImage club={club.data} />}
-          {isClubHeaderMobileHidden ? <div className={styles.clubHeaderMobileHidden}>{header}</div> : header}
+          {!isClubHeaderHidden &&
+            (isClubHeaderMobileHidden ? <div className={styles.clubHeaderMobileHidden}>{header}</div> : header)}
           {children(club.data, openInviteShareDialog)}
         </div>
       </main>

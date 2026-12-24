@@ -22,8 +22,9 @@ const styles = {
   meetingPeriodLabel: 'sr-only',
   meetingRegister: 'ml-auto',
   list: 'overflow-hidden rounded-lg border border-border-default bg-bg-page',
-  // 행 사이 선은 행 높이 112 안에 든다(마지막 행은 선 없이 112)
-  listItem: 'h-28 border-b border-border-default last:border-b-0',
+  // 768 이상에서 행 사이 선은 행 높이 112 안에 든다(마지막 행은 선 없이 112)
+  listItem:
+    'h-28 border-b border-border-default last:border-b-0 max-md:grid max-md:h-auto max-md:min-h-28 max-md:grid-cols-1',
   empty: 'flex h-60 flex-col items-center justify-center gap-1 rounded-2xl border border-border-default',
   emptyText: 'text-label-16-regular text-text-secondary',
   more: 'w-full',

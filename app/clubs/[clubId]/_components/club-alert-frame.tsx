@@ -26,6 +26,7 @@ export function ClubAlertFrame({
   title,
   description,
   confirmLabel,
+  cancelLabel = CLUB_ALERT_FRAME_TEXT.BACK,
   onClose,
   onConfirm,
   onFocusReturn,
@@ -34,7 +35,7 @@ export function ClubAlertFrame({
   // 저장이 실패하면 알럿이 남으므로 누른 버튼으로 되돌린다. 닫힌 뒤의 초점은 onFocusReturn 이 맡는다
   const rememberConfirmButton = useReturnFocus(isPending, () => {});
 
-  // 요청 중에 닫히면 결과를 받을 자리가 사라지므로 ESC 도 [돌아가기] 도 받지 않는다
+  // 요청 중에 닫히면 결과를 받을 자리가 사라지므로 ESC 도 왼쪽 버튼도 받지 않는다
   const handleOpenChange = (open: boolean) => {
     if (!open && !isPending) onClose();
   };
@@ -47,15 +48,21 @@ export function ClubAlertFrame({
 
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
-      <AlertDialogContent className={styles.content} onCloseAutoFocus={handleCloseAutoFocus}>
+      <AlertDialogContent
+        className={styles.content}
+        onCloseAutoFocus={handleCloseAutoFocus}
+        {...(description === undefined && { 'aria-describedby': undefined })}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription className={styles.description}>{description}</AlertDialogDescription>
+          {description !== undefined && (
+            <AlertDialogDescription className={styles.description}>{description}</AlertDialogDescription>
+          )}
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel className={styles.action} disabled={isPending}>
-            {CLUB_ALERT_FRAME_TEXT.BACK}
+            {cancelLabel}
           </AlertDialogCancel>
           <Button
             type="button"

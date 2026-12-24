@@ -25,7 +25,7 @@ const styles = {
 
 export function NotificationRow({ notification, now, onNotificationClick }: NotificationRowProps) {
   const { read, clubName, representativeImage, notificationText, notificationDtm } = notification;
-  const route = resolveNotificationRoute(notification.screenType, notification.clubId, notification.meetingId);
+  const route = resolveNotificationRoute(notification);
   const imageProps = representativeImage && toClubImageProps(representativeImage, 'representativeImage');
   const className = cn(styles.row, read ? styles.readRow : styles.unreadRow);
   const handleClick = () => onNotificationClick(notification);

@@ -9,7 +9,7 @@ import type { NotFoundViewProps } from '../types';
 
 const styles = {
   layout: 'px-5',
-  title: 'text-heading-24-bold text-text-primary',
+  title: 'text-heading-24-bold break-keep wrap-break-word text-text-primary',
   action: 'w-full',
 };
 

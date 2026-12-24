@@ -43,7 +43,7 @@ import { CLUB_FRAME_TEXT } from '../../../constants';
 import { MEETING_REFETCH_INTERVAL_MS } from '../../constants';
 import { MEETING_TEXT } from '../constants';
 import type { MeetingContentProps, MemberRsvpUpdateHandler } from '../types';
-import { MeetingView } from './meeting-view';
+import { MeetingRecordsContent } from './meeting-records-content';
 import { PreparingMeetingView } from './preparing-meeting-view';
 
 const ONLINE_JOIN_OPEN_MINUTES_BEFORE_START = 30;
@@ -214,7 +214,7 @@ export function MeetingContent({ clubId, meetingId }: MeetingContentProps) {
         return (
           <>
             {isManager && meetingStat !== 'CANCELLED' && <KakaoSdkScript />}
-            <MeetingView
+            <MeetingRecordsContent
               clubId={clubId}
               clubName={club.clubName}
               clubType={club.clubType}
@@ -232,6 +232,7 @@ export function MeetingContent({ clubId, meetingId }: MeetingContentProps) {
               }
               onMemberRsvpUpdate={handleMemberRsvpUpdate}
               onReminderSend={handleReminderSend}
+              onMeetingRefetch={refetchMeeting}
             />
           </>
         );

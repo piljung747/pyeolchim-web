@@ -143,6 +143,7 @@ const getClubCloseQueryKeyList = (clubId: number): QueryKey[] => [
   ...getPreparingMeetingQueryKeyList(clubId),
   queryKeys.club.myParticipation(),
   queryKeys.club.meetingForm(clubId),
+  queryKeys.record.clubRoot(clubId),
   queryKeys.notification.all,
 ];
 
@@ -169,6 +170,7 @@ const getClubQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.meetingForm(clubId),
   queryKeys.club.meetingsRoot(clubId),
   queryKeys.club.meetingRoot(),
+  queryKeys.record.clubRoot(clubId),
   ...getClubIntroductionQueryKeyList(clubId),
   ...getClubInviteQueryKeyList(),
 ];

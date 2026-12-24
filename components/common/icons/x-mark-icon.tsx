@@ -4,17 +4,19 @@ import type { SVGProps } from 'react';
 const X_MARK_PATH = 'M6 6L18 18M18 6L6 18';
 
 const X_MARK_ICON_VARIANT = {
-  default: { strokeWidth: '1.6', path: X_MARK_PATH },
-  inviteShareDialog: { strokeWidth: '1.5', path: X_MARK_PATH },
-  memberRsvpRow: { strokeWidth: '2.4', path: 'M7.2 7.2L16.8 16.8M16.8 7.2L7.2 16.8' },
+  default: { size: 24, strokeWidth: '1.6', path: X_MARK_PATH },
+  inviteShareDialog: { size: 24, strokeWidth: '1.5', path: X_MARK_PATH },
+  memberRsvpRow: { size: 24, strokeWidth: '2.4', path: 'M7.2 7.2L16.8 16.8M16.8 7.2L7.2 16.8' },
+  recordQuestionField: { size: 20, strokeWidth: '1.6', path: 'M5 5L15 15M15 5L5 15' },
+  recordFormMobileHeader: { size: 24, strokeWidth: '2', path: 'M7 7L17 17M17 7L7 17' },
 } as const;
 
 type XMarkIconVariant = keyof typeof X_MARK_ICON_VARIANT;
 
 export function XMarkIcon({ variant = 'default', ...props }: SVGProps<SVGSVGElement> & { variant?: XMarkIconVariant }) {
-  const { strokeWidth, path } = X_MARK_ICON_VARIANT[variant];
+  const { size, strokeWidth, path } = X_MARK_ICON_VARIANT[variant];
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none" aria-hidden="true" {...props}>
       <path d={path} stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" />
     </svg>
   );

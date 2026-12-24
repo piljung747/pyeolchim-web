@@ -1,4 +1,5 @@
 import type { SocialProviderSegment } from '@/services/auth/types';
+import type { RecordType } from '@/services/record/types';
 
 // 화면·링크는 경로 문자열 대신 여기를 쓰고, 새 라우트를 만들면 함께 등재한다
 export const ROUTES = {
@@ -15,6 +16,10 @@ export const ROUTES = {
   MEETING_REGISTER: (clubId: number) => `/clubs/${clubId}/meetings/new`,
   MEETING: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}`,
   MEETING_UPDATE: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}/edit`,
+  RECORD_REGISTER: (clubId: number, meetingId: number, recordType?: RecordType) =>
+    `/clubs/${clubId}/meetings/${meetingId}/records/new${recordType === undefined ? '' : `?recordType=${recordType}`}`,
+  RECORD: (clubId: number, recordId: number) => `/clubs/${clubId}/records/${recordId}`,
+  RECORD_UPDATE: (clubId: number, recordId: number) => `/clubs/${clubId}/records/${recordId}/edit`,
   INVITE: (inviteLinkToken: string) => `/invite/${inviteLinkToken}`,
   INVITE_CODE: '/invite/code',
   NOTIFICATIONS: '/notifications',
@@ -33,3 +38,6 @@ export const ROUTE_PREFIX = {
 
 // 회차 상세는 768 미만에서 웹 헤더·푸터 대신 자기 상단 바를 쓴다. 만들기(new)·수정(edit) 주소는 걸리지 않는다
 export const MEETING_ROUTE_PATTERN = /^\/clubs\/\d+\/meetings\/\d+$/;
+
+// 기록 쓰기·상세·고치기도 768 미만에서 자기 상단 바를 쓴다
+export const RECORD_SCREEN_ROUTE_PATTERN = /^\/clubs\/\d+\/(meetings\/\d+\/records\/new|records\/\d+(\/edit)?)$/;

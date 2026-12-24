@@ -1,3 +1,5 @@
+import type { RecordItemResponse, RecordType } from '@/services/record';
+
 import type { ClubTab } from './types';
 
 export const CLUB_HOME_TEXT = {
@@ -23,6 +25,7 @@ export const CLUB_HOME_TEXT = {
     `참석 ${attendeeCount}${maxAttendeeCount === null ? '' : `/${maxAttendeeCount}`}명 · 응답 마감 ${rsvpDeadlineDtmText}`,
   MY_RSVP: '내 응답',
   RECENT_RECORD_TITLE: '최근 기록',
+  RECENT_RECORD_META: (nickname: string, recordChildCountText: string) => `${nickname} · ${recordChildCountText}`,
   RECENT_RECORD_EMPTY: '아직 남긴 기록이 없어요',
   RECENT_RECORD_EMPTY_GUIDE: '첫 모임이 끝나면 발제와 후기가 여기에 모여요',
   CLUB_MEMBER_TITLE: '모임원',
@@ -32,6 +35,14 @@ export const CLUB_HOME_TEXT = {
   MEMBER_AVATAR_LIST_LABEL: (nicknameList: string[], remainingMemberCount: number) =>
     remainingMemberCount > 0 ? `${nicknameList.join(', ')} 외 ${remainingMemberCount}명` : nicknameList.join(', '),
 } as const;
+
+type RecordChildCounts = Pick<RecordItemResponse, 'questionCount' | 'answerCount' | 'commentCount'>;
+
+export const RECORD_CHILD_COUNT_TEXT: Readonly<Record<RecordType, (counts: RecordChildCounts) => string>> = {
+  PRESENTATION: ({ questionCount, answerCount, commentCount }) =>
+    `질문 ${questionCount} · 답 ${answerCount} · 댓글 ${commentCount}`,
+  REFLECTION: ({ commentCount }) => `댓글 ${commentCount}`,
+};
 
 export const NEXT_MEETING_EMPTY_TEXT = {
   FIRST_REGISTER: '첫 회차를 만들어 보세요',

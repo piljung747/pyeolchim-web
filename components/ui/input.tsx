@@ -6,8 +6,14 @@ import { cn } from "@/lib/utils"
 const inputBoxClassName =
   "h-12 w-full min-w-0 rounded-md border border-border-strong bg-bg-page px-4 text-label-16-regular text-text-primary"
 
-function Input({ className, type, unit, ...props }: React.ComponentProps<"input"> & { unit?: string }) {
-  if (unit === undefined) {
+function Input({
+  className,
+  type,
+  unit,
+  prefixText,
+  ...props
+}: React.ComponentProps<"input"> & { unit?: string; prefixText?: string }) {
+  if (unit === undefined && prefixText === undefined) {
     return (
       <input
         type={type}
@@ -24,25 +30,36 @@ function Input({ className, type, unit, ...props }: React.ComponentProps<"input"
       />
     )
   }
-  // 단위는 입력값이 아니라서 칸 상자를 바깥 div 로 옮기고, 상태 모양은 안의 input 상태를 has-[] 로 읽어 같게 그린다
+  // 단위와 앞 글은 입력값이 아니라서 칸 상자를 바깥 div 로 옮기고, 상태 모양은 안의 input 상태를 has-[] 로 읽어 같게 그린다
   return (
     <div
       data-slot="input"
       className={cn(
         inputBoxClassName,
-        "flex items-center gap-2",
+        "group/input flex items-center",
+        prefixText === undefined ? "gap-2" : "gap-1",
         "has-[input:focus-visible]:border-border-focus has-[input:focus-visible]:ring-1 has-[input:focus-visible]:ring-border-focus has-[input:focus-visible]:ring-inset",
         "has-[input[aria-invalid=true]]:border-text-danger",
         "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:border-border-default has-[input:disabled]:bg-bg-sunken",
         className
       )}
     >
+      {prefixText !== undefined && (
+        <span
+          className={cn(
+            "shrink-0 group-has-[input:disabled]/input:text-text-disabled",
+            !props.value && "text-text-tertiary"
+          )}
+        >
+          {prefixText}
+        </span>
+      )}
       <input
         type={type}
         className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-text-tertiary disabled:cursor-not-allowed disabled:text-text-disabled disabled:placeholder:text-text-disabled"
         {...props}
       />
-      <span className="shrink-0 text-label-16-regular text-text-secondary">{unit}</span>
+      {unit !== undefined && <span className="shrink-0 text-label-16-regular text-text-secondary">{unit}</span>}
     </div>
   )
 }
