@@ -566,9 +566,10 @@ export const toDtText = (dtm: string, { hasDayOfWeek = false }: { hasDayOfWeek?:
 const YEAR_LENGTH = 4;
 
 // 여러 해의 글과 책이 함께 쌓이는 화면은 올해가 아닌 날짜에 연도를 붙인다
-export const toDtTextWithYear = (dtm: string): string => {
+export const toDtTextWithYear = (dtm: string, options: { hasDayOfWeek?: boolean } = {}): string => {
   const year = dtm.slice(0, YEAR_LENGTH);
-  return year === getKstNow().slice(0, YEAR_LENGTH) ? toDtText(dtm) : `${year}년 ${toDtText(dtm)}`;
+  const dtText = toDtText(dtm, options);
+  return year === getKstNow().slice(0, YEAR_LENGTH) ? dtText : `${year}년 ${dtText}`;
 };
 
 // getDayOfWeekIndex 의 순서(0 이 일요일)다

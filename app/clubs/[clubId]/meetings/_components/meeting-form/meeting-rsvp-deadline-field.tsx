@@ -2,13 +2,13 @@
 
 import { useState } from 'react';
 
+import { DtTrigger } from '@/components/common/dt-field/dt-field';
 import { MonthCalendar } from '@/components/common/month-calendar/month-calendar';
+import { TmSelect } from '@/components/common/tm-select/tm-select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { toDtText, toMeetingDtmText } from '@/services/club';
 
 import { MEETING_FORM_TEXT } from './constants';
-import { MeetingDtTrigger } from './meeting-dt-field';
-import { MeetingTmSelect } from './meeting-tm-select';
 import type { MeetingRsvpDeadlineFieldProps } from './types';
 
 const styles = {
@@ -42,7 +42,7 @@ export function MeetingRsvpDeadlineField({
   return (
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <MeetingDtTrigger
+        <DtTrigger
           id={id}
           placeholder={MEETING_FORM_TEXT.RSVP_DEADLINE_PLACEHOLDER}
           text={toRsvpDeadlineText(dt, tm)}
@@ -53,7 +53,7 @@ export function MeetingRsvpDeadlineField({
       </PopoverTrigger>
       <PopoverContent align="start" className={styles.popover}>
         <MonthCalendar value={dt} today={today} onValueChange={(rsvpDeadlineDt) => onChange({ rsvpDeadlineDt })} />
-        <MeetingTmSelect
+        <TmSelect
           value={tm}
           placeholder={MEETING_FORM_TEXT.RSVP_DEADLINE_TM_LABEL}
           aria-label={MEETING_FORM_TEXT.RSVP_DEADLINE_TM_LABEL}

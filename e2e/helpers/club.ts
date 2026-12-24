@@ -9,7 +9,7 @@ import {
   signupWithEmailThroughScreen,
   type E2eAccount,
 } from './account';
-import { isPost, type ApiResponse } from './backend';
+import { buildHeaders, isPost, type ApiResponse } from './backend';
 import { waitForHydration } from './hydration';
 
 const API_PATH = {
@@ -47,6 +47,24 @@ export async function loginByApi(page: Page, testAccount: ClubTestAccount): Prom
   });
   expect(response.status()).toBe(200);
   return ((await response.json()) as ApiResponse<{ accessToken: string }>).data.accessToken;
+}
+
+// API 로그인은 그 컨텍스트의 리프레시 쿠키를 바꾸므로 apiPage 는 화면을 열지 않는 컨텍스트라야 한다
+export async function requestByApi<T>(
+  apiPage: Page,
+  testAccount: ClubTestAccount,
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  data?: object
+): Promise<T> {
+  const accessToken = await loginByApi(apiPage, testAccount);
+  const response = await apiPage.request.fetch(`${testAccount.apiOrigin}${path}`, {
+    method,
+    data,
+    headers: buildHeaders(accessToken),
+  });
+  expect(response.status(), `${method} ${path} 응답 ${await response.text()}`).toBe(200);
+  return ((await response.json()) as ApiResponse<T>).data;
 }
 
 // 참여 수 상한을 화면으로 채우면 테스트 하나가 모임 열 개를 만드는 시간을 쓴다. 상한 판정만 보려고 만들기 API 를 직접 부른다.

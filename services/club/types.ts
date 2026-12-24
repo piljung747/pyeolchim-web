@@ -1,4 +1,5 @@
 import type { RecordType } from '@/services/record/types';
+import type { VoteType } from '@/services/vote/types';
 
 // 필드명은 서버 JSON 키 그대로라 임의로 개명하지 않는다
 export type ClubVisibility = 'PUBLIC' | 'PRIVATE';
@@ -494,6 +495,19 @@ export interface ClubHomeResponse {
   // 최근에 올린 순으로 3개까지 온다
   recentRecordList: RecentRecordResponse[];
   pinnedAnnouncement: PinnedAnnouncementResponse | null;
+  openVoteCount: number;
+  nextClosingVote: NextClosingVoteResponse | null;
+}
+
+export interface NextClosingVoteResponse {
+  voteId: number;
+  voteType: VoteType;
+  voteQuestion: string;
+  voteDeadlineDtm: string;
+  memberCount: number;
+  voterCount: number;
+  voted: boolean;
+  candidateCount: number;
 }
 
 export interface PinnedAnnouncementResponse {

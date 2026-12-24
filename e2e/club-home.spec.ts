@@ -59,6 +59,7 @@ const TEXT = {
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
+  VOTES_TAB: '투표',
   BOOKSHELF_TAB: '책장',
   MEMBERS_TAB: '모임원',
   ANNOUNCEMENTS_TAB: '공지',
@@ -280,6 +281,7 @@ test('뒤 슬라이스 칸은 비어 있거나 숨겨진다', async ({ page, ope
   await expect(main.getByRole('link')).toHaveText([
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.VOTES_TAB,
     TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
     TEXT.ANNOUNCEMENTS_TAB,
@@ -288,12 +290,14 @@ test('뒤 슬라이스 칸은 비어 있거나 숨겨진다', async ({ page, ope
     TEXT.ALL_MEMBERS,
   ]);
   await expect(main.getByRole('button')).toHaveText([TEXT.COVER_IMAGE_CHANGE, TEXT.INVITE]);
-  await expect(main.getByText(/투표|고정|최근 사진|\d\/3 완료/)).toHaveCount(0);
+  await expect(main.getByText(/투표/), '진행 중인 투표가 없으면 묶음이 없고 탭만 있다').toHaveText([TEXT.VOTES_TAB]);
+  await expect(main.getByText(/고정|최근 사진|\d\/3 완료/)).toHaveCount(0);
 
   const tabs = page.getByRole('navigation', { name: TEXT.CLUB_TABS });
   await expect(tabs.getByRole('link')).toHaveText([
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.VOTES_TAB,
     TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
     TEXT.ANNOUNCEMENTS_TAB,

@@ -3,8 +3,20 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { TM_OPTION_LIST } from '@/services/club';
 
-import { TM_SELECT_SCROLL_OPTION } from './constants';
-import type { MeetingTmSelectProps } from './types';
+interface TmSelectProps {
+  id?: string;
+  value: string | null;
+  placeholder: string;
+  disabled?: boolean;
+  className?: string;
+  'aria-label'?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
+  onValueChange: (tm: string) => void;
+  onOpenChange?: (open: boolean) => void;
+}
+
+const SCROLL_OPTION = '19:00';
 
 const styles = {
   content: 'max-h-80',
@@ -16,7 +28,7 @@ const scrollToTop = (item: HTMLDivElement | null) => {
   if (item && viewport instanceof HTMLElement) viewport.scrollTop = item.offsetTop;
 };
 
-export function MeetingTmSelect({
+export function TmSelect({
   id,
   value,
   placeholder,
@@ -27,7 +39,7 @@ export function MeetingTmSelect({
   'aria-describedby': ariaDescribedby,
   onValueChange,
   onOpenChange,
-}: MeetingTmSelectProps) {
+}: TmSelectProps) {
   return (
     <Select value={value ?? ''} onValueChange={onValueChange} onOpenChange={onOpenChange} disabled={disabled}>
       <SelectTrigger
@@ -44,7 +56,7 @@ export function MeetingTmSelect({
           <SelectItem
             key={option.value}
             value={option.value}
-            ref={value === null && option.value === TM_SELECT_SCROLL_OPTION ? scrollToTop : undefined}
+            ref={value === null && option.value === SCROLL_OPTION ? scrollToTop : undefined}
           >
             {option.label}
           </SelectItem>

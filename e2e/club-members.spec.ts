@@ -108,6 +108,7 @@ const TEXT = {
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
+  VOTES_TAB: '투표',
   BOOKSHELF_TAB: '책장',
   MEMBERS_TAB: '모임원',
   ANNOUNCEMENTS_TAB: '공지',
@@ -776,6 +777,7 @@ test('모임원 탭은 모든 모임원에게 보인다', async ({ page, openOth
   await expect(tabs.getByRole('link')).toHaveText([
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.VOTES_TAB,
     TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
     TEXT.ANNOUNCEMENTS_TAB,
@@ -896,6 +898,7 @@ test('역할 알림을 누르면 정한 화면으로 간다', async ({ page, ope
   const memberTabList = [
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.VOTES_TAB,
     TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
     TEXT.ANNOUNCEMENTS_TAB,

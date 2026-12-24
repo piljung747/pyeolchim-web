@@ -90,7 +90,11 @@ const useRefetchOnAnnouncementRejected = (clubId: number) => {
   const changedQueryKeyList = getAnnouncementChangeQueryKeyList(clubId);
   return (error: unknown): void => {
     if (isClubClosedError(error) || isMyMemberRoleChangedError(error)) {
-      return void invalidateQueryKeyList([queryKeys.club.byId(clubId), ...changedQueryKeyList]);
+      return void invalidateQueryKeyList([
+        queryKeys.club.byId(clubId),
+        queryKeys.vote.clubRoot(clubId),
+        ...changedQueryKeyList,
+      ]);
     }
     if (isAnnouncementNotFoundError(error)) return void invalidateQueryKeyList(changedQueryKeyList);
     // 남은 실패에는 저장됐는지 모르는 요청도 있다. 바로 다시 받으면 쓰던 상자의 자리가 바뀔 수 있어 낡음 표시만 한다.

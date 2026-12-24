@@ -6,6 +6,7 @@ const CHECK_ICON_VARIANT = {
   chip: { size: 16, d: 'M3.33333 8.33333L6.33333 11.3333L12.6667 5', strokeWidth: '1.73333' },
   imageOption: { size: 14, d: 'M3 7.2L5.6 9.8L11 4.4', strokeWidth: '1.8' },
   success: { size: 16, d: 'M3.5 8.5L6.5 11.5L12.5 4.5', strokeWidth: '1.5' },
+  voteRow: { size: 18, d: 'M4 9.5L7.2 12.5L14 5.5', strokeWidth: '1.8' },
 } as const;
 
 type CheckIconVariant = keyof typeof CHECK_ICON_VARIANT;

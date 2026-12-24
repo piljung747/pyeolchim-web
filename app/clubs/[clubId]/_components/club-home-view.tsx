@@ -12,6 +12,7 @@ import type { ClubHomeViewProps } from '../types';
 import { ClubClosedBanner } from './club-closed-banner';
 import { ClubHomeNextMeetingCard } from './club-home-next-meeting-card';
 import { ClubMemberSection } from './club-member-section';
+import { OpenVoteSection } from './open-vote-section';
 import { PinnedAnnouncementCard } from './pinned-announcement-card';
 import { RecentRecordSection } from './recent-record-section';
 
@@ -91,18 +92,25 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
         {club.clubClosed ? (
           <ClubClosedBanner clubCloseDt={club.clubCloseDt} />
         ) : (
-          <SectionFrame
-            title={CLUB_HOME_TEXT.NEXT_MEETING_TITLE}
-            action={
-              isMeetingRegisterVisible && (
-                <Button asChild variant="secondary" size="sm" className={styles.meetingRegister}>
-                  <Link href={ROUTES.MEETING_REGISTER(club.clubId)}>{CLUB_HOME_TEXT.MEETING_REGISTER}</Link>
-                </Button>
-              )
-            }
-          >
-            {renderNextMeeting()}
-          </SectionFrame>
+          <>
+            <OpenVoteSection
+              clubId={club.clubId}
+              openVoteCount={clubHome.openVoteCount}
+              nextClosingVote={clubHome.nextClosingVote}
+            />
+            <SectionFrame
+              title={CLUB_HOME_TEXT.NEXT_MEETING_TITLE}
+              action={
+                isMeetingRegisterVisible && (
+                  <Button asChild variant="secondary" size="sm" className={styles.meetingRegister}>
+                    <Link href={ROUTES.MEETING_REGISTER(club.clubId)}>{CLUB_HOME_TEXT.MEETING_REGISTER}</Link>
+                  </Button>
+                )
+              }
+            >
+              {renderNextMeeting()}
+            </SectionFrame>
+          </>
         )}
         {renderPinnedAnnouncement(styles.mainPinnedAnnouncement)}
         <RecentRecordSection

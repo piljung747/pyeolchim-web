@@ -7,15 +7,15 @@ import { MEETING_FORM_TEXT } from './constants';
 import type { BookFieldProps } from './types';
 
 const styles = {
-  root: 'flex h-30 items-center gap-5 rounded-xl px-5 py-4',
+  root: 'flex min-h-30 items-center gap-5 rounded-xl px-5 py-4',
   picked: 'border border-border-default bg-bg-page',
   empty: 'border border-dashed border-border-strong bg-bg-subtle',
   emptyInvalid: 'border-text-danger',
   cover: 'h-21.5 w-15 rounded-sm border border-border-default',
   emptyCover:
     'flex h-21.5 w-15 shrink-0 items-center justify-center rounded-sm border border-dashed border-border-strong bg-bg-page text-text-tertiary',
-  group: 'flex min-w-0 flex-1 flex-col gap-1',
-  title: 'text-label-18-semibold break-words text-text-primary',
+  group: 'flex min-w-0 flex-1 flex-col gap-1 wrap-anywhere',
+  title: 'text-label-18-semibold text-text-primary',
   emptyTitle: 'text-label-18-semibold text-text-secondary',
   info: 'text-label-14-regular text-text-tertiary',
 } as const;
@@ -28,19 +28,19 @@ export const toBookInfoText = ({ bookAuthor, publisherName, publishYear }: NonNu
 
 export function BookField({
   book,
-  errorMessage,
-  errorMessageId,
+  isInvalid,
   disabled,
   onSearchClick,
   'aria-labelledby': ariaLabelledby,
+  'aria-describedby': ariaDescribedby,
 }: BookFieldProps) {
   if (book === null) {
     return (
       <div
         role="group"
         aria-labelledby={ariaLabelledby}
-        aria-describedby={errorMessage === undefined ? undefined : errorMessageId}
-        className={cn(styles.root, styles.empty, errorMessage !== undefined && styles.emptyInvalid)}
+        aria-describedby={ariaDescribedby}
+        className={cn(styles.root, styles.empty, isInvalid && styles.emptyInvalid)}
       >
         <span className={styles.emptyCover}>
           <BookIcon />
@@ -59,7 +59,12 @@ export function BookField({
   const info = toBookInfoText(book);
 
   return (
-    <div role="group" aria-labelledby={ariaLabelledby} className={cn(styles.root, styles.picked)}>
+    <div
+      role="group"
+      aria-labelledby={ariaLabelledby}
+      aria-describedby={ariaDescribedby}
+      className={cn(styles.root, styles.picked)}
+    >
       <BookCover src={book.bookCoverUri} alt="" className={styles.cover} />
       <span className={styles.group}>
         <span className={styles.title}>{book.bookTitle}</span>

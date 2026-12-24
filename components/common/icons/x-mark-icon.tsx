@@ -9,6 +9,7 @@ const X_MARK_ICON_VARIANT = {
   memberRsvpRow: { size: 24, strokeWidth: '2.4', path: 'M7.2 7.2L16.8 16.8M16.8 7.2L7.2 16.8' },
   recordQuestionField: { size: 20, strokeWidth: '1.6', path: 'M5 5L15 15M15 5L5 15' },
   recordFormMobileHeader: { size: 24, strokeWidth: '2', path: 'M7 7L17 17M17 7L7 17' },
+  voteCandidateField: { size: 20, strokeWidth: '1.6', path: 'M6 6L14 14M14 6L6 14' },
 } as const;
 
 type XMarkIconVariant = keyof typeof X_MARK_ICON_VARIANT;

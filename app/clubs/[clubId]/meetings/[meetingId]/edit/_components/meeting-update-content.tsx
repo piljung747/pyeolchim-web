@@ -40,6 +40,7 @@ import {
   toMeetingOpenRsvpFormState,
   toMeetingUpdateFormState,
 } from '../../../_components/meeting-form/meeting-form';
+import { useTopCandidateBook } from '../../../_components/meeting-form/use-top-candidate-book';
 import { PreparingMeetingDeleteAlert } from '../../../_components/preparing-meeting-delete-alert';
 import { MEETING_OPEN_RSVP_TEXT, MEETING_UPDATE_TEXT } from '../constants';
 import type { MeetingUpdateContentProps } from '../types';
@@ -53,7 +54,7 @@ const styles = {
   meetingDelete: 'self-start px-0 py-0 text-label-14-medium text-text-danger disabled:bg-transparent',
 } as const;
 
-export function MeetingUpdateContent({ clubId, meetingId }: MeetingUpdateContentProps) {
+export function MeetingUpdateContent({ clubId, meetingId, voteCandidateParams }: MeetingUpdateContentProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const club = useClub(clubId);
@@ -80,10 +81,18 @@ export function MeetingUpdateContent({ clubId, meetingId }: MeetingUpdateContent
   const meetingDeleteRef = useRef<HTMLButtonElement>(null);
 
   const latestMeetingStat = isMeetingReady && meeting.data !== undefined ? meeting.data.meetingStat : null;
-  if (initialMeetingStat === null && latestMeetingStat !== null && isMeetingFormReady) {
+  const isPreparing = (initialMeetingStat ?? latestMeetingStat) === 'PREPARING';
+  const {
+    topCandidateBook,
+    isReady: isTopCandidateBookReady,
+    isClubMemberRequired: isVoteClubMemberRequired,
+    isFailed: isVoteFailed,
+    failedDtm: voteFailedDtm,
+  } = useTopCandidateBook(clubId, voteCandidateParams, { enabled: isManager && isPreparing });
+  const isFormReady = isMeetingFormReady && (!isPreparing || isTopCandidateBookReady);
+  if (initialMeetingStat === null && latestMeetingStat !== null && isFormReady) {
     setInitialMeetingStat(latestMeetingStat);
   }
-  const isPreparing = (initialMeetingStat ?? latestMeetingStat) === 'PREPARING';
   const updatableMeetingStatList = isPreparing ? PREPARING_MEETING_STAT_LIST : UPDATABLE_MEETING_STAT_LIST;
   // 다시 받은 상세가 응답 받는 중이거나 없는 회차여도 내 요청의 결과가 정해지지 않은 동안이다. 폼을 내리면 이동과 [다시 확인] 이 사라진다
   const isOpenRsvpUnsettled =
@@ -104,7 +113,7 @@ export function MeetingUpdateContent({ clubId, meetingId }: MeetingUpdateContent
   } = usePreparingMeetingNotFound({ clubId, meetingId, meeting, isScreenKept });
 
   const queryError = meetingForm.error ?? meeting.error;
-  const isClubMemberRequired = isClubMemberRequiredError(queryError);
+  const isClubMemberRequired = isClubMemberRequiredError(queryError) || isVoteClubMemberRequired;
   const isForbidden = isForbiddenError(meetingForm.error);
   const meetingFormFailedDtm =
     meetingForm.isError &&
@@ -122,7 +131,7 @@ export function MeetingUpdateContent({ clubId, meetingId }: MeetingUpdateContent
     !isUnauthorizedError(meeting.error)
       ? meeting.errorUpdatedAt
       : 0;
-  const failedDtm = Math.max(meetingFormFailedDtm, meetingFailedDtm);
+  const failedDtm = Math.max(meetingFormFailedDtm, meetingFailedDtm, voteFailedDtm);
 
   useEffect(() => {
     if (failedDtm > 0) showToast({ message: COMMON_MESSAGE.REQ_FAILED });
@@ -190,8 +199,9 @@ export function MeetingUpdateContent({ clubId, meetingId }: MeetingUpdateContent
   return (
     <ClubFrame clubId={clubId} isClubManagerRequired>
       {() => {
-        if (!isMeetingFormReady || !meetingForm.data || !meeting.data) {
-          return meetingForm.isPending || meeting.isPending || (meetingForm.data && meeting.data) ? (
+        if (!isFormReady || !meetingForm.data || !meeting.data) {
+          return !isVoteFailed &&
+            (meetingForm.isPending || meeting.isPending || (meetingForm.data && meeting.data)) ? (
             <ClubFrameSpinner />
           ) : null;
         }
@@ -205,9 +215,10 @@ export function MeetingUpdateContent({ clubId, meetingId }: MeetingUpdateContent
                 meetingId={meetingId}
                 title={MEETING_OPEN_RSVP_TEXT.TITLE(meetingNo)}
                 meetingForm={meetingForm.data}
-                initial={toMeetingOpenRsvpFormState(meeting.data, meetingForm.data)}
+                initial={toMeetingOpenRsvpFormState(meeting.data, meetingForm.data, topCandidateBook)}
                 cancelHref={ROUTES.MEETING(clubId, meetingId)}
                 meetingRegisterReqId={meetingRegisterReqId}
+                topCandidateBook={topCandidateBook}
                 openRsvpMutation={openRsvpMutation}
                 isLeaveWarningDisabled={isLeaving || isLeavingToClubHome || deleteMutation.isDeleting}
                 footer={

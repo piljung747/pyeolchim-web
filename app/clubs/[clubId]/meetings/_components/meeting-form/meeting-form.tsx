@@ -39,7 +39,7 @@ import { getKstNow } from '@/shared/lib/kst-dtm';
 import { BookSearchDialog } from './book-search-dialog';
 import { MEETING_FORM_TEXT } from './constants';
 import { MeetingFormView } from './meeting-form-view';
-import type { MeetingFormProps, MeetingFormState } from './types';
+import type { MeetingFormProps, MeetingFormState, TopCandidateBook } from './types';
 
 // 이유 한 줄은 화면 위에서부터 맞지 않은 첫 칸 하나를 고른다
 const FIELD_ERROR_KEY_ORDER: readonly MeetingFieldErrorKey[] = [
@@ -104,13 +104,17 @@ const toMeetingFormValues = (form: MeetingFormState, clubType: ClubType): Meetin
 const findMyAccountId = ({ presenterCandidateList }: MeetingFormResponse): number | null =>
   presenterCandidateList.find(({ myself }) => myself)?.accountId ?? null;
 
-export const toMeetingRegisterFormState = (meetingForm: MeetingFormResponse, now: string): MeetingFormState => {
+export const toMeetingRegisterFormState = (
+  meetingForm: MeetingFormResponse,
+  topCandidateBook: TopCandidateBook | null,
+  now: string
+): MeetingFormState => {
   const start = splitDtm(meetingForm.startDtm);
   const rsvpDeadline = splitDtm(
     meetingForm.startDtm === null ? null : getDefaultRsvpDeadlineDtm(meetingForm.startDtm, now)
   );
   return {
-    book: null,
+    book: topCandidateBook?.book ?? null,
     dt: start.dt,
     startTm: start.tm,
     endTm: splitDtm(meetingForm.endDtm).tm,
@@ -161,9 +165,11 @@ export const toMeetingUpdateFormState = (meeting: MeetingResponse, clubType: Clu
 // 준비 중 회차에는 발제자가 없어 화면을 연 모임 관리자로 채운다
 export const toMeetingOpenRsvpFormState = (
   meeting: MeetingResponse,
-  meetingForm: MeetingFormResponse
+  meetingForm: MeetingFormResponse,
+  topCandidateBook: TopCandidateBook | null
 ): MeetingFormState => ({
   ...toMeetingUpdateFormState(meeting, meetingForm.clubType),
+  ...(topCandidateBook !== null && { book: topCandidateBook.book }),
   presenterAccountId: findMyAccountId(meetingForm),
 });
 
@@ -254,6 +260,10 @@ export function MeetingForm(props: MeetingFormProps) {
           ({ meetingId, startDtm }) => meetingId !== ownMeetingId && startDtm === values.startDtm
         )?.meetingNo ?? null)
       : null;
+
+  const topCandidateBook = props.variant === 'update' ? null : props.topCandidateBook;
+  const voteQuestion =
+    topCandidateBook !== null && isSameBook(form.book, topCandidateBook.book) ? topCandidateBook.voteQuestion : null;
 
   const mutation =
     props.variant === 'update'
@@ -424,6 +434,7 @@ export function MeetingForm(props: MeetingFormProps) {
         today={now.slice(0, 10)}
         fieldErrors={visibleFieldErrors}
         sameTmMeetingNo={sameTmMeetingNo}
+        voteQuestion={voteQuestion}
         isInputDisabled={isInputDisabled}
         isSubmittable={!isSubmitting && (isUnknownResult || parsed.success)}
         isSubmitting={isSubmitting}

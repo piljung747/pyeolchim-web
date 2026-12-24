@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ComponentProps } from 'react';
 
 import { ChevronDownIcon } from '@/components/common/icons/chevron-down-icon';
 import { MonthCalendar } from '@/components/common/month-calendar/month-calendar';
@@ -8,10 +8,26 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { cn } from '@/lib/utils';
 import { toDtText } from '@/services/club';
 
-import { MEETING_FORM_TEXT } from './constants';
-import type { MeetingDtFieldProps, MeetingDtTriggerProps } from './types';
+interface DtTriggerProps extends ComponentProps<'button'> {
+  placeholder: string;
+  text: string | null;
+}
 
-// 트리거는 select 칸과 같은 모양이다(components/ui/select.tsx 의 SelectTrigger)
+interface DtFieldProps {
+  id?: string;
+  value: string | null;
+  today: string;
+  placeholder: string;
+  disabled: boolean;
+  isPastSelectable?: boolean;
+  'aria-label'?: string;
+  'aria-invalid': boolean;
+  'aria-describedby'?: string;
+  onValueChange: (dt: string) => void;
+  onClose?: () => void;
+}
+
+// 트리거는 SelectTrigger 와 같은 모양이다
 const styles = {
   trigger: cn(
     'flex h-12 w-full min-w-0 items-center justify-between gap-2 rounded-md border border-border-strong bg-bg-page pr-3.5 pl-4 text-left text-label-16-regular text-text-primary outline-none',
@@ -24,7 +40,7 @@ const styles = {
   icon: 'shrink-0 text-text-secondary',
 } as const;
 
-export function MeetingDtTrigger({ placeholder, text, className, ...props }: MeetingDtTriggerProps) {
+export function DtTrigger({ placeholder, text, className, ...props }: DtTriggerProps) {
   return (
     <button type="button" className={cn(styles.trigger, className)} {...props}>
       <span className={cn(styles.text, text === null && !props.disabled && styles.placeholder)}>
@@ -35,21 +51,24 @@ export function MeetingDtTrigger({ placeholder, text, className, ...props }: Mee
   );
 }
 
-export function MeetingDtField({
+export function DtField({
   id,
   value,
   today,
+  placeholder,
   disabled,
+  isPastSelectable,
+  'aria-label': ariaLabel,
   'aria-invalid': ariaInvalid,
   'aria-describedby': ariaDescribedby,
   onValueChange,
   onClose,
-}: MeetingDtFieldProps) {
+}: DtFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const handleOpenChange = (open: boolean) => {
     setIsOpen(open);
-    if (!open) onClose();
+    if (!open) onClose?.();
   };
 
   const handleValueChange = (dt: string) => {
@@ -60,17 +79,23 @@ export function MeetingDtField({
   return (
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <MeetingDtTrigger
+        <DtTrigger
           id={id}
-          placeholder={MEETING_FORM_TEXT.DT_PLACEHOLDER}
+          placeholder={placeholder}
           text={value === null ? null : toDtText(value, { hasDayOfWeek: true })}
           disabled={disabled}
+          aria-label={ariaLabel}
           aria-invalid={ariaInvalid}
           aria-describedby={ariaDescribedby}
         />
       </PopoverTrigger>
       <PopoverContent align="start">
-        <MonthCalendar value={value} today={today} onValueChange={handleValueChange} />
+        <MonthCalendar
+          value={value}
+          today={today}
+          isPastSelectable={isPastSelectable}
+          onValueChange={handleValueChange}
+        />
       </PopoverContent>
     </Popover>
   );

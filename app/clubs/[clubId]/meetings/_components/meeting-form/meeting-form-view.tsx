@@ -1,6 +1,8 @@
 import type { FormEvent } from 'react';
 
 import { ChipGroup } from '@/components/common/chip-group/chip-group';
+import { DtField } from '@/components/common/dt-field/dt-field';
+import { TmSelect } from '@/components/common/tm-select/tm-select';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
@@ -13,9 +15,7 @@ import { NOTICE_MAX_LENGTH, ONLINE_URI_MAX_LENGTH, PLACE_MAX_LENGTH } from '@/se
 
 import { BookField } from './book-field';
 import { MEETING_FORM_TEXT, MEETING_METHOD_OPTION_LIST } from './constants';
-import { MeetingDtField } from './meeting-dt-field';
 import { MeetingRsvpDeadlineField } from './meeting-rsvp-deadline-field';
-import { MeetingTmSelect } from './meeting-tm-select';
 import type { MeetingFormViewProps } from './types';
 
 const ID = {
@@ -45,7 +45,7 @@ const styles = {
   title: 'text-heading-24-bold text-text-primary md:text-heading-32-bold',
   group: 'flex flex-col gap-3',
   groupTitle: 'text-label-16-semibold text-text-primary',
-  bookMessage: 'mt-0',
+  bookMessage: 'mt-0 break-keep wrap-anywhere',
   rowBlock: 'flex flex-col',
   disabledChipGroup: 'opacity-45',
   row: 'grid grid-cols-1 gap-4 md:grid-cols-2',
@@ -81,6 +81,7 @@ export function MeetingFormView({
   today,
   fieldErrors,
   sameTmMeetingNo,
+  voteQuestion,
   isInputDisabled,
   isSubmittable,
   isSubmitting,
@@ -144,16 +145,24 @@ export function MeetingFormView({
         </span>
         <BookField
           book={form.book}
-          errorMessage={fieldErrors.bookTitle}
-          errorMessageId={ID.BOOK_MESSAGE}
+          isInvalid={fieldErrors.bookTitle !== undefined}
           disabled={isInputDisabled}
           onSearchClick={onBookSearchClick}
           aria-labelledby={ID.BOOK_LEGEND}
+          aria-describedby={describedBy(
+            (fieldErrors.bookTitle !== undefined || voteQuestion !== null) && ID.BOOK_MESSAGE
+          )}
         />
-        {fieldErrors.bookTitle !== undefined && (
+        {fieldErrors.bookTitle !== undefined ? (
           <FieldError id={ID.BOOK_MESSAGE} className={styles.bookMessage}>
             {fieldErrors.bookTitle}
           </FieldError>
+        ) : (
+          voteQuestion !== null && (
+            <FieldDescription id={ID.BOOK_MESSAGE} className={styles.bookMessage}>
+              {MEETING_FORM_TEXT.TOP_CANDIDATE_BOOK(voteQuestion)}
+            </FieldDescription>
+          )
         )}
       </div>
 
@@ -161,10 +170,11 @@ export function MeetingFormView({
         <div className={styles.dtmRow}>
           <Field>
             <FieldLabel htmlFor={ID.DT}>{MEETING_FORM_TEXT.DT_LABEL}</FieldLabel>
-            <MeetingDtField
+            <DtField
               id={ID.DT}
               value={form.dt}
               today={today}
+              placeholder={MEETING_FORM_TEXT.DT_PLACEHOLDER}
               disabled={isInputDisabled}
               aria-invalid={isDtInvalid}
               aria-describedby={dtmDescribedBy}
@@ -176,7 +186,7 @@ export function MeetingFormView({
           </Field>
           <Field>
             <FieldLabel htmlFor={ID.START_TM}>{MEETING_FORM_TEXT.START_TM_LABEL}</FieldLabel>
-            <MeetingTmSelect
+            <TmSelect
               id={ID.START_TM}
               value={form.startTm}
               placeholder={MEETING_FORM_TEXT.START_TM_PLACEHOLDER}
@@ -191,7 +201,7 @@ export function MeetingFormView({
           </Field>
           <Field>
             <FieldLabel htmlFor={ID.END_TM}>{MEETING_FORM_TEXT.END_TM_LABEL}</FieldLabel>
-            <MeetingTmSelect
+            <TmSelect
               id={ID.END_TM}
               value={form.endTm}
               placeholder={MEETING_FORM_TEXT.END_TM_PLACEHOLDER}

@@ -97,6 +97,7 @@ const TEXT = {
   CLUB_TABS: '모임 탭',
   CLUB_HOME_TAB: '모임 홈',
   MEETINGS_TAB: '회차',
+  VOTES_TAB: '투표',
   BOOKSHELF_TAB: '책장',
   MEMBERS_TAB: '모임원',
   ANNOUNCEMENTS_TAB: '공지',
@@ -562,6 +563,7 @@ test('모임장에게 모든 설정이 보인다', async ({ page, openOtherPage 
   await expect(clubTabs(page)).toHaveText([
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.VOTES_TAB,
     TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
     TEXT.ANNOUNCEMENTS_TAB,
@@ -678,6 +680,7 @@ test('부모임장과 모임원에게 보이는 설정이 권한표와 같다', 
   await expect(clubTabs(memberPage)).toHaveText([
     TEXT.CLUB_HOME_TAB,
     TEXT.MEETINGS_TAB,
+    TEXT.VOTES_TAB,
     TEXT.BOOKSHELF_TAB,
     TEXT.MEMBERS_TAB,
     TEXT.ANNOUNCEMENTS_TAB,

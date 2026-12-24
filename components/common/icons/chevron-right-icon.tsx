@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 const CHEVRON_RIGHT_ICON_VARIANT = {
   default: { size: 16, path: 'M6 4L10 8L6 12', strokeWidth: '1.5', className: undefined },
   meetingRow: { size: 20, path: 'M8 5L13 10L8 15', strokeWidth: '1.6', className: 'text-icon-tertiary' },
+  voteRow: { size: 18, path: 'M7 4.5L11.5 9L7 13.5', strokeWidth: '1.6', className: 'text-icon-secondary' },
 } as const;
 
 type ChevronRightIconVariant = keyof typeof CHEVRON_RIGHT_ICON_VARIANT;
