@@ -26,7 +26,7 @@ export function ClubHomeContent({ clubId }: ClubHomeContentProps) {
   if (isClubMemberRequiredError(error)) return <NotFoundView title={CLUB_FRAME_TEXT.CLUB_MEMBER_REQUIRED} />;
 
   return (
-    <ClubFrame clubId={clubId} selectedTab="home">
+    <ClubFrame clubId={clubId} selectedTab="home" photoSelectable={clubHome?.photoSelectable}>
       {(club) => {
         if (clubHome) {
           return <ClubHomeView club={club} clubHome={clubHome} myRsvpMutationOptions={myRsvpMutationOptions} />;

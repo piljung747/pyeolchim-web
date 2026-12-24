@@ -85,6 +85,17 @@ export const queryKeys = {
     list: (clubId: number) => [...queryKeys.vote.clubRoot(clubId), 'list'] as const,
     byId: (clubId: number, voteId: number) => [...queryKeys.vote.clubRoot(clubId), 'byId', voteId] as const,
   },
+  photo: {
+    all: ['photo'] as const,
+    clubRoot: (clubId: number) => [...queryKeys.photo.all, clubId] as const,
+    album: (clubId: number) => [...queryKeys.photo.clubRoot(clubId), 'album'] as const,
+    form: (clubId: number) => [...queryKeys.photo.clubRoot(clubId), 'form'] as const,
+    // 모임 뿌리 아래에 두면 사진첩을 무효화할 때마다 보이는 그림을 모두 다시 받는다
+    fileRoot: () => [...queryKeys.photo.all, 'file'] as const,
+    file: (fileId: string) => [...queryKeys.photo.fileRoot(), fileId] as const,
+    thumbnailRoot: () => [...queryKeys.photo.all, 'thumbnail'] as const,
+    thumbnail: (previewFileId: string) => [...queryKeys.photo.thumbnailRoot(), previewFileId] as const,
+  },
   notification: {
     all: ['notification'] as const,
     list: () => [...queryKeys.notification.all, 'list'] as const,

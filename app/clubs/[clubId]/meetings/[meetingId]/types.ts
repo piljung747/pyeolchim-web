@@ -35,6 +35,13 @@ export interface RecordSectionProps extends MeetingRecordsProps {
   className?: string;
 }
 
+export interface MeetingPhotoBoxProps {
+  clubId: number;
+  meetingId: number;
+  photoCount: number;
+  className?: string;
+}
+
 export interface RecordCardProps {
   clubId: number;
   recordItem: RecordItemResponse;

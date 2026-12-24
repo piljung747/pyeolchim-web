@@ -14,12 +14,13 @@ import { ClubHomeNextMeetingCard } from './club-home-next-meeting-card';
 import { ClubMemberSection } from './club-member-section';
 import { OpenVoteSection } from './open-vote-section';
 import { PinnedAnnouncementCard } from './pinned-announcement-card';
+import { RecentPhotoSection } from './recent-photo-section';
 import { RecentRecordSection } from './recent-record-section';
 
 const styles = {
   root: 'flex flex-col gap-12.25 pt-10 lg:flex-row lg:items-start lg:gap-12',
   main: 'flex min-w-0 flex-col gap-12.25 lg:flex-1',
-  mainClubClosed: 'gap-6',
+  mainClubClosed: '*:first:-mb-6.25',
   side: 'flex flex-col gap-4 lg:w-100 lg:shrink-0',
   mainPinnedAnnouncement: 'lg:hidden',
   sidePinnedAnnouncement: 'max-lg:hidden',
@@ -112,6 +113,7 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
             </SectionFrame>
           </>
         )}
+        <RecentPhotoSection clubId={club.clubId} recentPhotoList={clubHome.recentPhotoList} />
         {renderPinnedAnnouncement(styles.mainPinnedAnnouncement)}
         <RecentRecordSection
           clubId={club.clubId}

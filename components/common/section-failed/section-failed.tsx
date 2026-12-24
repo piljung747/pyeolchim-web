@@ -14,7 +14,7 @@ const styles = {
   message: 'text-center text-label-16-semibold text-text-secondary',
 } as const;
 
-// 처음 받지 못한 조회의 자리에 둔다. 다시 받는 동안은 조회가 isPending 으로 돌아가 SectionSkeleton 이 이 자리를 대신한다
+// 받지 못한 조회의 자리에 둔다. 다시 받는 동안은 부르는 화면이 SectionSkeleton 으로 이 자리를 대신한다
 export function SectionFailed({ onRetry }: SectionFailedProps) {
   return (
     <div className={styles.root}>

@@ -2,16 +2,20 @@
 
 import Image from 'next/image';
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
+import type { MouseEventHandler, Ref } from 'react';
 
 import { CheckIcon } from '@/components/common/icons/check-icon';
 import { cn } from '@/lib/utils';
 
 interface ImageOptionProps {
+  ref?: Ref<HTMLButtonElement>;
   value: string;
-  src: string;
+  // 그림을 받기 전이거나 받지 못하면 null 이고 빈 칸으로 둔다
+  src: string | null;
   alt: string;
   sizes: string;
   className?: string;
+  onClick?: MouseEventHandler<HTMLButtonElement>;
 }
 
 const styles = {
@@ -21,10 +25,16 @@ const styles = {
 };
 
 // 격자의 RadioGroup 안에서 쓴다. 크기·비율은 격자마다 달라 className 으로 준다
-export function ImageOption({ value, src, alt, sizes, className }: ImageOptionProps) {
+export function ImageOption({ ref, value, src, alt, sizes, className, onClick }: ImageOptionProps) {
   return (
-    <RadioGroupPrimitive.Item value={value} aria-label={alt} className={cn(styles.option, className)}>
-      <Image src={src} alt="" fill sizes={sizes} className={styles.image} />
+    <RadioGroupPrimitive.Item
+      ref={ref}
+      value={value}
+      aria-label={alt}
+      className={cn(styles.option, className)}
+      onClick={onClick}
+    >
+      {src !== null && <Image src={src} alt="" fill sizes={sizes} className={styles.image} />}
       <RadioGroupPrimitive.Indicator className={styles.check}>
         <CheckIcon variant="imageOption" />
       </RadioGroupPrimitive.Indicator>

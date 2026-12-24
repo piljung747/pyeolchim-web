@@ -7,13 +7,22 @@ import { isClubManager } from '@/services/club';
 import { CLUB_HOME_TEXT, CLUB_TAB_TEXT } from '../constants';
 import type { ClubTab, ClubTabsProps } from '../types';
 
-const CLUB_MEMBER_TAB_LIST: readonly ClubTab[] = ['home', 'meetings', 'votes', 'bookshelf', 'members', 'announcements'];
+const CLUB_MEMBER_TAB_LIST: readonly ClubTab[] = [
+  'home',
+  'meetings',
+  'votes',
+  'photos',
+  'bookshelf',
+  'members',
+  'announcements',
+];
 const CLUB_MANAGER_TAB_LIST: readonly ClubTab[] = [...CLUB_MEMBER_TAB_LIST, 'settings'];
 
 const CLUB_TAB_HREF: Readonly<Record<ClubTab, (clubId: number) => string>> = {
   home: ROUTES.CLUB_HOME,
   meetings: ROUTES.MEETINGS,
   votes: ROUTES.VOTES,
+  photos: ROUTES.PHOTOS,
   bookshelf: ROUTES.BOOKSHELF,
   members: ROUTES.CLUB_MEMBERS,
   announcements: ROUTES.CLUB_ANNOUNCEMENTS,

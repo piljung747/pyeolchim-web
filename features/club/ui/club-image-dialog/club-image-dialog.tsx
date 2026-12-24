@@ -1,33 +1,24 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 
 import { ImageOption } from '@/components/common/image-option/image-option';
-import { MinusIcon } from '@/components/common/icons/minus-icon';
-import { PlusIcon } from '@/components/common/icons/plus-icon';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RadioGroup } from '@/components/ui/radio-group';
-import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 import { DEFAULT_IMAGE_COUNT, DEFAULT_IMAGE_SRC, type ClubImage, type ClubImageFieldKey } from '@/services/club';
 import { ALLOWED_IMAGE_EXTENSION_LIST, ALLOWED_IMAGE_TYPE_LIST, MAX_UPLOAD_SIZE_BYTES } from '@/services/file';
-import { cropImageToJpeg } from '@/shared/lib/image/crop-image-to-jpeg';
-import { clampCropOffset, isSmallImage, toCropRect } from '@/shared/lib/image/crop-rect';
 import { decodeImageFile } from '@/shared/lib/image/decode-image-file';
 import { isAllowedImageFile } from '@/shared/lib/image/is-allowed-image-file';
 
-import {
-  CLUB_IMAGE_DIALOG_TEXT,
-  CLUB_IMAGE_FIELD_RULE,
-  CLUB_IMAGE_FIELD_TEXT,
-  CROP_AREA,
-  CROP_FRAME,
-  ZOOM_PERCENT,
-} from '../../constants';
-import { ImageCropArea } from '../image-crop-area/image-crop-area';
+import { CLUB_IMAGE_DIALOG_TEXT, CLUB_IMAGE_FIELD_TEXT } from '../../constants';
+import { useImageCrop } from '../../use-image-crop';
+import { ClubImagePhotoPanel, type PhotoSelection } from '../club-image-photo-panel/club-image-photo-panel';
+import { ClubImagePreview } from '../club-image-preview/club-image-preview';
+import { ImageCropPanel } from '../image-crop-panel/image-crop-panel';
 
 export interface ClubImageDialogProps {
   fieldKey: ClubImageFieldKey;
@@ -35,6 +26,9 @@ export interface ClubImageDialogProps {
   // 올린 사진을 쓰는 칸의 그림 주소다. 기본 이미지를 쓰는 칸에서는 보지 않는다
   previewUri: string;
   clubName: string;
+  // 아래 둘은 이미 있는 모임의 이미지를 바꿀 때만 준다. 숨기지 않은 사진이 있으면 [사진첩에서] 탭을 둔다
+  clubId?: number;
+  photoSelectable?: boolean;
   isSaving: boolean;
   // 팝업을 둔 채 올린 사진의 저장이 실패할 때마다 1 씩 올린다. 실패하면 닫는 화면은 주지 않는다
   uploadFailedCount?: number;
@@ -45,13 +39,14 @@ export interface ClubImageDialogProps {
   onFocusReturn?: () => void;
 }
 
-type ClubImageDialogTab = 'defaultImage' | 'upload';
+type ClubImageDialogTab = 'defaultImage' | 'photo' | 'upload';
 
 const DEFAULT_IMAGE_ID_LIST = Array.from({ length: DEFAULT_IMAGE_COUNT }, (_, index) => index + 1);
 
 const ACCEPT = [...ALLOWED_IMAGE_TYPE_LIST, ...ALLOWED_IMAGE_EXTENSION_LIST].join(',');
 
-const INITIAL_OFFSET = { x: 0, y: 0 };
+// 사진첩의 보기용에는 파일 이름이 없다
+const PHOTO_FILE_NAME = 'photo.jpg';
 
 const styles = {
   tabs: 'gap-5',
@@ -61,21 +56,10 @@ const styles = {
   coverOption: 'aspect-[24/7] w-full',
   representativeOption: 'aspect-square w-full',
   caption: 'text-label-13-regular text-text-tertiary',
-  preview: 'flex flex-col gap-2',
-  previewLabel: 'text-label-13-semibold text-text-secondary',
-  previewCaption: 'text-caption-12-regular text-text-tertiary',
-  coverPreviewImage: 'relative aspect-[592/173] w-full overflow-hidden rounded-md bg-bg-muted',
-  representativePreviewRow: 'flex items-center gap-5',
-  representativePreviewImage: 'relative size-24 shrink-0 overflow-hidden rounded-md bg-bg-muted',
-  representativePreviewName: 'min-w-0 truncate text-label-18-bold text-text-primary',
   previewFill: 'object-cover',
-  canvas: 'absolute inset-0 size-full',
   dropzone:
     'flex aspect-[592/300] w-full flex-col items-center justify-center gap-3 rounded-md border-[1.5px] border-dashed border-border-strong bg-bg-subtle',
   dropGuide: 'text-body-14-regular text-text-secondary',
-  zoomRow: 'flex items-center gap-3',
-  zoomIcon: 'shrink-0 text-text-secondary',
-  zoomValue: 'shrink-0 text-label-13-medium text-text-secondary',
   danger: 'text-label-13-regular text-text-danger',
 };
 
@@ -84,6 +68,8 @@ export function ClubImageDialog({
   clubImage,
   previewUri,
   clubName,
+  clubId,
+  photoSelectable = false,
   isSaving,
   uploadFailedCount = 0,
   onDefaultImageSave,
@@ -92,43 +78,45 @@ export function ClubImageDialog({
   onClose,
   onFocusReturn,
 }: ClubImageDialogProps) {
-  const rule = CLUB_IMAGE_FIELD_RULE[fieldKey];
-  const frame = CROP_FRAME[fieldKey];
   const isCover = fieldKey === 'coverImage';
   const title = CLUB_IMAGE_FIELD_TEXT[fieldKey];
 
+  // 팝업을 연 뒤에 사진이 생기거나 없어져도 탭이 늘거나 줄지 않게 여는 때의 값을 지킨다
+  const [photoClubId] = useState(photoSelectable ? clubId : undefined);
   const [tab, setTab] = useState<ClubImageDialogTab>('defaultImage');
   const [selectedDefaultImageId, setSelectedDefaultImageId] = useState(clubImage.defaultImageId);
+  const [photoSelection, setPhotoSelection] = useState<PhotoSelection | null>(null);
+  const photoCrop = useImageCrop(fieldKey);
+  const uploadCrop = useImageCrop(fieldKey);
   const [sourceFile, setSourceFile] = useState<File | null>(null);
-  const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
   const [isFileInvalid, setIsFileInvalid] = useState(false);
-  const [zoomPercent, setZoomPercent] = useState<number>(ZOOM_PERCENT.MIN);
-  const [offset, setOffset] = useState(INITIAL_OFFSET);
   const [isCropping, setIsCropping] = useState(false);
-  const [isUploadFailed, setIsUploadFailed] = useState(false);
+  const [uploadFailedTab, setUploadFailedTab] = useState<ClubImageDialogTab | null>(null);
   const [handledUploadFailedCount, setHandledUploadFailedCount] = useState(uploadFailedCount);
   const selectFileButtonRef = useRef<HTMLButtonElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
   // 디코딩 중에 다른 파일을 고르거나 닫으면 늦게 끝난 결과를 버려야 한다
   const decodeSeqRef = useRef(0);
   const isBusy = isSaving || isCropping;
   const rememberSaveButton = useReturnFocus(isBusy, () => selectFileButtonRef.current?.focus({ preventScroll: true }));
 
-  // 실패 문구가 다시 고르라고 하므로 올리던 사진을 비워 [파일 고르기] 가 있는 상태로 돌린다
+  // 실패 문구가 다시 고르라고 하므로 자르던 사진을 비워 [파일 고르기] 나 사진첩 격자가 있는 상태로 돌린다
   if (handledUploadFailedCount !== uploadFailedCount) {
     setHandledUploadFailedCount(uploadFailedCount);
-    setIsUploadFailed(true);
-    setBitmap(null);
-    setSourceFile(null);
+    setUploadFailedTab(tab);
+    if (tab === 'photo') {
+      photoCrop.changeBitmap(null);
+    } else {
+      uploadCrop.changeBitmap(null);
+      setSourceFile(null);
+    }
   }
 
   // 자르던 영역이 사라지면 대화상자가 초점을 자기 상자로 먼저 옮겨 초점을 잃은 것으로 보이지 않으므로 여기서 직접 옮긴다
   useEffect(() => {
-    if (isUploadFailed) selectFileButtonRef.current?.focus({ preventScroll: true });
-  }, [isUploadFailed]);
+    if (uploadFailedTab === 'upload') selectFileButtonRef.current?.focus({ preventScroll: true });
+  }, [uploadFailedTab]);
 
-  useEffect(() => () => bitmap?.close(), [bitmap]);
   useEffect(
     () => () => {
       decodeSeqRef.current += 1;
@@ -136,38 +124,12 @@ export function ClubImageDialog({
     []
   );
 
-  const cropState = bitmap
-    ? {
-        source: { width: bitmap.width, height: bitmap.height },
-        area: CROP_AREA,
-        frame,
-        zoom: zoomPercent / 100,
-        offset,
-      }
-    : null;
-  const cropRect = cropState ? toCropRect(cropState) : null;
-  const isSmall = cropRect !== null && isSmallImage(cropRect, rule.minLongSidePx);
-
-  useEffect(() => {
-    const canvas = previewCanvasRef.current;
-    const context = canvas?.getContext('2d');
-    if (!canvas || !context || !bitmap || !cropRect) return;
-    const { width, height } = canvas.getBoundingClientRect();
-    const pixelRatio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
-    context.imageSmoothingQuality = 'high';
-    context.drawImage(bitmap, cropRect.x, cropRect.y, cropRect.width, cropRect.height, 0, 0, canvas.width, canvas.height);
-  }, [tab, bitmap, cropRect?.x, cropRect?.y, cropRect?.width, cropRect?.height]);
-
   const handleFileSelect = async (file: File) => {
     decodeSeqRef.current += 1;
     const seq = decodeSeqRef.current;
-    setIsUploadFailed(false);
-    setBitmap(null);
+    setUploadFailedTab(null);
+    uploadCrop.changeBitmap(null);
     setSourceFile(null);
-    setZoomPercent(ZOOM_PERCENT.MIN);
-    setOffset(INITIAL_OFFSET);
     const isAllowed = isAllowedImageFile(file, {
       maxSizeBytes: MAX_UPLOAD_SIZE_BYTES,
       typeList: ALLOWED_IMAGE_TYPE_LIST,
@@ -178,7 +140,7 @@ export function ClubImageDialog({
     try {
       const decoded = await decodeImageFile(file);
       if (seq !== decodeSeqRef.current) return decoded.close();
-      setBitmap(decoded);
+      uploadCrop.changeBitmap(decoded);
       setSourceFile(file);
     } catch {
       if (seq === decodeSeqRef.current) setIsFileInvalid(true);
@@ -198,30 +160,26 @@ export function ClubImageDialog({
   };
 
   const handleTabChange = (value: string) => {
-    if (value === 'defaultImage' || value === 'upload') setTab(value);
+    if (value === 'defaultImage' || value === 'photo' || value === 'upload') setTab(value);
   };
 
-  const handleZoomChange = (nextZoomPercent: number) => {
-    setZoomPercent(nextZoomPercent);
-    if (cropState) setOffset(clampCropOffset({ ...cropState, zoom: nextZoomPercent / 100 }));
+  const handlePhotoSelectionChange = (selection: PhotoSelection | null) => {
+    setUploadFailedTab(null);
+    setPhotoSelection(selection);
   };
 
   const handleSave = async () => {
-    setIsUploadFailed(false);
+    setUploadFailedTab(null);
     if (tab === 'defaultImage') {
       if (selectedDefaultImageId !== null) onDefaultImageSave(selectedDefaultImageId);
       return;
     }
-    if (!bitmap || !cropRect || !sourceFile) return;
+    const crop = tab === 'photo' ? photoCrop : uploadCrop;
+    const filename = tab === 'photo' ? PHOTO_FILE_NAME : sourceFile?.name;
+    if (!crop.bitmap || filename === undefined) return;
     setIsCropping(true);
     try {
-      const file = await cropImageToJpeg({
-        source: bitmap,
-        cropRect,
-        ratio: rule.ratio,
-        maxLongSidePx: rule.maxLongSidePx,
-      });
-      onUploadSave(file, sourceFile.name);
+      onUploadSave(await crop.cropToJpeg(), filename);
     } catch {
       onUploadFail();
     } finally {
@@ -245,29 +203,13 @@ export function ClubImageDialog({
     onFocusReturn();
   };
 
-  const isSaveEnabled = tab === 'defaultImage' ? selectedDefaultImageId !== null : bitmap !== null && !isFileInvalid;
+  const isSaveEnabledByTab: Readonly<Record<ClubImageDialogTab, boolean>> = {
+    defaultImage: selectedDefaultImageId !== null,
+    photo: photoCrop.bitmap !== null,
+    upload: uploadCrop.bitmap !== null && !isFileInvalid,
+  };
   const defaultPreviewSrc =
     selectedDefaultImageId !== null ? DEFAULT_IMAGE_SRC[selectedDefaultImageId][fieldKey] : previewUri;
-
-  const renderPreview = (picture: ReactNode) =>
-    isCover ? (
-      <div className={styles.preview}>
-        <p className={styles.previewLabel}>{CLUB_IMAGE_DIALOG_TEXT.COVER_PREVIEW_LABEL}</p>
-        <div className={styles.coverPreviewImage}>{picture}</div>
-        <p className={styles.previewCaption}>{CLUB_IMAGE_DIALOG_TEXT.COVER_PREVIEW_CAPTION}</p>
-      </div>
-    ) : (
-      <div className={styles.preview}>
-        <p className={styles.previewLabel}>{CLUB_IMAGE_DIALOG_TEXT.REPRESENTATIVE_PREVIEW_LABEL}</p>
-        <div className={styles.representativePreviewRow}>
-          <div className={styles.representativePreviewImage}>{picture}</div>
-          <p className={styles.representativePreviewName}>
-            {clubName.trim() || CLUB_IMAGE_DIALOG_TEXT.CLUB_NAME_FALLBACK}
-          </p>
-        </div>
-        <p className={styles.previewCaption}>{CLUB_IMAGE_DIALOG_TEXT.REPRESENTATIVE_PREVIEW_CAPTION}</p>
-      </div>
-    );
 
   return (
     <Dialog open onOpenChange={handleOpenChange}>
@@ -285,6 +227,11 @@ export function ClubImageDialog({
             <TabsTrigger value="defaultImage" disabled={isBusy}>
               {CLUB_IMAGE_DIALOG_TEXT.TAB_DEFAULT_IMAGE}
             </TabsTrigger>
+            {photoClubId !== undefined && (
+              <TabsTrigger value="photo" disabled={isBusy}>
+                {CLUB_IMAGE_DIALOG_TEXT.TAB_PHOTO}
+              </TabsTrigger>
+            )}
             <TabsTrigger value="upload" disabled={isBusy}>
               {CLUB_IMAGE_DIALOG_TEXT.TAB_UPLOAD}
             </TabsTrigger>
@@ -313,7 +260,7 @@ export function ClubImageDialog({
                 ? CLUB_IMAGE_DIALOG_TEXT.CURRENT_DEFAULT_IMAGE(clubImage.defaultImageId)
                 : CLUB_IMAGE_DIALOG_TEXT.CURRENT_UPLOADED_IMAGE}
             </p>
-            {renderPreview(
+            <ClubImagePreview fieldKey={fieldKey} clubName={clubName}>
               <Image
                 src={defaultPreviewSrc}
                 alt=""
@@ -322,36 +269,31 @@ export function ClubImageDialog({
                 unoptimized={selectedDefaultImageId === null}
                 className={styles.previewFill}
               />
-            )}
+            </ClubImagePreview>
           </TabsContent>
+          {photoClubId !== undefined && (
+            <TabsContent value="photo" className={styles.tabContent}>
+              <ClubImagePhotoPanel
+                clubId={photoClubId}
+                fieldKey={fieldKey}
+                clubName={clubName}
+                crop={photoCrop}
+                selection={photoSelection}
+                isDisabled={isBusy}
+                isUploadFailed={uploadFailedTab === 'photo'}
+                onSelectionChange={handlePhotoSelectionChange}
+              />
+            </TabsContent>
+          )}
           <TabsContent value="upload" className={styles.tabContent}>
-            {bitmap ? (
-              <>
-                <ImageCropArea
-                  bitmap={bitmap}
-                  fieldKey={fieldKey}
-                  zoom={zoomPercent / 100}
-                  offset={offset}
-                  onOffsetChange={setOffset}
-                />
-                <div className={styles.zoomRow}>
-                  <MinusIcon className={styles.zoomIcon} aria-hidden="true" />
-                  <Slider
-                    min={ZOOM_PERCENT.MIN}
-                    max={ZOOM_PERCENT.MAX}
-                    step={ZOOM_PERCENT.STEP}
-                    value={[zoomPercent]}
-                    onValueChange={([value]) => handleZoomChange(value)}
-                    disabled={isBusy}
-                    aria-label={CLUB_IMAGE_DIALOG_TEXT.ZOOM_LABEL}
-                  />
-                  <PlusIcon className={styles.zoomIcon} aria-hidden="true" />
-                  <span className={styles.zoomValue}>{CLUB_IMAGE_DIALOG_TEXT.ZOOM_VALUE(zoomPercent)}</span>
-                </div>
-                {isSmall && <p className={styles.caption}>{CLUB_IMAGE_DIALOG_TEXT.SMALL_IMAGE}</p>}
-                <p className={styles.caption}>{CLUB_IMAGE_DIALOG_TEXT.FACE_GUIDE}</p>
-                {renderPreview(<canvas ref={previewCanvasRef} className={styles.canvas} aria-hidden="true" />)}
-              </>
+            {uploadCrop.bitmap ? (
+              <ImageCropPanel
+                crop={uploadCrop}
+                bitmap={uploadCrop.bitmap}
+                fieldKey={fieldKey}
+                clubName={clubName}
+                isDisabled={isBusy}
+              />
             ) : (
               <>
                 <div className={styles.dropzone} onDragOver={(event) => event.preventDefault()} onDrop={handleDrop}>
@@ -371,7 +313,7 @@ export function ClubImageDialog({
                     {CLUB_IMAGE_DIALOG_TEXT.FILE_INVALID}
                   </p>
                 )}
-                {isUploadFailed && (
+                {uploadFailedTab === 'upload' && (
                   <p role="alert" className={styles.danger}>
                     {CLUB_IMAGE_DIALOG_TEXT.IMAGE_UPLOAD_FAILED}
                   </p>
@@ -396,7 +338,7 @@ export function ClubImageDialog({
           <Button
             type="button"
             size="lg"
-            disabled={!isSaveEnabled}
+            disabled={!isSaveEnabledByTab[tab]}
             isPending={isBusy}
             onClick={(event) => {
               rememberSaveButton(event);

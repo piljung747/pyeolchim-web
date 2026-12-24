@@ -1,8 +1,8 @@
 {
   "version": 1,
   "tool": "security-check",
-  "generated_at": "2026-12-24T19:44:16+09:00",
-  "revision": "4ada31f",
+  "generated_at": "2026-12-25T00:35:32+09:00",
+  "revision": "fc209e3",
   "modes": [
     "changed"
   ],
@@ -29,7 +29,7 @@
       "target": ".",
       "tool": "semgrep",
       "status": "ok",
-      "detail": "84파일 · 규칙 nextjs · 해석 못 한 파일 3 (부분 검사)"
+      "detail": "86파일 · 규칙 nextjs · 해석 못 한 파일 3 (부분 검사)"
     },
     {
       "stack": "nextjs",
@@ -76,7 +76,7 @@
     ]
   },
   "changes": {
-    "previous_at": "2026-12-24T19:12:49+09:00",
+    "previous_at": "2026-12-25T00:08:06+09:00",
     "new": [],
     "resolved": [],
     "status_changed": []

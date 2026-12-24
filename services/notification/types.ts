@@ -13,6 +13,7 @@ export type NotificationScreenType =
   | 'CLUB_SETTING'
   | 'CLUB_ANNOUNCEMENT'
   | 'VOTE'
+  | 'CLUB_PHOTO'
   | 'MY_CLUB'
   | 'NONE';
 

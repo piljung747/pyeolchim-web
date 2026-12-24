@@ -128,19 +128,19 @@ export function toHttpError(status: number, statusText: string, text: string): H
   );
 }
 
-function isRefreshTrigger(error: HttpError, config: RequestConfig | undefined): boolean {
+export function isRefreshTrigger(error: HttpError, config?: RequestConfig): boolean {
   // 로그인 실패(100007)도 401 이라 상태 코드만 보면 로그인 화면이 종료 절차로 튕긴다
   return !config?.skipRefresh && error.status === 401 && error.code === COMMON_ERROR_CODE.UNAUTHORIZED;
 }
 
-// 봉투째 돌려준다 — 여기서 벗기면 호출부가 code·errors 에 접근할 수 없다
-async function request<T>(
+// 성공 본문은 JSON 과 파일 바이트로 갈려서 읽지 않고 넘긴다
+export async function sendRequest(
   method: string,
   path: string,
   body?: unknown,
   config?: RequestConfig,
   isRetry = false
-): Promise<T> {
+): Promise<Response> {
   const sentToken = getAccessToken();
   const sentSessionChangeCount = getSessionChangeCount();
   const res = await fetch(`${API_BASE_URI}${path}${toQuery(config?.params)}`, {
@@ -156,25 +156,9 @@ async function request<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 
-  const text = await res.text();
+  if (res.ok) return res;
 
-  if (res.ok) {
-    // 성공 응답의 해석 실패는 처리 여부를 모르는 상태라 HttpError 로 바꾸지 않고 그대로 던진다
-    const payload: unknown = text ? JSON.parse(text) : null;
-    const apiResponse = typeof payload === 'object' && payload !== null ? (payload as RawApiResponse) : null;
-    if (apiResponse && typeof apiResponse.code === 'string' && apiResponse.code !== SUCCESS_CODE) {
-      throw new HttpError(
-        res.status,
-        apiResponse.code,
-        typeof apiResponse.message === 'string' ? apiResponse.message : '요청을 처리하지 못했습니다.',
-        toFieldErrors(apiResponse.errors),
-        apiResponse.data ?? undefined
-      );
-    }
-    return payload as T;
-  }
-
-  const error = toHttpError(res.status, res.statusText, text);
+  const error = toHttpError(res.status, res.statusText, await res.text());
 
   const handlers = sessionHandlers;
   const hasSessionChangedSinceSent = getSessionChangeCount() !== sentSessionChangeCount;
@@ -182,10 +166,29 @@ async function request<T>(
     const currentToken = getAccessToken();
     // 이 요청이 나간 사이 다른 요청이 이미 갱신했으면 리프레시 없이 새 토큰으로 다시 보낸다
     const refreshed = currentToken !== null && currentToken !== sentToken ? true : await refreshOnce(handlers);
-    if (refreshed) return request<T>(method, path, body, config, true);
+    if (refreshed) return sendRequest(method, path, body, config, true);
   }
   if (isRetry && isRefreshTrigger(error, config)) markSessionUnauthorized(sentSessionChangeCount);
   throw error;
+}
+
+// 봉투째 돌려준다 — 여기서 벗기면 호출부가 code·errors 에 접근할 수 없다
+async function request<T>(method: string, path: string, body?: unknown, config?: RequestConfig): Promise<T> {
+  const res = await sendRequest(method, path, body, config);
+  const text = await res.text();
+  // 성공 응답의 해석 실패는 처리 여부를 모르는 상태라 HttpError 로 바꾸지 않고 그대로 던진다
+  const payload: unknown = text ? JSON.parse(text) : null;
+  const apiResponse = typeof payload === 'object' && payload !== null ? (payload as RawApiResponse) : null;
+  if (apiResponse && typeof apiResponse.code === 'string' && apiResponse.code !== SUCCESS_CODE) {
+    throw new HttpError(
+      res.status,
+      apiResponse.code,
+      typeof apiResponse.message === 'string' ? apiResponse.message : '요청을 처리하지 못했습니다.',
+      toFieldErrors(apiResponse.errors),
+      apiResponse.data ?? undefined
+    );
+  }
+  return payload as T;
 }
 
 export const httpClient = {

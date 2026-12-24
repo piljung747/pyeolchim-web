@@ -118,12 +118,15 @@ export async function loginThroughScreen(page: Page, credentials: { email: strin
   return submitLogin(page, credentials);
 }
 
-// 짧은 액세스 TTL 로 띄운 백엔드에서만 만료를 기다릴 수 있다. 긴 TTL 이면 전체 이동이나 새로고침이 메모리 토큰을 잃는 경우만 본다
-export async function waitForAccessExpired(page: Page, testInfo: TestInfo, login: Response): Promise<void> {
+// 짧은 액세스 TTL 로 띄운 백엔드에서만 만료를 기다릴 수 있다. 긴 TTL 이면 0 을 돌려주고 그 구간을 미판정으로 표시한다
+export async function readAccessExpiryWaitMs(testInfo: TestInfo, login: Response): Promise<number> {
   const { data } = (await login.json()) as { data: { accessExpiresInSeconds: number } };
-  if (data.accessExpiresInSeconds <= SHORT_ACCESS_TTL_SECONDS) {
-    await page.waitForTimeout((data.accessExpiresInSeconds + 2) * 1000);
-  } else {
-    markPartUnjudged(testInfo, `액세스 TTL 이 길어 만료 대기 구간 미판정 (accessExpiresInSeconds=${data.accessExpiresInSeconds})`);
-  }
+  if (data.accessExpiresInSeconds <= SHORT_ACCESS_TTL_SECONDS) return (data.accessExpiresInSeconds + 2) * 1000;
+  markPartUnjudged(testInfo, `액세스 TTL 이 길어 만료 대기 구간 미판정 (accessExpiresInSeconds=${data.accessExpiresInSeconds})`);
+  return 0;
+}
+
+// 기다리지 못하는 긴 TTL 이면 전체 이동이나 새로고침이 메모리 토큰을 잃는 경우만 본다
+export async function waitForAccessExpired(page: Page, testInfo: TestInfo, login: Response): Promise<void> {
+  await page.waitForTimeout(await readAccessExpiryWaitMs(testInfo, login));
 }

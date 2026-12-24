@@ -1,1 +1,5 @@
-export type FilePurpose = 'CLUB_REPRESENTATIVE_IMAGE' | 'CLUB_COVER_IMAGE';
+export type FilePurpose =
+  | 'CLUB_REPRESENTATIVE_IMAGE'
+  | 'CLUB_COVER_IMAGE'
+  | 'CLUB_PHOTO_ORIGINAL'
+  | 'CLUB_PHOTO_PREVIEW';

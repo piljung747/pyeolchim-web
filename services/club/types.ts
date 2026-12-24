@@ -144,6 +144,8 @@ export interface ClubSettingResponse {
   regularSchedule: RegularScheduleSettingResponse | null;
   // 한 번 모임과 끝난 모임은 null 이다
   clubCloseAvailability: ClubCloseAvailability | null;
+  // 숨기지 않은 사진이 있을 때만 참이다
+  photoSelectable: boolean;
 }
 
 export type BasicInfoUpdateRequest = Pick<
@@ -415,6 +417,8 @@ export interface MeetingResponse {
   presenterNickname: string | null;
   notice: string | null;
   cancelDtm: string | null;
+  // 사진첩의 그 회차 묶음에 내가 볼 수 있는 장수다
+  photoCount: number;
 }
 
 // 온라인 회차의 place 는 null 이다. 온라인 링크는 회차 상세만 준다
@@ -497,6 +501,16 @@ export interface ClubHomeResponse {
   pinnedAnnouncement: PinnedAnnouncementResponse | null;
   openVoteCount: number;
   nextClosingVote: NextClosingVoteResponse | null;
+  // 최근에 올린 순으로 4장까지 온다. 숨긴 사진은 모임 관리자에게도 오지 않는다
+  recentPhotoList: RecentPhotoResponse[];
+  photoSelectable: boolean;
+}
+
+export interface RecentPhotoResponse {
+  photoId: number;
+  previewFileId: string;
+  nickname: string | null;
+  uploadDtm: string;
 }
 
 export interface NextClosingVoteResponse {
