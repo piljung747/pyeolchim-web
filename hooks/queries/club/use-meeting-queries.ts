@@ -169,6 +169,7 @@ const useRefetchOnClubClosed = (clubId: number, screenQueryKeyList: readonly Que
     void invalidateQueryKeyList([
       queryKeys.club.byId(clubId),
       queryKeys.record.clubRoot(clubId),
+      queryKeys.club.announcements(clubId),
       ...screenQueryKeyList,
     ]);
   };
@@ -243,6 +244,7 @@ export const useCleanUpOnClubClosed = (clubId: number, meetingId: number) => {
     queryClient.removeQueries({ queryKey: queryKeys.club.clubHome(clubId), type: 'inactive' });
     cleanUpDeletedMeeting();
     void queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) });
   };
 };
 

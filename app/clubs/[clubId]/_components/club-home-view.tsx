@@ -12,13 +12,16 @@ import type { ClubHomeViewProps } from '../types';
 import { ClubClosedBanner } from './club-closed-banner';
 import { ClubHomeNextMeetingCard } from './club-home-next-meeting-card';
 import { ClubMemberSection } from './club-member-section';
+import { PinnedAnnouncementCard } from './pinned-announcement-card';
 import { RecentRecordSection } from './recent-record-section';
 
 const styles = {
   root: 'flex flex-col gap-12.25 pt-10 lg:flex-row lg:items-start lg:gap-12',
   main: 'flex min-w-0 flex-col gap-12.25 lg:flex-1',
   mainClubClosed: 'gap-6',
-  side: 'lg:w-100 lg:shrink-0',
+  side: 'flex flex-col gap-4 lg:w-100 lg:shrink-0',
+  mainPinnedAnnouncement: 'lg:hidden',
+  sidePinnedAnnouncement: 'max-lg:hidden',
   meetingRegister: 'before:absolute before:inset-x-0 before:-inset-y-1.75',
 } as const;
 
@@ -39,7 +42,8 @@ const getNextMeetingEmptyText = (
 };
 
 export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHomeViewProps) {
-  const { nextMeeting, preparingMeeting, meetingRegisterAvailability, memberList, recentRecordList } = clubHome;
+  const { nextMeeting, preparingMeeting, meetingRegisterAvailability, memberList, recentRecordList, pinnedAnnouncement } =
+    clubHome;
   const isManager = isClubManager(club.myMemberRole);
   const isMeetingRegisterVisible =
     isManager &&
@@ -75,6 +79,12 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
     return <SectionEmpty {...getNextMeetingEmptyText(meetingRegisterAvailability, isManager)} />;
   };
 
+  // 한 열과 두 단에서 카드의 순서가 다르다. CSS 로 자리만 옮기면 읽는 순서가 화면과 어긋나므로 두 자리에 두고 하나만 보인다
+  const renderPinnedAnnouncement = (className: string) =>
+    pinnedAnnouncement && (
+      <PinnedAnnouncementCard clubId={club.clubId} pinnedAnnouncement={pinnedAnnouncement} className={className} />
+    );
+
   return (
     <div className={styles.root}>
       <div className={cn(styles.main, club.clubClosed && styles.mainClubClosed)}>
@@ -94,6 +104,7 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
             {renderNextMeeting()}
           </SectionFrame>
         )}
+        {renderPinnedAnnouncement(styles.mainPinnedAnnouncement)}
         <RecentRecordSection
           clubId={club.clubId}
           isClubClosed={club.clubClosed}
@@ -101,6 +112,7 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
         />
       </div>
       <div className={styles.side}>
+        {renderPinnedAnnouncement(styles.sidePinnedAnnouncement)}
         <ClubMemberSection clubId={club.clubId} memberCount={club.memberCount} memberList={memberList} />
       </div>
     </div>

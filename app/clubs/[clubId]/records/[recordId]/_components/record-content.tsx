@@ -8,6 +8,7 @@ import { SectionSkeleton } from '@/components/common/section-skeleton/section-sk
 import { useToast } from '@/components/common/toast/use-toast';
 import { ROUTES } from '@/constants/routes';
 import { useDeleteRecord, useRecord, useRecordComments } from '@/hooks/queries/record/use-record-queries';
+import { focusFirst } from '@/hooks/use-focus-after-render';
 import { isUnauthorizedError } from '@/services/auth';
 import { isClubMemberRequiredError } from '@/services/club';
 import { isRecordNotFoundError, type RecordResponse } from '@/services/record';
@@ -22,7 +23,6 @@ import { RecordDeleteAlert } from './record-delete-alert';
 import { RecordQuestionBox } from './record-question-box';
 import { RecordQuestionSection } from './record-question-section';
 import { RecordView } from './record-view';
-import { focusFirst } from './use-focus-after-render';
 import { useRecordErrorToast } from './use-record-error-toast';
 
 const styles = {

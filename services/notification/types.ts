@@ -11,6 +11,7 @@ export type NotificationScreenType =
   | 'CLUB_INTRODUCTION'
   | 'CLUB_SEARCH'
   | 'CLUB_SETTING'
+  | 'CLUB_ANNOUNCEMENT'
   | 'MY_CLUB'
   | 'NONE';
 

@@ -28,6 +28,7 @@ import {
   useUpdateVisibility,
 } from '@/hooks/queries/club/use-club-setting-queries';
 import { useReturnFocus } from '@/hooks/use-return-focus';
+import { useSingleRequest } from '@/hooks/use-single-request';
 import { isUnauthorizedError } from '@/services/auth';
 import {
   CLUB_ERROR_CODE,
@@ -72,7 +73,6 @@ import { InviteLinkReissueAlert } from './invite-link-reissue-alert';
 import { RegularScheduleDeleteAlert } from './regular-schedule-delete-alert';
 import { useBasicInfoForm } from './use-basic-info-form';
 import { useRegularScheduleForm } from './use-regular-schedule-form';
-import { useSingleRequest } from './use-single-request';
 
 const styles = {
   root: 'mx-auto flex w-full max-w-210 flex-col gap-4 pt-6 outline-none md:gap-6 md:pt-10',

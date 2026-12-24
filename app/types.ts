@@ -53,11 +53,6 @@ export interface UpcomingMeetingSectionProps {
   titleRef: RefObject<HTMLHeadingElement | null>;
 }
 
-export interface UpcomingMeetingViewTypeGroupProps {
-  value: UpcomingMeetingViewType;
-  onValueChange: (value: UpcomingMeetingViewType) => void;
-}
-
 export interface UpcomingMeetingCalendarProps {
   meetingList: MyMeetingResponse[];
   preparingMeetingList: MyPreparingMeetingResponse[];

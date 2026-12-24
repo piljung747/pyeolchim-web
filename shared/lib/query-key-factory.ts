@@ -63,6 +63,10 @@ export const queryKeys = {
     removedMembers: (clubId: number) => [...queryKeys.club.removedMembersRoot(), clubId] as const,
     myJoinRequests: () => [...queryKeys.club.all, 'me', 'joinRequests'] as const,
     recommendedClubs: () => [...queryKeys.club.all, 'recommended'] as const,
+    announcementsRoot: () => [...queryKeys.club.all, 'announcements'] as const,
+    announcements: (clubId: number) => [...queryKeys.club.announcementsRoot(), clubId] as const,
+    bookshelfRoot: (clubId: number) => [...queryKeys.club.all, 'bookshelf', clubId] as const,
+    bookshelf: (clubId: number, query: string) => [...queryKeys.club.bookshelfRoot(clubId), query] as const,
   },
   record: {
     all: ['record'] as const,

@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
+import { trimText } from '@/shared/lib/blank-text';
+
 import {
+  ANNOUNCEMENT_FIELD_ERROR_MESSAGE,
   CLUB_FIELD_ERROR_MESSAGE,
   DEFAULT_IMAGE_COUNT,
   MEETING_FIELD_ERROR_MESSAGE,
@@ -295,3 +298,21 @@ export const joinAnswerSchema = z.string().trim().min(1).max(JOIN_ANSWER_MAX_LEN
 
 // 출력은 MeetingUpdateRequest 라서, 폼이 채우는 쪽은 스키마 입력 모양이다
 export type MeetingFormValues = z.input<ReturnType<typeof getMeetingSchema>>;
+
+export const ANNOUNCEMENT_TITLE_MAX_LENGTH = 40;
+export const ANNOUNCEMENT_TEXT_MAX_LENGTH = 2000;
+
+const getAnnouncementFieldSchema = (maxLength: number) =>
+  z
+    .string()
+    .overwrite(trimText)
+    .min(1, ANNOUNCEMENT_FIELD_ERROR_MESSAGE.BLANK)
+    .max(maxLength, ANNOUNCEMENT_FIELD_ERROR_MESSAGE.MAX_LENGTH_EXCEEDED(maxLength));
+
+export const announcementSchema = z.object({
+  announcementTitle: getAnnouncementFieldSchema(ANNOUNCEMENT_TITLE_MAX_LENGTH),
+  announcementText: getAnnouncementFieldSchema(ANNOUNCEMENT_TEXT_MAX_LENGTH),
+  pinned: z.boolean(),
+});
+
+export type AnnouncementFormValues = z.input<typeof announcementSchema>;

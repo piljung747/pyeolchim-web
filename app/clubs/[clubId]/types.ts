@@ -7,10 +7,11 @@ import type {
   ClubMemberRole,
   ClubResponse,
   MyMeetingResponse,
+  PinnedAnnouncementResponse,
   RecentRecordResponse,
 } from '@/services/club';
 
-export type ClubTab = 'home' | 'meetings' | 'members' | 'settings';
+export type ClubTab = 'home' | 'meetings' | 'bookshelf' | 'members' | 'announcements' | 'settings';
 
 export interface ClubHomeContentProps {
   clubId: number;
@@ -25,6 +26,12 @@ export interface ClubHomeViewProps {
 export interface ClubHomeNextMeetingCardProps {
   nextMeeting: MyMeetingResponse;
   myRsvpMutationOptions: MyRsvpMutationOptions;
+}
+
+export interface PinnedAnnouncementCardProps {
+  clubId: number;
+  pinnedAnnouncement: PinnedAnnouncementResponse;
+  className?: string;
 }
 
 export interface ClubMemberSectionProps {

@@ -74,6 +74,9 @@ export const CLUB_API = {
   CLUB_HOME: (clubId: number) => `/v1/clubs/${clubId}/home`,
   MY_MEETINGS: '/v1/clubs/me/meetings',
   BOOKS: '/v1/clubs/books',
+  ANNOUNCEMENTS: (clubId: number) => `/v1/clubs/${clubId}/announcements`,
+  ANNOUNCEMENT: (clubId: number, announcementId: number) => `/v1/clubs/${clubId}/announcements/${announcementId}`,
+  BOOKSHELF: (clubId: number) => `/v1/clubs/${clubId}/bookshelf`,
 } as const;
 
 // 표지 주소를 응답마다 외부에서 새로 찾는 조회라 회차 화면보다 뜸하게 다시 받는다
@@ -131,6 +134,7 @@ export const CLUB_ERROR_CODE = {
   RECORD_ANSWER_ALREADY_EXISTS: '200050',
   RECORD_ANSWER_NOT_FOUND: '200051',
   RECORD_COMMENT_NOT_FOUND: '200052',
+  ANNOUNCEMENT_NOT_FOUND: '200053',
 } as const;
 
 // 신청 쓰기가 거부된 이유는 다시 받은 소개·초대 정보의 참여 가능 상태가 문구로 보이므로 화면은 팝업을 닫고 다시 받기만 한다
@@ -195,6 +199,16 @@ export const MEETING_FIELD_ERROR_MESSAGE = {
   MAX_ATTENDEE_COUNT_OUT_OF_RANGE: (maxMemberCount: number) => `모임 정원 ${maxMemberCount}명 안에서 정해 주세요`,
   MAX_ATTENDEE_COUNT_BELOW_ATTENDEE_COUNT: (attendeeCount: number) =>
     `참석자 ${attendeeCount}명보다 작게 정할 수 없어요`,
+} as const;
+
+export const ANNOUNCEMENT_ERROR_MESSAGE: Readonly<Partial<Record<string, string>>> = {
+  [CLUB_ERROR_CODE.CLUB_CLOSED]: CLUB_CLOSED_MESSAGE,
+  [CLUB_ERROR_CODE.ANNOUNCEMENT_NOT_FOUND]: '지워진 공지예요',
+};
+
+export const ANNOUNCEMENT_FIELD_ERROR_MESSAGE = {
+  BLANK: '내용을 입력해 주세요',
+  MAX_LENGTH_EXCEEDED: (maxLength: number) => `${maxLength.toLocaleString('ko-KR')}자까지 쓸 수 있어요`,
 } as const;
 
 export const MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT_MESSAGE: Readonly<

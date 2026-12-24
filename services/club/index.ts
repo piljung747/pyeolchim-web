@@ -3,9 +3,10 @@ import { z } from 'zod';
 import { getErrorCode } from '@/services/auth';
 import { toPublicFileUri } from '@/services/file';
 import { COMMON_ERROR_CODE, HttpError, httpClient, type ApiResponse, type PaginatedData } from '@/shared/api';
-import { addMinutesToDtm, getDayOfWeekIndex } from '@/shared/lib/kst-dtm';
+import { addMinutesToDtm, getDayOfWeekIndex, getKstNow } from '@/shared/lib/kst-dtm';
 
 import {
+  ANNOUNCEMENT_ERROR_MESSAGE,
   CLUB_API,
   CLUB_CLOSED_MESSAGE,
   CLUB_ERROR_CODE,
@@ -28,8 +29,13 @@ import {
 } from './constants';
 import { TIME_MINUTE_STEP } from './schema';
 import type {
+  AnnouncementListResponse,
+  AnnouncementRegisterRequest,
+  AnnouncementRegisterResponse,
+  AnnouncementUpdateRequest,
   BasicInfoUpdateRequest,
   BookSearchResponse,
+  BookshelfResponse,
   ChatEnabledUpdateRequest,
   ClubHomeResponse,
   ClubImage,
@@ -437,6 +443,46 @@ export const leaveMyClub = async (clubId: number): Promise<void> => {
   await httpClient.delete<ApiResponse<null>>(CLUB_API.MY_CLUB_MEMBER(clubId));
 };
 
+export const getAnnouncements = async (
+  clubId: number,
+  lastAnnouncementId?: number
+): Promise<AnnouncementListResponse> => {
+  const response = await httpClient.get<ApiResponse<AnnouncementListResponse>>(CLUB_API.ANNOUNCEMENTS(clubId), {
+    params: { lastAnnouncementId },
+  });
+  return response.data;
+};
+
+export const registerAnnouncement = async (
+  clubId: number,
+  body: AnnouncementRegisterRequest
+): Promise<AnnouncementRegisterResponse> => {
+  const response = await httpClient.post<ApiResponse<AnnouncementRegisterResponse>>(
+    CLUB_API.ANNOUNCEMENTS(clubId),
+    body
+  );
+  return response.data;
+};
+
+export const updateAnnouncement = async (
+  clubId: number,
+  announcementId: number,
+  body: AnnouncementUpdateRequest
+): Promise<void> => {
+  await httpClient.put<ApiResponse<null>>(CLUB_API.ANNOUNCEMENT(clubId, announcementId), body);
+};
+
+export const deleteAnnouncement = async (clubId: number, announcementId: number): Promise<void> => {
+  await httpClient.delete<ApiResponse<null>>(CLUB_API.ANNOUNCEMENT(clubId, announcementId));
+};
+
+export const getBookshelf = async (clubId: number, query: string): Promise<BookshelfResponse> => {
+  const response = await httpClient.get<ApiResponse<BookshelfResponse>>(CLUB_API.BOOKSHELF(clubId), {
+    params: { query: query === '' ? undefined : query },
+  });
+  return response.data;
+};
+
 // 올린 이미지는 공개 파일 주소라 Next 이미지 최적화를 거치지 않는다
 export const toClubImageProps = (
   image: ClubImage,
@@ -515,6 +561,14 @@ export const toDtText = (dtm: string, { hasDayOfWeek = false }: { hasDayOfWeek?:
   const [, month, day] = dtm.slice(0, 10).split('-').map(Number);
   const dtText = `${month}월 ${day}일`;
   return hasDayOfWeek ? `${dtText}(${DAY_OF_WEEK_SHORT_TEXT_LIST[getDayOfWeekIndex(dtm)]})` : dtText;
+};
+
+const YEAR_LENGTH = 4;
+
+// 여러 해의 글과 책이 함께 쌓이는 화면은 올해가 아닌 날짜에 연도를 붙인다
+export const toDtTextWithYear = (dtm: string): string => {
+  const year = dtm.slice(0, YEAR_LENGTH);
+  return year === getKstNow().slice(0, YEAR_LENGTH) ? toDtText(dtm) : `${year}년 ${toDtText(dtm)}`;
 };
 
 // getDayOfWeekIndex 의 순서(0 이 일요일)다
@@ -699,6 +753,18 @@ export const isClubClosedError = (error: unknown): boolean =>
 
 export const getClubClosedMessage = (error: unknown): string | null =>
   isClubClosedError(error) ? CLUB_CLOSED_MESSAGE : null;
+
+export const isAnnouncementNotFoundError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === CLUB_ERROR_CODE.ANNOUNCEMENT_NOT_FOUND;
+
+export const getAnnouncementErrorMessage = (error: unknown): string | null => {
+  const code = getErrorCode(error);
+  return code === null ? null : (ANNOUNCEMENT_ERROR_MESSAGE[code] ?? null);
+};
+
+// 5xx 봉투는 같은 요청 번호의 앞 요청이 저장됐는지 말하지 않으므로 들지 않는다
+export const isAnnouncementRegisterRejectedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.status >= 400 && error.status < 500 && error.code !== String(error.status);
 
 export const isMaxMemberCountBelowOccupiedCountError = (error: unknown): boolean =>
   error instanceof HttpError && error.code === CLUB_ERROR_CODE.MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT;

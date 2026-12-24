@@ -78,7 +78,11 @@ const useRefetchOnRecordRejected = (clubId: number, screenQueryKey: QueryKey) =>
   const invalidateQueryKeyList = useInvalidateQueryKeyList();
   return (error: unknown): void => {
     if (isClubClosedError(error) || isClubMemberRequiredError(error)) {
-      return void invalidateQueryKeyList([queryKeys.club.byId(clubId), screenQueryKey]);
+      return void invalidateQueryKeyList([
+        queryKeys.club.byId(clubId),
+        queryKeys.club.announcements(clubId),
+        screenQueryKey,
+      ]);
     }
     if (isRecordNotFoundError(error) || isMeetingNotFoundError(error)) {
       return void invalidateQueryKeyList([screenQueryKey]);
@@ -117,7 +121,11 @@ export const useRegisterRecord = (clubId: number, meetingId: number) => {
     mutationFn: (body: RecordRegisterRequest) => registerRecord(clubId, meetingId, body),
     // 이동이 끝날 때까지 쓰기 화면의 목록을 다시 받지 않고, 옮겨 간 회차 상세가 옛 목록을 그리지 않게 화면을 떠날 때 지운다
     onSuccess: async () => {
-      void invalidateQueryKeyList([queryKeys.club.clubHome(clubId), queryKeys.club.meetingsRoot(clubId)]);
+      void invalidateQueryKeyList([
+        queryKeys.club.clubHome(clubId),
+        queryKeys.club.meetingsRoot(clubId),
+        queryKeys.club.bookshelfRoot(clubId),
+      ]);
       // 올리는 중에 떠났으면 먼저 열린 회차 상세가 옛 목록을 보고 있을 수 있다
       if (isScreenLeftRef.current) {
         queryClient.removeQueries({ queryKey, type: 'inactive' });
@@ -186,7 +194,11 @@ export const useDeleteRecord = (clubId: number, recordId: number) => {
       for (const changedQueryKey of getRecordChangeQueryKeyList(clubId)) {
         queryClient.removeQueries({ queryKey: changedQueryKey, type: 'inactive' });
       }
-      void invalidateQueryKeyList([...getRecordChangeQueryKeyList(clubId), queryKeys.club.meetingsRoot(clubId)]);
+      void invalidateQueryKeyList([
+        ...getRecordChangeQueryKeyList(clubId),
+        queryKeys.club.meetingsRoot(clubId),
+        queryKeys.club.bookshelfRoot(clubId),
+      ]);
     },
     onError: refetchOnRecordRejected,
   });

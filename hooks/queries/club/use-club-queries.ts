@@ -13,6 +13,7 @@ import {
   CLUB_ERROR_CODE,
   cancelInviteCode,
   confirmInviteCode,
+  getBookshelf,
   getClub,
   getClubHome,
   getClubIntroduction,
@@ -70,6 +71,14 @@ export const clubHomeQueryOptions = (clubId: number) =>
   queryOptions({
     queryKey: queryKeys.club.clubHome(clubId),
     queryFn: () => getClubHome(clubId),
+    retry: false,
+  });
+
+// 모임원이 아니면(200014) 다시 물어도 같다
+export const bookshelfQueryOptions = (clubId: number, query: string) =>
+  queryOptions({
+    queryKey: queryKeys.club.bookshelf(clubId, query),
+    queryFn: () => getBookshelf(clubId, query),
     retry: false,
   });
 
@@ -167,6 +176,8 @@ export const useClub = (clubId: number, options: RefetchOptions = {}) =>
 export const useClubHome = (clubId: number, options: RefetchOptions = {}) =>
   useQuery({ ...clubHomeQueryOptions(clubId), refetchInterval: options.refetchInterval });
 
+export const useBookshelf = (clubId: number, query: string) => useQuery(bookshelfQueryOptions(clubId, query));
+
 export const useMyClubParticipation = (options: { enabled?: boolean } = {}) =>
   useQuery({ ...myClubParticipationQueryOptions(), enabled: options.enabled ?? true });
 
@@ -246,6 +257,7 @@ const useInvalidateAfterJoin = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.record.clubRoot(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
@@ -276,6 +288,7 @@ const refetchOnInviteCodeClubClosed = (queryClient: QueryClient, clubId: number)
   void queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) });
   void queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteCodes(clubId) });
   void queryClient.invalidateQueries({ queryKey: queryKeys.club.clubSetting(clubId) });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) });
 };
 
 export const useRegisterInviteCode = () => {

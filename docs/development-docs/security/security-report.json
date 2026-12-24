@@ -1,8 +1,8 @@
 {
   "version": 1,
   "tool": "security-check",
-  "generated_at": "2026-12-24T11:30:29+09:00",
-  "revision": "f44aa7c",
+  "generated_at": "2026-12-24T16:56:49+09:00",
+  "revision": "4c9566a",
   "modes": [
     "changed"
   ],
@@ -29,14 +29,14 @@
       "target": ".",
       "tool": "semgrep",
       "status": "ok",
-      "detail": "94파일 · 규칙 nextjs · 해석 못 한 파일 2 (부분 검사)"
+      "detail": "65파일 · 규칙 nextjs · 해석 못 한 파일 2 (부분 검사)"
     },
     {
       "stack": "nextjs",
       "target": ".",
       "tool": "gitleaks",
       "status": "ok",
-      "detail": "98파일 범위 · --redact"
+      "detail": "72파일 범위 · --redact"
     }
   ],
   "errors": [],
@@ -76,7 +76,7 @@
     ]
   },
   "changes": {
-    "previous_at": "2026-12-24T11:16:26+09:00",
+    "previous_at": "2026-12-24T16:55:54+09:00",
     "new": [],
     "resolved": [],
     "status_changed": []

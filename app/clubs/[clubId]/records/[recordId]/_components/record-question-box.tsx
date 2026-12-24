@@ -7,6 +7,7 @@ import {
   useRegisterRecordAnswer,
   useUpdateRecordAnswer,
 } from '@/hooks/queries/record/use-record-queries';
+import { focusFirst, useFocusAfterRender } from '@/hooks/use-focus-after-render';
 import { useUnknownResultToast } from '@/hooks/use-unknown-result-toast';
 import { isUnknownResultError } from '@/services/club';
 import {
@@ -15,13 +16,13 @@ import {
   RECORD_ANSWER_NOT_FOUND_MESSAGE,
   type RecordAnswerResponse,
 } from '@/services/record';
+import { isBlankText } from '@/shared/lib/blank-text';
 
 import { RECORD_QUESTION_SECTION_TEXT } from '../constants';
 import type { RecordQuestionBoxProps } from '../types';
 import { RecordAnswerCard } from './record-answer-card';
 import { RecordAnswerDeleteAlert } from './record-answer-delete-alert';
 import { RecordAnswerForm } from './record-answer-form';
-import { focusFirst, useFocusAfterRender } from './use-focus-after-render';
 import { useRecordErrorToast } from './use-record-error-toast';
 
 const VISIBLE_OTHER_ANSWER_COUNT = 1;
@@ -40,7 +41,7 @@ const styles = {
 } as const;
 
 const joinTexts = (textList: readonly string[]): string =>
-  textList.filter((text) => text.trim() !== '').join('\n\n');
+  textList.filter((text) => !isBlankText(text)).join('\n\n');
 
 const findMyAnswer = (answerList: readonly RecordAnswerResponse[]) => answerList.find(({ myself }) => myself);
 

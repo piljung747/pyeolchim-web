@@ -3,9 +3,10 @@ import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { MAX_RECORD_QUESTION_COUNT, RECORD_FIELD_ERROR_MESSAGE } from '@/services/record';
+import { isBlankText } from '@/shared/lib/blank-text';
 
 import { RECORD_FORM_ID, RECORD_FORM_TEXT } from './constants';
-import { isBlankText, toRecordQuestionFieldValue } from './record-form-state';
+import { toRecordQuestionFieldValue } from './record-form-state';
 import { RecordQuestionField } from './record-question-field';
 import type { RecordQuestionFieldsProps, RecordQuestionFieldValue } from './types';
 
