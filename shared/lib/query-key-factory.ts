@@ -78,6 +78,13 @@ export const queryKeys = {
     comments: (clubId: number, recordId: number) =>
       [...queryKeys.record.clubRoot(clubId), 'comments', recordId] as const,
   },
+  vote: {
+    all: ['vote'] as const,
+    // 모임원 수와 할 수 있는 일은 모임의 투표 전부에서 함께 바뀌므로 모임을 앞에 둔다
+    clubRoot: (clubId: number) => [...queryKeys.vote.all, clubId] as const,
+    list: (clubId: number) => [...queryKeys.vote.clubRoot(clubId), 'list'] as const,
+    byId: (clubId: number, voteId: number) => [...queryKeys.vote.clubRoot(clubId), 'byId', voteId] as const,
+  },
   notification: {
     all: ['notification'] as const,
     list: () => [...queryKeys.notification.all, 'list'] as const,

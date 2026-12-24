@@ -10,8 +10,10 @@ import {
 } from './helpers/club';
 import { waitForHydration } from './helpers/hydration';
 import { joinClubByInviteLinkThroughScreen, readInviteShare, signupOtherUserThroughScreen, test } from './helpers/invite';
+import { visibleText } from './helpers/locator';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
 import { registerMeetingByApi, type RegisteredMeeting } from './helpers/meeting';
+import { VOTE_ROUTE, closeVoteByApi, registerVoteByApi } from './helpers/vote';
 
 const API_PATH = {
   REFRESH: '/v1/auth/refresh',
@@ -30,6 +32,10 @@ const TEXT = {
   BELL: '알림',
   BELL_WITH_UNREAD_COUNT: (unreadCount: number) => `알림, 안 읽은 알림 ${unreadCount}개`,
   MEETING_RSVP_OPENED: (bookTitle: string) => `새 회차가 열렸어요: ${bookTitle}`,
+  VOTE_OPENED: (voteQuestion: string) => `새 투표가 열렸어요: ${voteQuestion}`,
+  VOTE_CLOSED: (voteQuestion: string) => `투표 결과가 나왔어요: ${voteQuestion}`,
+  OPEN_VOTE: '투표 중',
+  CLOSED_VOTE: '투표 마감',
   NOT_FOUND: '페이지를 찾을 수 없어요',
 } as const;
 
@@ -165,6 +171,40 @@ test('알림을 누르면 해당 화면으로 간다', async ({ page, openOtherP
   await expectUnreadCount(memberPage, 1);
 });
 
+// 진행 중인 상세를 본 뒤에 마감하고, 문서를 새로 열지 않고 종으로 간다. 새로 열면 캐시가 비어 낡은 화면을 잡지 못한다
+test('투표 알림을 누르면 투표 상세로 간다', async ({ page, openOtherPage }, testInfo) => {
+  const leader = await signupClubTestAccountThroughScreen(page, testInfo);
+  const memberPage = await openOtherPage();
+  const { clubId } = await joinMemberThroughScreen(page, memberPage, testInfo, '투표 알림 모임');
+  const apiPage = await openOtherPage();
+  const voteQuestion = '알림으로 알릴 질문';
+  const { voteId } = await registerVoteByApi(apiPage, leader, clubId, {
+    voteQuestion,
+    candidateList: [{ bookTitle: '알림으로 볼 책' }],
+  });
+  const main = memberPage.getByRole('main');
+  const openVoteThroughNotification = async (notificationText: string, voteStatText: string) => {
+    await notificationRows(memberPage).filter({ hasText: notificationText }).getByRole('link').click();
+    await expect(memberPage).toHaveURL((url) => url.pathname === VOTE_ROUTE.VOTE(clubId, voteId));
+    await expect(main.getByRole('heading', { name: voteQuestion, level: 2, exact: true })).toBeVisible();
+    await expect(visibleText(main, voteStatText)).toBeVisible();
+    await expectUnreadCount(memberPage, 0);
+  };
+
+  await openNotifications(memberPage);
+  await expectUnreadCount(memberPage, 1);
+  await memberPage.evaluate(() => {
+    Object.assign(window, { e2eSameDocument: true });
+  });
+  await openVoteThroughNotification(TEXT.VOTE_OPENED(voteQuestion), TEXT.OPEN_VOTE);
+
+  await closeVoteByApi(apiPage, leader, clubId, voteId);
+  await bell(memberPage).click();
+  await expect(memberPage.getByRole('heading', { name: TEXT.TITLE, level: 1 })).toBeVisible();
+  await openVoteThroughNotification(TEXT.VOTE_CLOSED(voteQuestion), TEXT.CLOSED_VOTE);
+  expect(await memberPage.evaluate(() => 'e2eSameDocument' in window), '처음 연 문서 그대로다').toBe(true);
+});
+
 test('모두 읽음으로 종의 점이 없어진다', async ({ page, openOtherPage }, testInfo) => {
   const leader = await signupClubTestAccountThroughScreen(page, testInfo);
   const apiPage = await openOtherPage();
@@ -276,6 +316,33 @@ test('아래로 내리면 알림이 더 보인다', async ({ page, openOtherPage
   expect((await nextPage).status(), '이어 불러온 알림 목록 응답').toBe(200);
   await expect(rows).toHaveCount(PAGE_SIZE + 1);
   await expect(oldestRow).toBeVisible();
+});
+
+// 이어 받기는 돌고 있던 재조회를 끊는다. 다시 연 목록이 새로 받는 동안 끝까지 내려도 새 알림이 빠지지 않는지 본다
+test('다시 연 목록을 바로 내려도 새 알림이 보인다', async ({ page, openOtherPage }, testInfo) => {
+  const leader = await signupClubTestAccountThroughScreen(page, testInfo);
+  const apiPage = await openOtherPage();
+  const [clubId] = await registerClubsByApi(apiPage, leader, 1);
+  const bookTitleList = Array.from({ length: PAGE_SIZE + 1 }, (_, index) => `앞서 연 회차 ${index + 1}의 책`);
+  await registerMeetingsByApi(apiPage, leader, clubId, bookTitleList);
+  await openNotifications(page);
+  await expect(notificationRows(page)).toHaveCount(PAGE_SIZE);
+  await page.getByRole('banner').getByRole('link', { name: '찾기', exact: true }).click();
+  await expect(page).toHaveURL((url) => url.pathname === '/search');
+
+  await registerMeetingByApi(apiPage, leader, clubId, { daysFromNow: PAGE_SIZE + 2, bookTitle: '나간 사이 연 회차의 책' });
+  await page.route(
+    (url) => url.pathname === API_PATH.NOTIFICATIONS && !url.searchParams.has('lastNotificationId'),
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1_500));
+      await route.continue();
+    }
+  );
+  await bell(page).click();
+  await expect(notificationRows(page)).toHaveCount(PAGE_SIZE);
+  await page.getByRole('main').getByText(TEXT.RETENTION_GUIDE, { exact: true }).scrollIntoViewIfNeeded();
+  await expect(notificationRow(page, '나간 사이 연 회차의 책')).toHaveCount(1);
+  await expect(notificationRow(page, bookTitleList[0])).toHaveCount(1);
 });
 
 test('열린 화면에서 1분 안에 종에 점이 생긴다', async ({ page, openOtherPage }, testInfo) => {

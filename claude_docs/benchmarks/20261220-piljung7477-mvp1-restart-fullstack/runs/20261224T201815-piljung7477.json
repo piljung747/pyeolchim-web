@@ -1,0 +1,51 @@
+{
+  "_형식": "벤치마크 Run 한 건 (ADR 0023·0059). 케이스 디렉토리의 runs/<YYYYMMDDTHHMMSS>-<작성자>.json 한 파일이 Run 하나다 — benchmark-ledger.sh new 가 ts·author 를 채워 만든다. Run 순번은 파일 이름 순서에서 파생하므로 적지 않는다. 모르는 값은 null 로 둔다. escaped_defects 는 게이트가 못 본 결함의 사후 기록이다(스펙 0016·이슈 #57) — 결함을 **만든 run** 에 소급해 {issue, desc, found} 원소를 붙인다(수집 지점: 오케스트레이터 Phase 3 이슈 초안). Score 에는 반영하지 않는다 — 결정론 파생(ADR 0037)을 지키고 렌더러가 별도 열로 보인다. 필드 부재는 미기록, [] 는 '기록했고 없음' 이다. missed_steps 와 rework_rounds 는 절차 감축의 전후 비교 축이다(스펙 0022) — missed_steps 는 그 실행에서 **실제로 건너뛰어진 필수 단계**를 {step, where, detail} 로 적고, rework_rounds 는 **같은 자리를 다시 고친 회차**를 {what, gate, why} 로 적는다. 둘 다 escaped_defects 와 같은 규율이며 Score 에는 반영하지 않는다. overall_score 와 judged_gates(게이트 6종 중 pass·fail 로 판정된 수)는 채점기가 채운다. unrun 은 분모에서 빠지므로 Score 는 judged_gates 와 함께 읽는다(스펙 0211).",
+  "author": "piljung7477",
+  "ts": "2026-12-24T20:18:15+0900",
+  "mode": "fullstack-dev-team",
+  "model": "claude-opus-5-6",
+  "start_commit": "4ada31f",
+  "harness_rev": "fd2baa75",
+  "overall_score": 83,
+  "judged_gates": 6,
+  "duration_ms": null,
+  "tokens": {
+    "input": null,
+    "output": null
+  },
+  "human_interventions": 5,
+  "changed_files": 218,
+  "results": {
+    "build": "pass",
+    "test": "pass",
+    "contract_check": "pass",
+    "convention_check": "pass",
+    "regression_check": "pass",
+    "machine_gate": "fail"
+  },
+  "fail_reason": "슬라이스 0021. BE security-check 의 FAIL 82 는 0020 때와 같은 의존성 CVE 이고 새 탐지는 0건이다. contract-check 는 club · notification · session 이 일치했고 vote 는 도구가 표본을 얻지 못해 미실행이며 보조 대조 87건으로 봤다. 전체 e2e 는 294 통과 · 건너뜀 0 이고, 그 뒤의 알림 목록 수정은 관련 세 파일 28건으로 봤다. human_interventions 는 요청자에게 올려 답을 받은 차례 수다(§4 1 · 바로잡은 질문 1 · Phase 2 1 · 구현 뒤 2). start_commit 은 FE 기준이고 BE 는 de1688a 다.",
+  "escaped_defects": [],
+  "missed_steps": [],
+  "rework_rounds": [
+    {
+      "what": "BE NT-27: 한 번 모임이 먼저 끝나는 투표에는 보내지 않음",
+      "gate": "요청자 결정",
+      "why": "defect-hunter 의 미확정 1"
+    },
+    {
+      "what": "후보 10개 때의 안내 · 결과 상자 문장 · 마감일 연도 · 직접 입력 도움말 · 375 글자",
+      "gate": "요청자 결정",
+      "why": "FE 트랙의 질문 5"
+    },
+    {
+      "what": "알림 목록을 열 때마다 새로 받음",
+      "gate": "e2e",
+      "why": "0014 부터 있던 30초 캐시를 새 투표 알림 시험이 잡음"
+    },
+    {
+      "what": "알림 목록의 재조회가 끝난 뒤에 이어 받음",
+      "gate": "defect-hunter",
+      "why": "앞 수정의 남은 입력, 경고 1"
+    }
+  ]
+}

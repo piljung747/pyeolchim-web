@@ -39,7 +39,8 @@ export const notificationUnreadCountQueryOptions = () =>
     retry: false,
   });
 
-export const useNotifications = () => useInfiniteQuery(notificationsQueryOptions());
+// 종의 점은 화면을 옮길 때마다 다시 받는다. 목록이 전역 staleTime 을 따르면 점은 있는데 그 알림이 없는 목록이 보인다
+export const useNotifications = () => useInfiniteQuery({ ...notificationsQueryOptions(), staleTime: 0 });
 
 // 창 복귀 때 늘 다시 부르려고 전역 staleTime 을 0 으로 덮는다. 숨은 탭에서는 주기가 멈춘다(refetchIntervalInBackground 기본값)
 export const useNotificationUnreadCount = ({ enabled }: { enabled: boolean }) => {
@@ -116,6 +117,7 @@ const getNotificationClickQueryKeyList = (clubId: number, meetingId: number | nu
   queryKeys.record.clubRoot(clubId),
   queryKeys.club.announcements(clubId),
   queryKeys.club.bookshelfRoot(clubId),
+  queryKeys.vote.clubRoot(clubId),
   queryKeys.club.searchRoot(),
   queryKeys.club.myClubs(),
   queryKeys.club.myParticipation(),

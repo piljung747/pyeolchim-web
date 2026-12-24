@@ -38,7 +38,7 @@ export const markAllNotificationsRead = async (): Promise<void> => {
   await httpClient.put<ApiResponse<null>>(NOTIFICATION_API.ALL_READ);
 };
 
-type NotificationRouteParams = Pick<NotificationResponse, 'notificationType' | 'meetingId' | 'recordId'>;
+type NotificationRouteParams = Pick<NotificationResponse, 'notificationType' | 'meetingId' | 'recordId' | 'voteId'>;
 
 // NONE 은 비공개 모임의 거절처럼 열어 볼 화면이 없는 알림이라 읽음만 한다
 const NOTIFICATION_ROUTE: Readonly<
@@ -63,6 +63,7 @@ const NOTIFICATION_ROUTE: Readonly<
   CLUB_SEARCH: () => ROUTES.CLUB_SEARCH,
   CLUB_SETTING: (clubId) => ROUTES.CLUB_SETTING(clubId),
   CLUB_ANNOUNCEMENT: (clubId) => ROUTES.CLUB_ANNOUNCEMENTS(clubId),
+  VOTE: (clubId, { voteId }) => (voteId === null ? null : ROUTES.VOTE(clubId, voteId)),
   MY_CLUB: () => ROUTES.MY_CLUBS,
   NONE: () => null,
 };

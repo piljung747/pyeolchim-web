@@ -139,11 +139,14 @@ const useInvalidateAfterMeetingChange = (clubId: number) => {
   const invalidateQueryKeyList = useInvalidateQueryKeyList();
   return () => {
     cancelPreviousFetches(queryClient, [queryKeys.club.clubHome(clubId), queryKeys.club.myMeetings()]);
+    void queryClient.cancelQueries({ queryKey: queryKeys.vote.clubRoot(clubId) });
     return Promise.all([
       // 발제자·일정·취소가 쓸 수 있는 기록 종류와 이미 있는 기록의 쓰기 가능을 함께 바꾼다
       invalidateQueryKeyList([queryKeys.record.clubRoot(clubId)]),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingsRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.meetingForm(clubId), ...SCREEN_BOUND_INVALIDATION }),
+      // 투표 결과로 회차를 만들 수 있는지와 준비 중 회차가 바뀐다. 결과의 책을 채운 폼도 이 키를 붙들고 있다
+      queryClient.invalidateQueries({ queryKey: queryKeys.vote.clubRoot(clubId), ...SCREEN_BOUND_INVALIDATION }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myClubs() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
@@ -170,6 +173,7 @@ const useRefetchOnClubClosed = (clubId: number, screenQueryKeyList: readonly Que
       queryKeys.club.byId(clubId),
       queryKeys.record.clubRoot(clubId),
       queryKeys.club.announcements(clubId),
+      queryKeys.vote.clubRoot(clubId),
       ...screenQueryKeyList,
     ]);
   };

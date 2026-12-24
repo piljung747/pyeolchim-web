@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 
 import { expect, type Locator, type Page, type Response, type TestInfo } from '@playwright/test';
 
-import { buildHeaders, isPost } from './backend';
+import { isPost } from './backend';
 import {
-  loginByApi,
   registerClubsByApi,
+  requestByApi,
   signupClubTestAccountThroughScreen,
   type ClubTestAccount,
 } from './club';
@@ -88,24 +88,6 @@ interface E2eRecordResponse {
     questionText: string;
     answerList: { answerId: number; answerText: string }[];
   }[];
-}
-
-// API 로그인은 그 컨텍스트의 리프레시 쿠키를 바꾸므로 apiPage 는 화면을 열지 않는 컨텍스트라야 한다
-async function requestByApi<T>(
-  apiPage: Page,
-  testAccount: ClubTestAccount,
-  method: 'GET' | 'POST' | 'DELETE',
-  path: string,
-  data?: object
-): Promise<T> {
-  const accessToken = await loginByApi(apiPage, testAccount);
-  const response = await apiPage.request.fetch(`${testAccount.apiOrigin}${path}`, {
-    method,
-    data,
-    headers: buildHeaders(accessToken),
-  });
-  expect(response.status(), `${method} ${path} 응답 ${await response.text()}`).toBe(200);
-  return ((await response.json()) as { data: T }).data;
 }
 
 export async function registerRecordByApi(

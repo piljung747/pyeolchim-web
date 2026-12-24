@@ -12,6 +12,7 @@ export type NotificationScreenType =
   | 'CLUB_SEARCH'
   | 'CLUB_SETTING'
   | 'CLUB_ANNOUNCEMENT'
+  | 'VOTE'
   | 'MY_CLUB'
   | 'NONE';
 
@@ -25,6 +26,8 @@ export interface NotificationResponse {
   meetingId: number | null;
   // screenType 이 RECORD 일 때만 값이 있다
   recordId: number | null;
+  // screenType 이 VOTE 일 때만 값이 있다
+  voteId: number | null;
   clubName: string | null;
   representativeImage: ClubImage | null;
   notificationDtm: string;

@@ -1,4 +1,5 @@
 import type { RecordItemResponse, RecordType } from '@/services/record';
+import type { VoteType } from '@/services/vote';
 
 import type { ClubTab } from './types';
 
@@ -39,6 +40,19 @@ export const CLUB_HOME_TEXT = {
     remainingMemberCount > 0 ? `${nicknameList.join(', ')} 외 ${remainingMemberCount}명` : nicknameList.join(', '),
 } as const;
 
+export const CLUB_HOME_VOTE_TEXT = {
+  SECTION_TITLE: (openVoteCount: number) => `진행 중인 투표 ${openVoteCount}`,
+  VOTES_LINK: '모두 보기',
+  VOTES_LINK_LABEL: '투표 모두 보기',
+  VOTED: '투표함',
+  NOT_VOTED: '미투표',
+  TITLE: {
+    BOOK: (voteQuestion, candidateCount) => `${voteQuestion} · 후보 ${candidateCount}권`,
+    TEXT: (voteQuestion, candidateCount) => `${voteQuestion} · 후보 ${candidateCount}개`,
+  } satisfies Record<VoteType, (voteQuestion: string, candidateCount: number) => string>,
+  VOTE_LINK: '투표하러 가기',
+} as const;
+
 type RecordChildCounts = Pick<RecordItemResponse, 'questionCount' | 'answerCount' | 'commentCount'>;
 
 export const RECORD_CHILD_COUNT_TEXT: Readonly<Record<RecordType, (counts: RecordChildCounts) => string>> = {
@@ -66,6 +80,7 @@ export const CLUB_CLOSED_BANNER_TEXT = {
 export const CLUB_TAB_TEXT: Readonly<Record<ClubTab, string>> = {
   home: '모임 홈',
   meetings: '회차',
+  votes: '투표',
   bookshelf: '책장',
   members: '모임원',
   announcements: '공지',

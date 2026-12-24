@@ -16,6 +16,7 @@ export const MEETING_FORM_TEXT = {
   BOOK_EMPTY_DESCRIPTION: '제목이나 저자로 찾을 수 있어요',
   BOOK_SEARCH: '책 찾기',
   BOOK_CHANGE: '바꾸기',
+  TOP_CANDIDATE_BOOK: (voteQuestion: string) => `'${voteQuestion}' 투표에서 가장 많이 받은 책을 가져왔어요`,
   DT_LABEL: '날짜',
   DT_PLACEHOLDER: '날짜',
   START_TM_LABEL: '시작',
@@ -89,6 +90,3 @@ export const MEETING_METHOD_OPTION_LIST: readonly { value: Exclude<MeetingMethod
 
 // 서버는 늦어도 약 4초 안에 끝나므로 5초가 지나도 첫 쪽이 없으면 직접 입력을 안내한다
 export const BOOK_SEARCH_SLOW_DURATION_MS = 5_000;
-
-// 시간 칸을 값 없이 열면 이 시각이 보이게 목록을 내린다
-export const TM_SELECT_SCROLL_OPTION = '19:00';

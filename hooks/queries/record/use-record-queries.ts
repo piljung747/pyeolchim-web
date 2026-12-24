@@ -81,6 +81,7 @@ const useRefetchOnRecordRejected = (clubId: number, screenQueryKey: QueryKey) =>
       return void invalidateQueryKeyList([
         queryKeys.club.byId(clubId),
         queryKeys.club.announcements(clubId),
+        queryKeys.vote.clubRoot(clubId),
         screenQueryKey,
       ]);
     }

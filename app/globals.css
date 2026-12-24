@@ -85,6 +85,8 @@
   --radius-lg: 12px;
 
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 20%);
+  --shadow-dialog: 0 12px 40px rgb(0 0 0 / 16%);
+  --shadow-book-cover: 0 4px 12px rgb(0 0 0 / 14%);
 }
 
 @theme {

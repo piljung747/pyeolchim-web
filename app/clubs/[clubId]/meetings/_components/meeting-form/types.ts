@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import type { useOpenRsvp, useRegisterMeeting, useUpdateMeeting } from '@/hooks/queries/club/use-meeting-queries';
 import type {
@@ -31,6 +31,11 @@ export interface MeetingFormState {
   notice: string;
 }
 
+export interface TopCandidateBook {
+  voteQuestion: string;
+  book: BookItemResponse;
+}
+
 interface MeetingFormBaseProps {
   clubId: number;
   title: string;
@@ -50,6 +55,7 @@ export type MeetingFormProps = MeetingFormBaseProps &
     | {
         variant: 'register';
         meetingRegisterReqId: string;
+        topCandidateBook: TopCandidateBook | null;
         registerMutation: ReturnType<typeof useRegisterMeeting>;
       }
     | {
@@ -65,6 +71,7 @@ export type MeetingFormProps = MeetingFormBaseProps &
         variant: 'openRsvp';
         meetingId: number;
         meetingRegisterReqId: string;
+        topCandidateBook: TopCandidateBook | null;
         openRsvpMutation: ReturnType<typeof useOpenRsvp>;
         // 회차가 지워졌거나 응답이 이미 열려 화면을 옮길 때 이탈 경고가 막지 않게 한다
         isLeaveWarningDisabled: boolean;
@@ -84,6 +91,8 @@ export interface MeetingFormViewProps {
   today: string;
   fieldErrors: MeetingFieldErrorMessages;
   sameTmMeetingNo: number | null;
+  // 책 칸의 책이 투표에서 가져온 책일 때만 그 투표의 질문이다
+  voteQuestion: string | null;
   isInputDisabled: boolean;
   isSubmittable: boolean;
   isSubmitting: boolean;
@@ -98,50 +107,37 @@ export interface MeetingFormViewProps {
 
 export interface BookFieldProps {
   book: BookItemResponse | null;
-  errorMessage?: string;
-  errorMessageId: string;
+  isInvalid: boolean;
   disabled: boolean;
   onSearchClick: () => void;
   'aria-labelledby': string;
+  'aria-describedby'?: string;
 }
 
 export interface BookRowProps {
   book: BookItemResponse;
+  // 고른 줄을 남기지 않는 목록은 주지 않는다
+  isSelected?: boolean;
   onSelect: (book: BookItemResponse) => void;
 }
 
-export interface BookSearchDialogProps {
-  onSelect: (book: BookItemResponse) => void;
-  onClose: () => void;
-}
-
-export interface MeetingDtTriggerProps extends ComponentProps<'button'> {
-  placeholder: string;
-  text: string | null;
-}
-
-export interface MeetingDtFieldProps {
-  id: string;
-  value: string | null;
-  today: string;
-  disabled: boolean;
-  'aria-invalid': boolean;
-  'aria-describedby'?: string;
-  onValueChange: (dt: string) => void;
-  onClose: () => void;
-}
-
-export interface MeetingTmSelectProps {
-  id?: string;
-  value: string | null;
-  placeholder: string;
+export interface BookSearchPanelProps {
+  queryPlaceholder?: string;
+  toBookCountText?: (bookCount: number) => string;
+  manualAuthorHelp?: string;
+  // 결과 목록과 [더 보기] 를 세 줄 높이 안에서 스크롤한다
+  isResultScrollable?: boolean;
+  // 책을 고른 뒤에도 남아 있는 화면만 준다. 아직 고르지 않았으면 null 이다
+  selectedBook?: BookItemResponse | null;
+  // children 의 칸도 함께 막는다
   disabled?: boolean;
-  className?: string;
-  'aria-label'?: string;
-  'aria-invalid'?: boolean;
-  'aria-describedby'?: string;
-  onValueChange: (tm: string) => void;
-  onOpenChange?: (open: boolean) => void;
+  children?: ReactNode;
+  onSelect: (book: BookItemResponse) => void;
+}
+
+export interface BookSearchDialogProps extends Pick<BookSearchPanelProps, 'manualAuthorHelp'> {
+  onSelect: (book: BookItemResponse) => void;
+  onClose: () => void;
 }
 
 export interface MeetingRsvpDeadlineFieldProps {

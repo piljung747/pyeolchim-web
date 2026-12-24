@@ -4,6 +4,7 @@ const CHEVRON_LEFT_ICON_VARIANT = {
   default: { size: 24, path: 'M14.5 6L8.5 12L14.5 18', strokeWidth: '2' },
   pagination: { size: 16, path: 'M10 4L6 8L10 12', strokeWidth: '1.5' },
   recordContent: { size: 16, path: 'M10 3L5 8L10 13', strokeWidth: '1.6' },
+  voteContent: { size: 20, path: 'M12.5 15L7.5 10L12.5 5', strokeWidth: '1.6' },
 } as const;
 
 type ChevronLeftIconVariant = keyof typeof CHEVRON_LEFT_ICON_VARIANT;

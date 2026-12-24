@@ -16,7 +16,7 @@ import { getKstNow } from '@/shared/lib/kst-dtm';
 import { NotificationsView } from './notifications-view';
 
 export function NotificationsContent() {
-  const { data, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+  const { data, error, refetch, fetchNextPage, hasNextPage, isFetching, isFetchingNextPage, isFetchNextPageError } =
     useNotifications();
   const markNotificationReadMutation = useMarkNotificationRead();
   const removeClubQueriesOnNotificationClick = useRemoveClubQueriesOnNotificationClick();
@@ -25,9 +25,10 @@ export function NotificationsContent() {
     if (isUnauthorizedError(markAllError)) return;
     showToast({ message: COMMON_MESSAGE.REQ_FAILED });
   });
+  // 이어 받기는 돌고 있던 재조회를 끊어 새 알림이 빠진 목록을 남기므로 재조회가 끝난 뒤에 잇는다
   const loadMoreRef = useLoadMoreOnVisible(
     () => void fetchNextPage(),
-    hasNextPage && !isFetchingNextPage && !isFetchNextPageError
+    hasNextPage && !isFetching && !isFetchNextPageError
   );
 
   const handleNotificationClick = (notification: NotificationResponse) => {

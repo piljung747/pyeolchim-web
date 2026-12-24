@@ -7,11 +7,12 @@ import type {
   ClubMemberRole,
   ClubResponse,
   MyMeetingResponse,
+  NextClosingVoteResponse,
   PinnedAnnouncementResponse,
   RecentRecordResponse,
 } from '@/services/club';
 
-export type ClubTab = 'home' | 'meetings' | 'bookshelf' | 'members' | 'announcements' | 'settings';
+export type ClubTab = 'home' | 'meetings' | 'votes' | 'bookshelf' | 'members' | 'announcements' | 'settings';
 
 export interface ClubHomeContentProps {
   clubId: number;
@@ -26,6 +27,17 @@ export interface ClubHomeViewProps {
 export interface ClubHomeNextMeetingCardProps {
   nextMeeting: MyMeetingResponse;
   myRsvpMutationOptions: MyRsvpMutationOptions;
+}
+
+export interface OpenVoteSectionProps {
+  clubId: number;
+  openVoteCount: number;
+  nextClosingVote: NextClosingVoteResponse | null;
+}
+
+export interface ClubHomeVoteCardProps {
+  clubId: number;
+  vote: NextClosingVoteResponse;
 }
 
 export interface PinnedAnnouncementCardProps {

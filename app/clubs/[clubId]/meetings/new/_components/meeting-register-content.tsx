@@ -17,23 +17,31 @@ import { NotFoundView } from '../../../../../_components/not-found-view';
 import { ClubFrame, ClubFrameSpinner } from '../../../_components/club-frame';
 import { CLUB_FRAME_TEXT } from '../../../constants';
 import { MeetingForm, toMeetingRegisterFormState } from '../../_components/meeting-form/meeting-form';
+import { useTopCandidateBook } from '../../_components/meeting-form/use-top-candidate-book';
 import { MEETING_REGISTER_TEXT } from '../constants';
 import type { MeetingRegisterContentProps } from '../types';
 
-export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) {
+export function MeetingRegisterContent({ clubId, voteCandidateParams }: MeetingRegisterContentProps) {
   const router = useRouter();
   const club = useClub(clubId);
   const isManager = club.data !== undefined && isClubManager(club.data.myMemberRole);
   const isClubClosed = isManager && club.data.clubClosed;
   const meetingForm = useMeetingForm(clubId, { enabled: isManager && !isClubClosed });
   const isMeetingFormReady = useInitialDataReady([meetingForm]);
+  const {
+    topCandidateBook,
+    isReady: isTopCandidateBookReady,
+    isClubMemberRequired: isVoteClubMemberRequired,
+    isFailed: isVoteFailed,
+    failedDtm: voteFailedDtm,
+  } = useTopCandidateBook(clubId, voteCandidateParams, { enabled: isManager && !isClubClosed });
   const registerMutation = useRegisterMeeting(clubId);
   const { showToast } = useToast();
   // 화면을 열 때 한 번 만든다. 결과를 모르는 요청을 다시 낼 때 같은 번호를 실어야 서버가 한 번만 만든다
   const [meetingRegisterReqId] = useState(() => crypto.randomUUID());
-  const isClubMemberRequired = isClubMemberRequiredError(meetingForm.error);
+  const isClubMemberRequired = isClubMemberRequiredError(meetingForm.error) || isVoteClubMemberRequired;
   const isForbidden = isForbiddenError(meetingForm.error);
-  const failedDtm =
+  const meetingFormFailedDtm =
     meetingForm.isError &&
     meetingForm.data === undefined &&
     !isClubMemberRequired &&
@@ -41,6 +49,7 @@ export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) 
     !isUnauthorizedError(meetingForm.error)
       ? meetingForm.errorUpdatedAt
       : 0;
+  const failedDtm = Math.max(meetingFormFailedDtm, voteFailedDtm);
 
   useEffect(() => {
     if (failedDtm > 0) showToast({ message: COMMON_MESSAGE.REQ_FAILED });
@@ -58,8 +67,8 @@ export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) 
   return (
     <ClubFrame clubId={clubId} isClubManagerRequired>
       {() => {
-        if (!isMeetingFormReady || !meetingForm.data) {
-          return meetingForm.isPending || meetingForm.data ? <ClubFrameSpinner /> : null;
+        if (!isMeetingFormReady || !isTopCandidateBookReady || !meetingForm.data) {
+          return !isVoteFailed && (meetingForm.isPending || meetingForm.data) ? <ClubFrameSpinner /> : null;
         }
         const { clubType, nextMeetingNo } = meetingForm.data;
         return (
@@ -70,9 +79,10 @@ export function MeetingRegisterContent({ clubId }: MeetingRegisterContentProps) 
               clubType === 'ONE_TIME' ? MEETING_REGISTER_TEXT.ONE_TIME_CLUB_TITLE : MEETING_REGISTER_TEXT.TITLE(nextMeetingNo)
             }
             meetingForm={meetingForm.data}
-            initial={toMeetingRegisterFormState(meetingForm.data, getKstNow())}
+            initial={toMeetingRegisterFormState(meetingForm.data, topCandidateBook, getKstNow())}
             cancelHref={ROUTES.MEETINGS(clubId)}
             meetingRegisterReqId={meetingRegisterReqId}
+            topCandidateBook={topCandidateBook}
             registerMutation={registerMutation}
             onForbidden={() => void club.refetch()}
             onMeetingFormStale={() => void meetingForm.refetch()}

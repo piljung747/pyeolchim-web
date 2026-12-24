@@ -1,6 +1,14 @@
 import type { SocialProviderSegment } from '@/services/auth/types';
 import type { RecordType } from '@/services/record/types';
 
+export interface VoteCandidateRouteParams {
+  voteId: number;
+  candidateId: number;
+}
+
+const toVoteCandidateQuery = (params?: VoteCandidateRouteParams): string =>
+  params === undefined ? '' : `?voteId=${params.voteId}&candidateId=${params.candidateId}`;
+
 // 화면·링크는 경로 문자열 대신 여기를 쓰고, 새 라우트를 만들면 함께 등재한다
 export const ROUTES = {
   HOME: '/',
@@ -13,9 +21,12 @@ export const ROUTES = {
   CLUB_HOME: (clubId: number) => `/clubs/${clubId}`,
   MY_CLUBS: '/clubs/me',
   MEETINGS: (clubId: number) => `/clubs/${clubId}/meetings`,
-  MEETING_REGISTER: (clubId: number) => `/clubs/${clubId}/meetings/new`,
+  // 투표 결과의 책으로 폼을 채울 때만 투표와 후보를 준다
+  MEETING_REGISTER: (clubId: number, voteCandidate?: VoteCandidateRouteParams) =>
+    `/clubs/${clubId}/meetings/new${toVoteCandidateQuery(voteCandidate)}`,
   MEETING: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}`,
-  MEETING_UPDATE: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}/edit`,
+  MEETING_UPDATE: (clubId: number, meetingId: number, voteCandidate?: VoteCandidateRouteParams) =>
+    `/clubs/${clubId}/meetings/${meetingId}/edit${toVoteCandidateQuery(voteCandidate)}`,
   RECORD_REGISTER: (clubId: number, meetingId: number, recordType?: RecordType) =>
     `/clubs/${clubId}/meetings/${meetingId}/records/new${recordType === undefined ? '' : `?recordType=${recordType}`}`,
   RECORD: (clubId: number, recordId: number) => `/clubs/${clubId}/records/${recordId}`,
@@ -29,6 +40,8 @@ export const ROUTES = {
   CLUB_SETTING: (clubId: number) => `/clubs/${clubId}/settings`,
   CLUB_ANNOUNCEMENTS: (clubId: number) => `/clubs/${clubId}/announcements`,
   BOOKSHELF: (clubId: number) => `/clubs/${clubId}/bookshelf`,
+  VOTES: (clubId: number) => `/clubs/${clubId}/votes`,
+  VOTE: (clubId: number, voteId: number) => `/clubs/${clubId}/votes/${voteId}`,
 } as const;
 
 // 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다

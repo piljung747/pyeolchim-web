@@ -8,6 +8,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { useCloseOnToastEscape } from '@/hooks/use-close-on-toast-escape';
 import { useReturnFocus } from '@/hooks/use-return-focus';
 
 import { CLUB_ALERT_FRAME_TEXT } from '../constants';
@@ -39,6 +40,7 @@ export function ClubAlertFrame({
   const handleOpenChange = (open: boolean) => {
     if (!open && !isPending) onClose();
   };
+  const escapeHandlers = useCloseOnToastEscape(() => handleOpenChange(false));
 
   // 라디오와 토글, 모임 머리 메뉴도 여는 알럿이라 초점을 되돌릴 트리거가 없다
   const handleCloseAutoFocus = (event: Event) => {
@@ -50,6 +52,7 @@ export function ClubAlertFrame({
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogContent
         className={styles.content}
+        {...escapeHandlers}
         onCloseAutoFocus={handleCloseAutoFocus}
         {...(description === undefined && { 'aria-describedby': undefined })}
       >
