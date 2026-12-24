@@ -50,11 +50,15 @@ function AlertDialogOverlay({ className, ...props }: React.ComponentProps<typeof
 function AlertDialogContent({
   className,
   variant = "default",
+  overlayClassName,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Content> & { variant?: AlertDialogVariant }) {
+}: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
+  variant?: AlertDialogVariant
+  overlayClassName?: string
+}) {
   return (
     <AlertDialogPortal>
-      <AlertDialogOverlay />
+      <AlertDialogOverlay className={overlayClassName} />
       <AlertDialogVariantContext value={variant}>
         <AlertDialogPrimitive.Content
           data-slot="alert-dialog-content"

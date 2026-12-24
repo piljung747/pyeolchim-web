@@ -82,6 +82,7 @@ const useRefetchOnRecordRejected = (clubId: number, screenQueryKey: QueryKey) =>
         queryKeys.club.byId(clubId),
         queryKeys.club.announcements(clubId),
         queryKeys.vote.clubRoot(clubId),
+        queryKeys.photo.clubRoot(clubId),
         screenQueryKey,
       ]);
     }

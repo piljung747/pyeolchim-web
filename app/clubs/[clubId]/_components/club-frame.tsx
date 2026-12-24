@@ -74,6 +74,7 @@ const getMainClassName = ({
 export function ClubFrame({
   clubId,
   selectedTab = 'meetings',
+  photoSelectable = false,
   isClubManagerRequired = false,
   isClubHeaderMobileHidden = false,
   isClubHeaderHidden = false,
@@ -151,7 +152,7 @@ export function ClubFrame({
     <>
       <main className={mainClassName}>
         <div className={containerClassName}>
-          {isClubHome && <ClubCoverImage club={club.data} />}
+          {isClubHome && <ClubCoverImage club={club.data} photoSelectable={photoSelectable} />}
           {!isClubHeaderHidden &&
             (isClubHeaderMobileHidden ? <div className={styles.clubHeaderMobileHidden}>{header}</div> : header)}
           {children(club.data, openInviteShareDialog)}

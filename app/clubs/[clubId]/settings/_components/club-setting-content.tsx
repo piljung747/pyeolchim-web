@@ -697,6 +697,7 @@ export function ClubSettingContent({ clubId }: ClubSettingContentProps) {
               fieldKey={openedDialog}
               clubImage={club[openedDialog]}
               clubName={club.clubName}
+              photoSelectable={setting?.photoSelectable ?? false}
             />
           )}
           {openedDialog === 'inviteCodeManage' && (

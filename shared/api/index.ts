@@ -1,7 +1,8 @@
 export type { ApiResponse, FieldErrorDetail, PaginatedData, PaginationMeta } from './types';
 export type { RequestConfig } from './http-client';
 export { API_BASE_URI, HttpError, httpClient, registerSessionHandlers } from './http-client';
-export { uploadClient } from './upload-client';
+export { downloadClient, type DownloadedFile } from './download-client';
+export { uploadClient, type UploadProgress } from './upload-client';
 export {
   clearAccessToken,
   getHasSession,

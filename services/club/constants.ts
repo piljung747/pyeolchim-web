@@ -143,6 +143,8 @@ export const CLUB_ERROR_CODE = {
   VOTE_CANDIDATE_ALREADY_EXISTS: '200059',
   VOTE_CANDIDATE_BALLOT_EXISTS: '200060',
   VOTE_CANDIDATE_EMPTY: '200061',
+  PHOTO_NOT_FOUND: '200062',
+  PHOTO_COUNT_EXCEEDED: '200063',
 } as const;
 
 // 신청 쓰기가 거부된 이유는 다시 받은 소개·초대 정보의 참여 가능 상태가 문구로 보이므로 화면은 팝업을 닫고 다시 받기만 한다

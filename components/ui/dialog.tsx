@@ -32,6 +32,11 @@ function DialogOverlay({ className, ...props }: React.ComponentProps<typeof Dial
   )
 }
 
+// 상자 모양 없이 덮개와 자리를 스스로 정하는 팝업이 DialogPortal, DialogOverlay 와 함께 쓴다
+function DialogContentPrimitive({ ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+  return <DialogPrimitive.Content data-slot="dialog-content" {...props} />
+}
+
 function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPortal>
@@ -100,6 +105,7 @@ export {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogContentPrimitive,
   DialogDescription,
   DialogFooter,
   DialogHeader,

@@ -53,6 +53,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/bookshelf` | `ROUTES.BOOKSHELF(clubId)` | SC-014 책장 | 스펙 0020. 모임원만 본다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/votes` | `ROUTES.VOTES(clubId)` | SC-031 투표 목록(만들기 팝업 SC-031-P01) | 스펙 0021. 모임원만 본다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/votes/[voteId]` | `ROUTES.VOTE(clubId, voteId)` | SC-028 투표 상세(마감 알럿 SC-028-A01, 후보 올리기 SC-028-P01) | 스펙 0021. 모임원만 본다. 같은 접두가 막는다 |
+| `/clubs/[clubId]/photos` | `ROUTES.PHOTOS(clubId, { meetingId, photoId }?)` | SC-037 사진첩(사진 보기 SC-038) | 스펙 0022. 모임원만 본다. 같은 접두가 막는다. 질의 `meetingId` 는 그 회차 묶음으로 스크롤하고 `photoId` 는 사진 보기를 연다 |
 | `/clubs/[clubId]/members` | `ROUTES.CLUB_MEMBERS(clubId)` | SC-015 모임원 화면 | 스펙 0015 · 0016. 모든 모임원이 본다. 참여 신청 영역과 '내보낸 사람' 묶음은 모임 관리자에게만 보인다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/[clubId]/settings` | `ROUTES.CLUB_SETTING(clubId)` | SC-017 모임 설정 | 스펙 0017. 모임 관리자만 연다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
@@ -164,7 +165,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings/[meetingId]/edit` | `2477-4395` | SC-008-A02 준비 중 회차 지우기 알럿 · `디자인/SC-008-A02` · 프레임 1920x1794 · 참조 `meeting-prepare-delete-alert.png` (스펙 0018, 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 라우트 확정 — 이름 판정 `02_naming_verdict.md`, 12_design_spec K245) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2481-4823` | SC-009 회차 상세 · `디자인/SC-009` · 프레임 1920x1500 · 참조 `meeting-detail.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-6038` | SC-009 응답 마감 · `디자인/SC-009 · 응답 마감` · 프레임 1920x1733 · 참조 `meeting-detail-closed.png` (스펙 0012) |
-| `/clubs/[clubId]/meetings/[meetingId]` | `2484-5345` | SC-009 시작 뒤 · `디자인/SC-009 · 끝남` · 프레임 1920x1761 · 참조 `meeting-detail-ended.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`. 기록 영역은 스펙 0019, 12_design_spec 21절) |
+| `/clubs/[clubId]/meetings/[meetingId]` | `2484-5345` | SC-009 시작 뒤 · `디자인/SC-009 · 끝남` · 프레임 1920x1761 · 참조 `meeting-detail-ended.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`. 기록 영역은 스펙 0019, 12_design_spec 21절. 사진 줄은 스펙 0022, 12_design_spec 24-9) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-5581` | SC-009 취소됨 · `디자인/SC-009 · 취소됨` · 프레임 1920x1615 · 참조 `meeting-detail-canceled.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2484-5795` | SC-009 준비 중 · `디자인/SC-009 · 준비 중` · 프레임 1920x1440 · 참조 `meeting-detail-preparing.png` (스펙 0018, 모임 관리자 계정으로 렌더. 안내 · 참석 현황 · 기록 구역은 12_design_spec D38) |
 | `/clubs/[clubId]/meetings/[meetingId]` | `2534-16580` | SC-010 회차 상세 모바일 · `디자인/SC-010` · 프레임 375x812 · 참조 `meeting-detail__mobile.png` (스펙 0011, 라우트 확정 — 이름 판정 `02_naming_verdict.md`) |
@@ -173,9 +174,9 @@ pyeolchim-web/
 | `/` | `2387-109091` | SC-003 홈 [달력] · `디자인/SC-003 · 달력` · 프레임 1920x2495 · 참조 `home-calendar.png` (스펙 0013, 배너는 목록 프레임의 것으로 고정, 12_design_spec K111) |
 | `/` | `2387-109522` | SC-003 달력의 흐린 점(준비 중 회차) · `디자인/SC-003 · 달력` 안의 점 · 참조 `home-calendar.png` 안의 같은 자리 (스펙 0018, 모임 관리자에게만, 12_design_spec K238) |
 | `/` | `2408-110220` | SC-003 홈 처음 · `디자인/SC-003 · 처음` · 프레임 1920x2093 · 참조 `home-empty.png` (스펙 0013, 참여한 모임이 없는 계정으로 렌더) |
-| `/clubs/[clubId]` | `2456-2786` | SC-006 모임 홈(모임 관리자) · `디자인/SC-006` · 프레임 1920x2186 · 참조 `club-home.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절. 고정 공지는 스펙 0020, 12_design_spec 22-9. 진행 중인 투표는 스펙 0021, 12_design_spec 23-9) |
+| `/clubs/[clubId]` | `2456-2786` | SC-006 모임 홈(모임 관리자) · `디자인/SC-006` · 프레임 1920x2186 · 참조 `club-home.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절. 고정 공지는 스펙 0020, 12_design_spec 22-9. 진행 중인 투표는 스펙 0021, 12_design_spec 23-9. 최근 사진은 스펙 0022, 12_design_spec 24-8) |
 | `/clubs/[clubId]` | `2461-2776` | SC-006 모임 홈(막 만든 모임) · `디자인/SC-006 · 처음` · 프레임 1920x1942 · 참조 `club-home-empty.png` (스펙 0013, 시작 안내 카드는 두지 않음) |
-| `/clubs/[clubId]` | `2664-97122` | SC-006 모임 홈(모임원) · `디자인/SC-006 · 모임원` · 프레임 1920x2116 · 참조 `club-home-member.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절. 고정 공지는 스펙 0020, 12_design_spec 22-9. 진행 중인 투표는 스펙 0021, 12_design_spec 23-9) |
+| `/clubs/[clubId]` | `2664-97122` | SC-006 모임 홈(모임원) · `디자인/SC-006 · 모임원` · 프레임 1920x2116 · 참조 `club-home-member.png` (스펙 0013. 기록 영역은 스펙 0019, 12_design_spec 21절. 고정 공지는 스펙 0020, 12_design_spec 22-9. 진행 중인 투표는 스펙 0021, 12_design_spec 23-9. 최근 사진은 스펙 0022, 12_design_spec 24-8) |
 | `/notifications` | `2415-19614` | SC-005 알림 · `디자인/SC-005` · 프레임 1920x1138 · 참조 `notification.png` (스펙 0014, 라우트 확정 `ROUTES.NOTIFICATIONS`. 빈 상태 · 모바일 웹 프레임 없음, 12_design_spec 16절) |
 | `/search` | `2411-931` | SC-025 찾기 · `디자인/SC-025` · 프레임 1920x1101 · 참조 `club-search.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_SEARCH` — 이름 판정 `02_naming_verdict.md` `## 0015`. 결과 없음 · 모바일 웹 프레임 없음, 12_design_spec 17절) |
 | `/introduction/[clubId]` | `2417-662` | SC-026 모임 소개(신청 전) · `디자인/SC-026` · 프레임 1920x1815 · 참조 `club-intro.png` (스펙 0015, 라우트 확정 `ROUTES.CLUB_INTRODUCTION(clubId)` — 이름 판정 N3. 헤더 '찾기' 가 선택 모양, 12_design_spec K177) |
@@ -202,9 +203,9 @@ pyeolchim-web/
 | `/clubs/[clubId]/settings` | `2493-9117` | SC-017-A05 채팅 끄기 알럿 · `디자인/SC-017-A05` · 프레임 1920x2468 · 참조 `club-settings-chat-off-alert.png` (스펙 0017, 모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
 | `/clubs/[clubId]/settings` | `2493-9192` | SC-017-A06 정기 일정 끝내기 알럿 · `디자인/SC-017-A06` · 프레임 1920x2468 · 참조 `club-settings-schedule-end-alert.png` (스펙 0017, 모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
 | `/clubs/[clubId]/settings` | `2493-9267` | SC-017-A07 모임 나가기 알럿 · `디자인/SC-017-A07` · 프레임 1920x2097 · 참조 `club-settings-leave-alert.png` (스펙 0017, 부모임장 상태에서 알럿이 열린 화면을 `--screen-height=1080` 으로 렌더, 12_design_spec K230) |
-| `/clubs/[clubId]/settings` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 대조 1920x1068(K34) · 참조 `club-image-picker.png` (스펙 0017, 설정에서 커버 [바꾸기] 로 연 상태로 렌더) |
-| `/clubs/[clubId]/settings` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 대조 1920x1068(K34) · 참조 `club-image-crop.png` (스펙 0017, 설정에서 연 팝업의 자르기 상태로 렌더) |
-| `/clubs/[clubId]` | `2514-13901` | SC-006 모임 홈(끝난 모임) · `디자인/SC-006 · 끝난 모임` · 프레임 1920x1703 · 참조 `club-home-ended.png` (스펙 0017, 최근 사진은 두지 않음, 12_design_spec 19-7. 고정 공지는 스펙 0020, 12_design_spec 22-9) |
+| `/clubs/[clubId]/settings` | `2495-9638` | SC-017-P01 모임 이미지 고르기 [기본 이미지] 탭 · `디자인/SC-017-P01` · 대조 1920x1068(K34) · 참조 `club-image-picker.png` (스펙 0017, 설정에서 커버 [바꾸기] 로 연 상태로 렌더. [사진첩에서] 탭은 스펙 0022, 12_design_spec 24-10) |
+| `/clubs/[clubId]/settings` | `2495-9758` | SC-017-P01 [올리기] 자르기 · `디자인/SC-017-P01 · 자르기` · 대조 1920x1068(K34) · 참조 `club-image-crop.png` (스펙 0017, 설정에서 연 팝업의 자르기 상태로 렌더. [사진첩에서] 탭은 스펙 0022, 12_design_spec 24-10) |
+| `/clubs/[clubId]` | `2514-13901` | SC-006 모임 홈(끝난 모임) · `디자인/SC-006 · 끝난 모임` · 프레임 1920x1703 · 참조 `club-home-ended.png` (스펙 0017, 12_design_spec 19-7. 고정 공지는 스펙 0020, 12_design_spec 22-9. 최근 사진은 스펙 0022, 12_design_spec 24-8) |
 | `/clubs/[clubId]/records/[recordId]/edit` | `2485-6066` | SC-011 발제 고치기 · `디자인/SC-011` · 프레임 1920x1461 · 참조 `record-edit.png` (스펙 0019, 라우트 확정 `ROUTES.RECORD_UPDATE`, 작성자 계정, 답이 달린 질문 셋, 12_design_spec 21절) |
 | `/clubs/[clubId]/meetings/[meetingId]/records/new` | `2499-10086` | SC-011 처음 쓰기(발제) · `디자인/SC-011 · 처음 쓰기` · 프레임 1920x1281 · 참조 `record-create.png` (스펙 0019, 라우트 확정 `ROUTES.RECORD_REGISTER`, 두 종류를 모두 쓸 수 있는 계정) |
 | `/clubs/[clubId]/meetings/[meetingId]/records/new` | `2647-25811` | SC-011 처음 쓰기(후기) · `디자인/SC-011 · 처음 쓰기 · 후기` · 프레임 1920x1038 · 참조 `record-create-review.png` · M `2535-16725` 375x812 (스펙 0019, 라우트 확정 `ROUTES.RECORD_REGISTER`, 모바일은 `디자인/SC-012`. [서식 넣기] 는 12_design_spec K257) |
@@ -222,6 +223,11 @@ pyeolchim-web/
 | `/clubs/[clubId]/votes/[voteId]` | `2507-11475` | SC-028 처음, 프레임 1920x1201, 참조 `vote-detail-empty.png` |
 | `/clubs/[clubId]/votes/[voteId]` | `2508-11582` | SC-028-A01 투표 마감 알럿, 프레임 1920x1452, `--screen-height=1080`, 참조 `vote-close-alert.png` |
 | `/clubs/[clubId]/votes/[voteId]` | `2508-11451` | SC-028-P01 후보 올리기, 프레임 1920x1452, `--screen-height=1071`, 참조 `vote-candidate-create.png` |
+| `/clubs/[clubId]/photos` | `2511-12482` | SC-037 사진첩, 프레임 1920x1572, 참조 `photo-album.png` |
+| `/clubs/[clubId]/photos` | `2511-12649` | SC-037 처음, 프레임 1920x1011, 참조 `photo-album-empty.png` |
+| `/clubs/[clubId]/photos` | `2512-12687` | SC-037-P01 사진 올리기, 프레임 1920x1550, `--screen-height=1109`, 참조 `photo-upload.png` |
+| `/clubs/[clubId]/photos` | `2512-12766` | SC-038 사진 보기, 프레임 1920x1080, 참조 `photo-view.png` |
+| `/clubs/[clubId]/photos` | `2512-12830` | SC-038-A01 사진 지우기 알럿, 프레임 1920x1080, 참조 `photo-delete-alert.png` |
 
 ### 공통 요소 ↔ 노드
 
@@ -249,10 +255,10 @@ pyeolchim-web/
 | `ChipGroup` | `2423-817` | Code Connect `components/common/chip-group/chip-group.figma.ts` |
 | `SettingCard` | `2653-31267` | Code Connect `components/common/setting-card/setting-card.figma.ts` |
 | `SettingRow` | `2653-31223` | Code Connect `components/common/setting-card/setting-row.figma.ts` |
-| `ImageOption` | `2495-9626` | Code Connect `components/common/image-option/image-option.figma.ts` |
+| `ImageOption` | `2495-9626` | Code Connect `components/common/image-option/image-option.figma.ts`. 모임 이미지 고르기의 기본 이미지 격자와 [사진첩에서] 격자가 쓴다. 그림을 받기 전이거나 받지 못하면 `src` 에 null 을 주어 빈 칸으로 둔다(스펙 0022) |
 | `SocialButton` | `2463-2909` | Code Connect `components/common/social-button/social-button.figma.ts`. 로그인 · 초대 공유 팝업 · 회차 옆 패널이 쓴다(스펙 0011) |
 | `ClubMemberRoleBadge` | `2424-772` | Code Connect `components/common/club-member-role-badge/club-member-role-badge.figma.ts` |
-| `SectionEmpty` | `2461-2773` | Code Connect `components/common/section-empty/section-empty.figma.ts`. 스펙 0013. 투표 화면은 큰 변형 `variant="large"` 를 쓴다(스펙 0021, 12_design_spec K321) |
+| `SectionEmpty` | `2461-2773` | Code Connect `components/common/section-empty/section-empty.figma.ts`. 스펙 0013. 투표 화면은 큰 변형 `variant="large"` 를 쓴다(스펙 0021, 12_design_spec K321). 사진첩의 처음 화면도 큰 변형을 쓴다(스펙 0022, 12_design_spec K341) |
 | `ClubSearchCard` | `2456-2666` | Code Connect `components/common/club-search-card/club-search-card.figma.ts`. 찾기 · 홈 추천이 쓴다(스펙 0015) |
 | `SearchField` | `2446-2718` | Code Connect `components/common/search-field/search-field.figma.ts`. 찾기 · 책장이 쓴다(스펙 0020) |
 | `ViewTypeGroup` | `2446-2366` | Code Connect `components/common/view-type-group/view-type-group.figma.ts`. 홈의 다가오는 모임 · 책장이 쓴다(스펙 0020) |

@@ -93,6 +93,7 @@ const useRefetchOnAnnouncementRejected = (clubId: number) => {
       return void invalidateQueryKeyList([
         queryKeys.club.byId(clubId),
         queryKeys.vote.clubRoot(clubId),
+        queryKeys.photo.clubRoot(clubId),
         ...changedQueryKeyList,
       ]);
     }

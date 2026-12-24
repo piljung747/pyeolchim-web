@@ -67,6 +67,7 @@ export { CLUB_CLOSED_MESSAGE } from '@/services/club';
 
 export const CLUB_IMAGE_DIALOG_TEXT = {
   TAB_DEFAULT_IMAGE: '기본 이미지',
+  TAB_PHOTO: '사진첩에서',
   TAB_UPLOAD: '올리기',
   CLOSE: '닫기',
   DEFAULT_IMAGE_OPTION: (defaultImageId: number) => `기본 ${defaultImageId}`,
@@ -80,6 +81,9 @@ export const CLUB_IMAGE_DIALOG_TEXT = {
   DROP_GUIDE: '사진을 끌어다 놓거나 골라 주세요',
   SELECT_FILE: '파일 고르기',
   FILE_INPUT_LABEL: '사진 파일',
+  PHOTO_SELECT: '사진 고르기',
+  PHOTO_SPINNER_LABEL: '불러오는 중',
+  PHOTO_EMPTY: '사진첩에 사진이 없어요',
   CROP_GUIDE: '끌어서 위치를 맞춰 주세요',
   ZOOM_LABEL: '확대',
   ZOOM_VALUE: (zoomPercent: number) => `${zoomPercent}%`,

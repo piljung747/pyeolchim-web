@@ -17,6 +17,7 @@ import { MEETING_TEXT } from '../constants';
 import type {
   MeetingHeaderProps,
   MeetingInfoRow,
+  MeetingPhotoBoxProps,
   RecordSectionProps,
   MeetingViewProps,
   MyRsvpProps,
@@ -28,6 +29,7 @@ import { MeetingCancelledBanner } from './meeting-cancelled-banner';
 import { MeetingHeader } from './meeting-header';
 import { MeetingMobileHeader } from './meeting-mobile-header';
 import { MeetingNotice } from './meeting-notice';
+import { MeetingPhotoBox } from './meeting-photo-box';
 import { RecordSection } from './record-section';
 import { MeetingSidePanel } from './meeting-side-panel';
 import { MemberRsvpSection } from './member-rsvp-section';
@@ -41,6 +43,7 @@ const styles = {
   webPanel: 'max-lg:mt-12.25 lg:row-span-2',
   webBanner: 'mb-6',
   webSection: 'mt-12.25',
+  webPhotoBox: 'mt-6',
   mobile: 'flex min-h-dvh flex-col md:hidden',
   mobileBody: 'flex flex-1 flex-col gap-6 px-5 pt-2 pb-6',
   mobileBodyCancelled: 'pt-6',
@@ -159,6 +162,12 @@ export function MeetingView({
     onRecordsRetry,
     isCancelled,
   };
+  const isPhotoBoxVisible = isStarted && meeting.photoCount > 0;
+  const photoBoxProps: Omit<MeetingPhotoBoxProps, 'className'> = {
+    clubId,
+    meetingId: meeting.meetingId,
+    photoCount: meeting.photoCount,
+  };
 
   return (
     <>
@@ -199,6 +208,7 @@ export function MeetingView({
             {...reminderProps}
           />
           <RecordSection {...recordSectionProps} variant="web" className={styles.webSection} />
+          {isPhotoBoxVisible && <MeetingPhotoBox {...photoBoxProps} className={styles.webPhotoBox} />}
         </div>
       </div>
       <div className={styles.mobile}>
@@ -220,6 +230,7 @@ export function MeetingView({
             isStarted={isStarted}
           />
           <RecordSection {...recordSectionProps} variant="mobile" />
+          {isPhotoBoxVisible && <MeetingPhotoBox {...photoBoxProps} />}
         </div>
         {isBeforeStart && <RsvpBottomBar rsvpMessage={rsvpClosedMessage} {...myRsvpProps} />}
         {reflectionRegisterHref !== null && (

@@ -118,6 +118,7 @@ const getNotificationClickQueryKeyList = (clubId: number, meetingId: number | nu
   queryKeys.club.announcements(clubId),
   queryKeys.club.bookshelfRoot(clubId),
   queryKeys.vote.clubRoot(clubId),
+  queryKeys.photo.clubRoot(clubId),
   queryKeys.club.searchRoot(),
   queryKeys.club.myClubs(),
   queryKeys.club.myParticipation(),

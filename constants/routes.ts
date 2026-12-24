@@ -9,6 +9,18 @@ export interface VoteCandidateRouteParams {
 const toVoteCandidateQuery = (params?: VoteCandidateRouteParams): string =>
   params === undefined ? '' : `?voteId=${params.voteId}&candidateId=${params.candidateId}`;
 
+export interface PhotosRouteParams {
+  meetingId?: number;
+  photoId?: number;
+}
+
+const toPhotosQuery = (params: PhotosRouteParams): string => {
+  const query = new URLSearchParams(
+    Object.entries(params).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]]))
+  ).toString();
+  return query === '' ? '' : `?${query}`;
+};
+
 // 화면·링크는 경로 문자열 대신 여기를 쓰고, 새 라우트를 만들면 함께 등재한다
 export const ROUTES = {
   HOME: '/',
@@ -42,6 +54,8 @@ export const ROUTES = {
   BOOKSHELF: (clubId: number) => `/clubs/${clubId}/bookshelf`,
   VOTES: (clubId: number) => `/clubs/${clubId}/votes`,
   VOTE: (clubId: number, voteId: number) => `/clubs/${clubId}/votes/${voteId}`,
+  // meetingId 는 그 회차의 묶음을, photoId 는 그 사진을 연다
+  PHOTOS: (clubId: number, params: PhotosRouteParams = {}) => `/clubs/${clubId}/photos${toPhotosQuery(params)}`,
 } as const;
 
 // 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다

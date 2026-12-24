@@ -36,6 +36,8 @@ export const MEETING_TEXT = {
   CLUB_CLOSED_RECORD_EMPTY: '아직 기록이 없어요',
   RECORD_AUTHOR: (nickname: string, recordDtText: string) => `${nickname} · ${recordDtText}`,
   RECORD_QUESTION: (questionNo: number, questionText: string) => `${questionNo}. ${questionText}`,
+  PHOTO_COUNT: (photoCount: number) => `이 회차 사진 ${photoCount.toLocaleString('ko-KR')}장`,
+  PHOTOS_LINK: '사진 보기',
   REFLECTION_GUIDE: '모임이 끝났어요. 후기를 남겨 보세요',
   REFLECTION_REGISTER: '후기 쓰기',
   REMINDER_SEND: '리마인드 보내기',

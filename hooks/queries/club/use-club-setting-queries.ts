@@ -147,6 +147,7 @@ const getClubCloseQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.announcements(clubId),
   queryKeys.club.bookshelfRoot(clubId),
   queryKeys.vote.clubRoot(clubId),
+  queryKeys.photo.clubRoot(clubId),
   queryKeys.notification.all,
 ];
 
@@ -177,6 +178,7 @@ const getClubQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.announcements(clubId),
   queryKeys.club.bookshelfRoot(clubId),
   queryKeys.vote.clubRoot(clubId),
+  queryKeys.photo.clubRoot(clubId),
   ...getClubIntroductionQueryKeyList(clubId),
   ...getClubInviteQueryKeyList(),
 ];
@@ -206,6 +208,7 @@ const useRefetchOnClubSettingFailed = (clubId: number, unknownResultQueryKeyList
         queryKeys.club.clubSetting(clubId),
         queryKeys.club.announcements(clubId),
         queryKeys.vote.clubRoot(clubId),
+        queryKeys.photo.clubRoot(clubId),
       ]);
     }
     // 결과를 모르는 요청은 서버에 저장됐을 수 있어, 화면이 옛 값을 보이지 않게 다시 받는다

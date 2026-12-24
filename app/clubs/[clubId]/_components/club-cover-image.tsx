@@ -16,7 +16,7 @@ const styles = {
     'absolute right-2 bottom-2 before:absolute before:inset-x-0 before:-inset-y-1.75 md:right-4 md:bottom-4',
 } as const;
 
-export function ClubCoverImage({ club }: ClubCoverImageProps) {
+export function ClubCoverImage({ club, photoSelectable }: ClubCoverImageProps) {
   const updateButtonRef = useRef<HTMLButtonElement>(null);
   const [isClubImageUpdateDialogOpen, setIsClubImageUpdateDialogOpen] = useState(false);
   const cover = toClubImageProps(club.coverImage, 'coverImage');
@@ -55,6 +55,7 @@ export function ClubCoverImage({ club }: ClubCoverImageProps) {
           fieldKey="coverImage"
           clubImage={club.coverImage}
           clubName={club.clubName}
+          photoSelectable={photoSelectable}
           onClose={() => setIsClubImageUpdateDialogOpen(false)}
           onFocusReturn={() => updateButtonRef.current?.focus({ preventScroll: true })}
         />

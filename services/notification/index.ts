@@ -64,6 +64,7 @@ const NOTIFICATION_ROUTE: Readonly<
   CLUB_SETTING: (clubId) => ROUTES.CLUB_SETTING(clubId),
   CLUB_ANNOUNCEMENT: (clubId) => ROUTES.CLUB_ANNOUNCEMENTS(clubId),
   VOTE: (clubId, { voteId }) => (voteId === null ? null : ROUTES.VOTE(clubId, voteId)),
+  CLUB_PHOTO: (clubId) => ROUTES.PHOTOS(clubId),
   MY_CLUB: () => ROUTES.MY_CLUBS,
   NONE: () => null,
 };

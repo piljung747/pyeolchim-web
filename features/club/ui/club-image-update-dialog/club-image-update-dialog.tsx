@@ -24,6 +24,7 @@ export interface ClubImageUpdateDialogProps {
   fieldKey: ClubImageFieldKey;
   clubImage: ClubImage;
   clubName: string;
+  photoSelectable: boolean;
   onClose: () => void;
   // 팝업이 닫힌 뒤에 불린다. 여는 화면이 연 버튼으로 초점을 옮긴다
   onFocusReturn: () => void;
@@ -34,6 +35,7 @@ export function ClubImageUpdateDialog({
   fieldKey,
   clubImage,
   clubName,
+  photoSelectable,
   onClose,
   onFocusReturn,
 }: ClubImageUpdateDialogProps) {
@@ -96,6 +98,8 @@ export function ClubImageUpdateDialog({
       clubImage={clubImage}
       previewUri={toClubImageProps(clubImage, fieldKey)?.src ?? ''}
       clubName={clubName}
+      clubId={clubId}
+      photoSelectable={photoSelectable}
       isSaving={isSaving}
       uploadFailedCount={uploadFailedCount}
       onDefaultImageSave={handleDefaultImageSave}

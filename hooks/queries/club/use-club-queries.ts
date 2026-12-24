@@ -259,6 +259,7 @@ const useInvalidateAfterJoin = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.record.clubRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.vote.clubRoot(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.photo.clubRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
@@ -291,6 +292,7 @@ const refetchOnInviteCodeClubClosed = (queryClient: QueryClient, clubId: number)
   void queryClient.invalidateQueries({ queryKey: queryKeys.club.clubSetting(clubId) });
   void queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) });
   void queryClient.invalidateQueries({ queryKey: queryKeys.vote.clubRoot(clubId) });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.photo.clubRoot(clubId) });
 };
 
 export const useRegisterInviteCode = () => {

@@ -31,6 +31,7 @@ export function ClubAlertFrame({
   onClose,
   onConfirm,
   onFocusReturn,
+  overlayClassName,
   children,
 }: ClubAlertFrameProps) {
   // 저장이 실패하면 알럿이 남으므로 누른 버튼으로 되돌린다. 닫힌 뒤의 초점은 onFocusReturn 이 맡는다
@@ -52,6 +53,7 @@ export function ClubAlertFrame({
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogContent
         className={styles.content}
+        overlayClassName={overlayClassName}
         {...escapeHandlers}
         onCloseAutoFocus={handleCloseAutoFocus}
         {...(description === undefined && { 'aria-describedby': undefined })}
