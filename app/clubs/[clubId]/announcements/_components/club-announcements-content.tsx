@@ -16,11 +16,11 @@ import { isClubMemberRequiredError } from '@/services/club';
 
 import { NotFoundView } from '../../../../_components/not-found-view';
 import { ClubFrame } from '../../_components/club-frame';
+import { FormCancelAlert } from '../../_components/form-cancel-alert';
 import { CLUB_FRAME_TEXT } from '../../constants';
 import { ANNOUNCEMENT_ID, CLUB_ANNOUNCEMENTS_TEXT } from '../constants';
 import type { AnnouncementItem, ClubAnnouncementsContentProps } from '../types';
 import { AnnouncementDeleteAlert } from './announcement-delete-alert';
-import { AnnouncementFormCancelAlert } from './announcement-form-cancel-alert';
 import { getAnnouncementItemList } from './announcement-form-state';
 import { ClubAnnouncementsView } from './club-announcements-view';
 import { useAnnouncementErrorToast } from './use-announcement-error-toast';
@@ -146,7 +146,7 @@ export function ClubAnnouncementsContent({ clubId }: ClubAnnouncementsContentPro
           />
         )}
       </ClubFrame>
-      <AnnouncementFormCancelAlert {...cancelAlertProps} onFocusReturn={focusTarget} />
+      <FormCancelAlert {...cancelAlertProps} onFocusReturn={focusTarget} />
       <AnnouncementDeleteAlert
         isOpen={isDeleteAlertOpen}
         isPending={deleteMutation.isPending}

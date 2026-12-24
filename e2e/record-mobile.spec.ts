@@ -50,6 +50,7 @@ const TEXT = {
   LEAVE_ALERT_DESCRIPTION: '나갈까요?',
   CONTINUE: '계속 쓰기',
   LEAVE: '나가기',
+  MEETING_NOTE_LINK: '회차 노트 보기',
   MEETING_COUNT: (attendeeCount: number, recordCount: number) => `참석 ${attendeeCount} · 기록 ${recordCount}`,
 } as const;
 
@@ -294,5 +295,9 @@ test('모바일에서 후기를 올리면 회차 상세로 돌아간다', async 
   await expect(cards.nth(0)).toHaveAttribute('href', RECORD_ROUTE.RECORD(clubId, recordId));
   await expect(cards.nth(0)).toContainText('모바일로 올린 후기');
   await expect(cards.nth(1)).toHaveAttribute('href', RECORD_ROUTE.RECORD(clubId, earlierRecordId));
-  await expect(reflectionRegister, '다 쓴 사람에게는 하단 바가 없다').toHaveCount(0);
+  await expect(reflectionRegister, '다 쓴 사람에게는 없다').toHaveCount(0);
+  await expect(
+    page.getByRole('main').getByRole('link', { name: TEXT.MEETING_NOTE_LINK, exact: true }),
+    '다 쓴 뒤에도 하단 바에 남는다'
+  ).toBeVisible();
 });

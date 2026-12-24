@@ -23,8 +23,9 @@ const styles = {
   meetingNoHead: 'w-16 shrink-0',
   coverHead: 'w-9 shrink-0',
   bookHead: 'min-w-0 flex-1',
-  dtHead: 'w-40 shrink-0',
-  recordCountHead: 'w-30 shrink-0',
+  dtHead: 'w-28 shrink-0 lg:w-40',
+  recordCountHead: 'w-16 shrink-0 lg:w-30',
+  meetingNoteLinkHead: 'w-20.5 shrink-0',
 } as const;
 
 export function BookshelfView({
@@ -63,7 +64,10 @@ export function BookshelfView({
           <ul className={styles.cardGrid}>
             {bookshelfItemList.map((bookshelfItem) => (
               <li key={bookshelfItem.meetingId}>
-                <BookshelfCard bookshelfItem={bookshelfItem} href={ROUTES.MEETING(clubId, bookshelfItem.meetingId)} />
+                <BookshelfCard
+                  bookshelfItem={bookshelfItem}
+                  href={ROUTES.MEETING_NOTE(clubId, bookshelfItem.meetingId)}
+                />
               </li>
             ))}
           </ul>
@@ -78,11 +82,12 @@ export function BookshelfView({
           <span className={styles.bookHead}>{BOOKSHELF_TEXT.BOOK_HEAD}</span>
           <span className={styles.dtHead}>{BOOKSHELF_TEXT.DT_HEAD}</span>
           <span className={styles.recordCountHead}>{BOOKSHELF_TEXT.RECORD_COUNT_HEAD}</span>
+          <span className={styles.meetingNoteLinkHead} />
         </div>
         <ul>
           {bookshelfItemList.map((bookshelfItem) => (
             <li key={bookshelfItem.meetingId}>
-              <BookshelfRow bookshelfItem={bookshelfItem} href={ROUTES.MEETING(clubId, bookshelfItem.meetingId)} />
+              <BookshelfRow bookshelfItem={bookshelfItem} href={ROUTES.MEETING_NOTE(clubId, bookshelfItem.meetingId)} />
             </li>
           ))}
         </ul>

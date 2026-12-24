@@ -13,6 +13,9 @@ export const RECORD_API = {
   RECORD_COMMENTS: (clubId: number, recordId: number) => `/v1/clubs/${clubId}/records/${recordId}/comments`,
   RECORD_COMMENT: (clubId: number, recordId: number, commentId: number) =>
     `/v1/clubs/${clubId}/records/${recordId}/comments/${commentId}`,
+  MEETING_NOTE: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/note`,
+  MEETING_NOTE_SUMMARY: (clubId: number, meetingId: number) =>
+    `/v1/clubs/${clubId}/meetings/${meetingId}/note/summary`,
 } as const;
 
 export const RECORD_TYPE_TEXT: Readonly<Record<RecordType, string>> = {

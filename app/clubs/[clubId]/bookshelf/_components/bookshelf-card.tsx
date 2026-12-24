@@ -16,6 +16,7 @@ const styles = {
   meetingNoAndDt: 'md:text-text-secondary',
   recordCount: 'whitespace-nowrap',
   recordCountSeparator: 'md:hidden',
+  meetingNoteLink: 'mt-1 block text-caption-12-semibold text-text-brand md:mt-7 md:text-label-13-semibold',
 } as const;
 
 export function BookshelfCard({ bookshelfItem, href }: BookshelfItemProps) {
@@ -23,7 +24,7 @@ export function BookshelfCard({ bookshelfItem, href }: BookshelfItemProps) {
   const meetingNoText = BOOKSHELF_TEXT.MEETING_NO(meetingNo);
   const dtText = toDtTextWithYear(startDtm);
   const recordCountText = recordCount > 0 ? BOOKSHELF_TEXT.RECORD_COUNT(recordCount) : null;
-  const linkLabel = [bookTitle, meetingNoText, dtText, recordCountText]
+  const linkLabel = [bookTitle, meetingNoText, dtText, recordCountText, BOOKSHELF_TEXT.MEETING_NOTE_LINK_LABEL]
     .filter((text) => text !== null)
     .join(BOOKSHELF_TEXT.LINK_LABEL_SEPARATOR);
 
@@ -47,6 +48,7 @@ export function BookshelfCard({ bookshelfItem, href }: BookshelfItemProps) {
           )}
         </span>
       </span>
+      <span className={styles.meetingNoteLink}>{BOOKSHELF_TEXT.MEETING_NOTE_LINK}</span>
     </Link>
   );
 }

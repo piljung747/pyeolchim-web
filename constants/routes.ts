@@ -39,6 +39,7 @@ export const ROUTES = {
   MEETING: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}`,
   MEETING_UPDATE: (clubId: number, meetingId: number, voteCandidate?: VoteCandidateRouteParams) =>
     `/clubs/${clubId}/meetings/${meetingId}/edit${toVoteCandidateQuery(voteCandidate)}`,
+  MEETING_NOTE: (clubId: number, meetingId: number) => `/clubs/${clubId}/meetings/${meetingId}/note`,
   RECORD_REGISTER: (clubId: number, meetingId: number, recordType?: RecordType) =>
     `/clubs/${clubId}/meetings/${meetingId}/records/new${recordType === undefined ? '' : `?recordType=${recordType}`}`,
   RECORD: (clubId: number, recordId: number) => `/clubs/${clubId}/records/${recordId}`,
@@ -67,6 +68,9 @@ export const ROUTE_PREFIX = {
 
 // 회차 상세는 768 미만에서 웹 헤더·푸터 대신 자기 상단 바를 쓴다. 만들기(new)·수정(edit) 주소는 걸리지 않는다
 export const MEETING_ROUTE_PATTERN = /^\/clubs\/\d+\/meetings\/\d+$/;
+
+// 회차 노트도 768 미만에서 자기 상단 바를 쓴다
+export const MEETING_NOTE_ROUTE_PATTERN = /^\/clubs\/\d+\/meetings\/\d+\/note$/;
 
 // 기록 쓰기·상세·고치기도 768 미만에서 자기 상단 바를 쓴다
 export const RECORD_SCREEN_ROUTE_PATTERN = /^\/clubs\/\d+\/(meetings\/\d+\/records\/new|records\/\d+(\/edit)?)$/;

@@ -96,7 +96,9 @@ const getPhotoChangeQueryKeyList = (clubId: number, meetingId: number | null): Q
   queryKeys.photo.form(clubId),
   queryKeys.club.clubHome(clubId),
   queryKeys.club.clubSetting(clubId),
-  ...(meetingId === null ? [] : [queryKeys.club.meeting(clubId, meetingId)]),
+  ...(meetingId === null
+    ? []
+    : [queryKeys.club.meeting(clubId, meetingId), queryKeys.record.meetingNote(clubId, meetingId)]),
 ];
 
 // 오프라인에서 연결을 기다리면 팝업과 버튼이 잠긴 채 남으므로 바로 보내 실패나 결과 모름으로 끝낸다

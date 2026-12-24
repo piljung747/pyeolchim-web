@@ -3,13 +3,24 @@
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { MEETING_ROUTE_PATTERN, RECORD_SCREEN_ROUTE_PATTERN, ROUTE_PREFIX } from '@/constants/routes';
+import {
+  MEETING_NOTE_ROUTE_PATTERN,
+  MEETING_ROUTE_PATTERN,
+  RECORD_SCREEN_ROUTE_PATTERN,
+  ROUTE_PREFIX,
+} from '@/constants/routes';
 
 interface AppFrameProps {
   header: ReactNode;
   footer: ReactNode;
   children: ReactNode;
 }
+
+const MOBILE_HEADER_ROUTE_PATTERN_LIST: readonly RegExp[] = [
+  MEETING_ROUTE_PATTERN,
+  MEETING_NOTE_ROUTE_PATTERN,
+  RECORD_SCREEN_ROUTE_PATTERN,
+];
 
 const styles = {
   // contents 라 768 이상에서는 감싸개가 없는 것과 같은 배치다
@@ -21,7 +32,7 @@ export function AppFrame({ header, footer, children }: AppFrameProps) {
   const pathname = usePathname();
   if (pathname.startsWith(ROUTE_PREFIX.INVITE)) return children;
 
-  if (MEETING_ROUTE_PATTERN.test(pathname) || RECORD_SCREEN_ROUTE_PATTERN.test(pathname)) {
+  if (MOBILE_HEADER_ROUTE_PATTERN_LIST.some((pattern) => pattern.test(pathname))) {
     return (
       <>
         <div className={styles.hiddenBelowMd}>{header}</div>

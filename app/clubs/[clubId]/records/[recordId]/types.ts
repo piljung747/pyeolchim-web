@@ -38,11 +38,6 @@ export interface RecordMenuProps {
   onDelete: (menuButton: HTMLButtonElement | null) => void;
 }
 
-export interface RecordQuoteBoxProps {
-  quoteText: string;
-  quotePageNo: number | null;
-}
-
 export interface RecordQuestionSectionProps {
   questionCount: number;
   children: ReactNode;

@@ -1,6 +1,7 @@
 'use client';
 
 import { Toast as ToastPrimitive } from 'radix-ui';
+import type { MouseEvent } from 'react';
 
 import type { ToastVariant } from './use-toast';
 
@@ -31,6 +32,12 @@ export function Toast({ message, variant, onRetry, onOpenChange }: ToastProps) {
     if (isUnknownResult) event.preventDefault();
   };
 
+  // 포커스를 쥔 채 닫히면 Radix 가 멈춘 시간을 되살리지 못해 뒤에 뜨는 토스트가 저절로 닫히지 않으므로 먼저 놓는다
+  const handleRetry = (event: MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.blur();
+    onRetry?.();
+  };
+
   return (
     <ToastPrimitive.Root
       open
@@ -42,7 +49,7 @@ export function Toast({ message, variant, onRetry, onOpenChange }: ToastProps) {
     >
       <ToastPrimitive.Description>{message}</ToastPrimitive.Description>
       {isUnknownResult && (
-        <ToastPrimitive.Action altText={TOAST_TEXT.RETRY} onClick={onRetry} className={styles.retry}>
+        <ToastPrimitive.Action altText={TOAST_TEXT.RETRY} onClick={handleRetry} className={styles.retry}>
           {TOAST_TEXT.RETRY}
         </ToastPrimitive.Action>
       )}

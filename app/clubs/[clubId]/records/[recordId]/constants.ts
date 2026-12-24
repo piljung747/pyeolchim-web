@@ -6,7 +6,6 @@ export const RECORD_TEXT = {
   UPDATE: '수정',
   DELETE: '삭제',
   DELETED: '기록을 지웠어요',
-  QUOTE_PAGE_NO: (quotePageNo: number) => `p. ${quotePageNo}`,
 } as const;
 
 export const RECORD_QUESTION_SECTION_TEXT = {

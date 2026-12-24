@@ -7,10 +7,10 @@ import { ROUTES } from '@/constants/routes';
 import { toDtText, toMemberNickname } from '@/services/club';
 import { RECORD_TYPE_TEXT } from '@/services/record';
 
+import { RecordQuoteBox } from '../../../_components/record-quote-box';
 import { RECORD_TEXT } from '../constants';
 import type { RecordViewProps } from '../types';
 import { RecordMobileHeader } from './record-mobile-header';
-import { RecordQuoteBox } from './record-quote-box';
 
 const styles = {
   root: 'flex flex-col md:gap-6',

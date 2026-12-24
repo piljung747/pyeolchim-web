@@ -94,6 +94,18 @@ export const CLUB_ALERT_FRAME_TEXT = {
   BACK: '돌아가기',
 } as const;
 
+export const FORM_CANCEL_ALERT_TEXT = {
+  TITLE: '작성 중인 내용이 저장되지 않아요.',
+  DESCRIPTION: '나갈까요?',
+  CANCEL: '계속 쓰기',
+  CONFIRM: '나가기',
+} as const;
+
+export const RECORD_QUOTE_BOX_TEXT = {
+  QUOTE_PAGE_NO: (quotePageNo: number) => `p. ${quotePageNo}`,
+  INFO_SEPARATOR: ' · ',
+} as const;
+
 export const CLUB_LEAVE_ALERT_TEXT = {
   TITLE: '모임에서 나갈까요?',
   DESCRIPTION: '남긴 기록은 그대로 있어요.',

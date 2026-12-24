@@ -77,6 +77,9 @@ export const queryKeys = {
     byId: (clubId: number, recordId: number) => [...queryKeys.record.clubRoot(clubId), 'byId', recordId] as const,
     comments: (clubId: number, recordId: number) =>
       [...queryKeys.record.clubRoot(clubId), 'comments', recordId] as const,
+    meetingNoteRoot: (clubId: number) => [...queryKeys.record.clubRoot(clubId), 'meetingNote'] as const,
+    meetingNote: (clubId: number, meetingId: number) =>
+      [...queryKeys.record.meetingNoteRoot(clubId), meetingId] as const,
   },
   vote: {
     all: ['vote'] as const,

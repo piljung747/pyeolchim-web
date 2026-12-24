@@ -19,7 +19,7 @@ const styles = {
   attendeeCount: 'text-label-15-semibold text-text-primary',
   rsvpMessage: 'text-label-13-regular text-text-tertiary',
   separator: 'bg-border-default',
-  meetingUpdate:
+  textLink:
     'relative self-start text-label-14-medium text-text-secondary outline-none before:absolute before:inset-x-0 before:-inset-y-3.25 focus-visible:ring-2 focus-visible:ring-border-focus',
 } as const;
 
@@ -28,6 +28,7 @@ export function MeetingSidePanel({
   rsvpMessage,
   attendeeCountText,
   reflectionRegisterHref,
+  meetingNoteHref,
   meetingUpdateHref,
   onKakaoShare,
   className,
@@ -52,19 +53,22 @@ export function MeetingSidePanel({
         />
         <p className={styles.attendeeCount}>{attendeeCountText}</p>
         {rsvpMessage !== null && <p className={styles.rsvpMessage}>{rsvpMessage}</p>}
+        {(reflectionRegisterHref !== null || meetingNoteHref !== null) && <Separator className={styles.separator} />}
         {reflectionRegisterHref !== null && (
-          <>
-            <Separator className={styles.separator} />
-            <Button asChild size="lg">
-              <Link href={reflectionRegisterHref}>{MEETING_TEXT.REFLECTION_REGISTER}</Link>
-            </Button>
-          </>
+          <Button asChild size="lg">
+            <Link href={reflectionRegisterHref}>{MEETING_TEXT.REFLECTION_REGISTER}</Link>
+          </Button>
+        )}
+        {meetingNoteHref !== null && (
+          <Link href={meetingNoteHref} className={styles.textLink}>
+            {MEETING_TEXT.MEETING_NOTE_LINK}
+          </Link>
         )}
         {isPanelActionVisible && (
           <>
             <Separator className={styles.separator} />
             {kakaoShareButton}
-            <Link href={meetingUpdateHref} className={styles.meetingUpdate}>
+            <Link href={meetingUpdateHref} className={styles.textLink}>
               {MEETING_TEXT.MEETING_UPDATE}
             </Link>
           </>
