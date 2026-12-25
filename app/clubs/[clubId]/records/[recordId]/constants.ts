@@ -8,6 +8,18 @@ export const RECORD_TEXT = {
   DELETED: '기록을 지웠어요',
 } as const;
 
+export const LEFT_CLUB_RECORD_TEXT = {
+  TITLE: '나간 모임의 내 글이에요',
+  DESCRIPTION: (clubName: string) =>
+    `${clubName}에서 나왔어요. 읽기만 할 수 있고, 다른 모임원의 글과 댓글은 보이지 않아요`,
+  BACK: '내 기록',
+  BACK_LABEL: '내 기록으로',
+  MY_NICKNAME: (nickname: string) => `${nickname} (나)`,
+  FORMER_CLUB_MEMBER: '전 모임원',
+  FORMER_CLUB_MEMBER_TITLE: (recordTypeText: string) => `전 모임원의 ${recordTypeText}`,
+  ANSWER_EMPTY: '답을 남기지 않았어요',
+} as const;
+
 export const RECORD_QUESTION_SECTION_TEXT = {
   TITLE: (questionCount: number) => `발제 질문 ${questionCount}`,
   CLUB_MEMBER_ONLY: '이 모임 모임원만 답을 볼 수 있어요',

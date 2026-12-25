@@ -1,6 +1,6 @@
 import { CLUB_CLOSED_MESSAGE, CLUB_ERROR_CODE } from '@/services/club';
 
-import type { RecordType } from './types';
+import type { MyRecordType, RecordType } from './types';
 
 // 백엔드가 경로를 바꿨을 때 고칠 곳이 하나여야 하므로 경로는 여기에만 쓴다
 export const RECORD_API = {
@@ -16,11 +16,21 @@ export const RECORD_API = {
   MEETING_NOTE: (clubId: number, meetingId: number) => `/v1/clubs/${clubId}/meetings/${meetingId}/note`,
   MEETING_NOTE_SUMMARY: (clubId: number, meetingId: number) =>
     `/v1/clubs/${clubId}/meetings/${meetingId}/note/summary`,
+  MY_RECORDS: '/v1/clubs/me/records',
+  MY_RECORD_SUMMARY: '/v1/clubs/me/record-summary',
+  READING_STATISTICS: '/v1/clubs/me/reading-statistics',
+  BOOK_RECORD: (meetingId: number) => `/v1/clubs/me/meetings/${meetingId}/book-record`,
+  LEFT_CLUB_RECORD: (recordId: number) => `/v1/clubs/me/records/${recordId}`,
 } as const;
 
 export const RECORD_TYPE_TEXT: Readonly<Record<RecordType, string>> = {
   PRESENTATION: '발제',
   REFLECTION: '후기',
+};
+
+export const MY_RECORD_TYPE_TEXT: Readonly<Record<MyRecordType, string>> = {
+  ...RECORD_TYPE_TEXT,
+  ANSWER: '내 답',
 };
 
 export const MEETING_NOT_RECORDABLE_MESSAGE = '지금은 기록을 남길 수 없는 회차예요';

@@ -6,10 +6,9 @@ import { useEffect, useState } from 'react';
 import { SectionFailed } from '@/components/common/section-failed/section-failed';
 import { SectionSkeleton } from '@/components/common/section-skeleton/section-skeleton';
 import { ROUTES } from '@/constants/routes';
-import { useRecord, useUpdateRecord } from '@/hooks/queries/record/use-record-queries';
+import { useIsRecordClubMemberRequired, useRecord, useUpdateRecord } from '@/hooks/queries/record/use-record-queries';
 import { useInitialDataReady } from '@/hooks/use-initial-data-ready';
 import { isUnauthorizedError } from '@/services/auth';
-import { isClubMemberRequiredError } from '@/services/club';
 import { isRecordNotFoundError } from '@/services/record';
 
 import { NotFoundView } from '../../../../../../_components/not-found-view';
@@ -24,6 +23,7 @@ const styles = {
 
 export function RecordUpdateContent({ clubId, recordId }: RecordUpdateContentProps) {
   const router = useRouter();
+  const isClubMemberRequired = useIsRecordClubMemberRequired(clubId, recordId);
   const recordQuery = useRecord(clubId, recordId);
   const { data: record, error: recordError, refetch } = recordQuery;
   const isRecordReady = useInitialDataReady([recordQuery]);
@@ -39,7 +39,7 @@ export function RecordUpdateContent({ clubId, recordId }: RecordUpdateContentPro
     if (isUpdateUnavailable) router.replace(ROUTES.RECORD(clubId, recordId));
   }, [isUpdateUnavailable, clubId, recordId, router]);
 
-  if (isClubMemberRequiredError(recordError)) {
+  if (isClubMemberRequired) {
     return (
       <>
         <ClubFrameMobileHeader clubId={clubId} />

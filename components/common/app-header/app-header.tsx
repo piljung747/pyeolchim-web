@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { DisabledLink } from '@/components/common/disabled-link/disabled-link';
 import { BellIcon } from '@/components/common/icons/bell-icon';
 import { LogoWordmarkIcon } from '@/components/common/icons/logo-wordmark-icon';
 import { MenuBookIcon } from '@/components/common/icons/menu-book-icon';
@@ -80,6 +79,7 @@ export function AppHeader() {
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
   const isHomeMenuActive = pathname === ROUTES.HOME;
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
+  const isMyRecordMenuActive = pathname === ROUTES.MY_RECORDS || pathname.startsWith(ROUTE_PREFIX.MY_RECORDS);
   const isSearchMenuActive =
     pathname === ROUTES.CLUB_SEARCH || pathname.startsWith(ROUTE_PREFIX.CLUB_INTRODUCTION);
 
@@ -142,7 +142,14 @@ export function AppHeader() {
                     {APP_HEADER_TEXT.CLUB}
                     {hasUnreadChat && <span aria-hidden="true" className={styles.chatUnreadDot} />}
                   </Link>
-                  <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.MY_RECORD}</DisabledLink>
+                  <Link
+                    href={ROUTES.MY_RECORDS}
+                    prefetch={false}
+                    aria-current={isMyRecordMenuActive ? 'page' : undefined}
+                    className={cn(styles.menuItem, isMyRecordMenuActive && styles.activeMenuItem)}
+                  >
+                    {APP_HEADER_TEXT.MY_RECORD}
+                  </Link>
                 </>
               )}
             </nav>

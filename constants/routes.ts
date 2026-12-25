@@ -44,6 +44,10 @@ export const ROUTES = {
     `/clubs/${clubId}/meetings/${meetingId}/records/new${recordType === undefined ? '' : `?recordType=${recordType}`}`,
   RECORD: (clubId: number, recordId: number) => `/clubs/${clubId}/records/${recordId}`,
   RECORD_UPDATE: (clubId: number, recordId: number) => `/clubs/${clubId}/records/${recordId}/edit`,
+  MY_RECORDS: '/records/me',
+  READING_STATISTICS: (year?: number) =>
+    `/records/me/reading-statistics${year === undefined ? '' : `?year=${year}`}`,
+  BOOK_RECORD: (meetingId: number) => `/records/me/meetings/${meetingId}/book-record`,
   INVITE: (inviteLinkToken: string) => `/invite/${inviteLinkToken}`,
   INVITE_CODE: '/invite/code',
   NOTIFICATIONS: '/notifications',
@@ -66,6 +70,7 @@ export const ROUTE_PREFIX = {
   CLUB: '/clubs/',
   INVITE: '/invite/',
   CLUB_INTRODUCTION: '/introduction/',
+  MY_RECORDS: '/records/me/',
 } as const;
 
 // 회차 상세는 768 미만에서 웹 헤더·푸터 대신 자기 상단 바를 쓴다. 만들기(new)·수정(edit) 주소는 걸리지 않는다
@@ -76,6 +81,9 @@ export const MEETING_NOTE_ROUTE_PATTERN = /^\/clubs\/\d+\/meetings\/\d+\/note$/;
 
 // 기록 쓰기·상세·고치기도 768 미만에서 자기 상단 바를 쓴다
 export const RECORD_SCREEN_ROUTE_PATTERN = /^\/clubs\/\d+\/(meetings\/\d+\/records\/new|records\/\d+(\/edit)?)$/;
+
+// 책 기록도 768 미만에서 자기 상단 바를 쓴다. 내 기록과 독서 통계는 웹 헤더·푸터를 그대로 쓴다
+export const BOOK_RECORD_ROUTE_PATTERN = /^\/records\/me\/meetings\/\d+\/book-record$/;
 
 // 모임 채팅과 관리자 톡방도 768 미만에서 자기 상단 바를 쓴다. 묶은 값은 모임 ID 다
 export const CHAT_ROUTE_PATTERN = /^\/clubs\/(\d+)\/chat$/;

@@ -45,7 +45,7 @@
 | `/v1/auth/social/{provider}/authorization` | pyeolchim-server `auth-service` | `data.authorizationUri` | POST. 공개 경로. 응답이 인가 상태 쿠키를 굽는다 |
 | `/v1/auth/social/{provider}/login` | pyeolchim-server `auth-service` | `data.accessToken`, `data.accessExpiresInSeconds`, 실패 `code`, 100014 `data.nickname`, 100015 `data.signupMethod`·`data.email` | POST, `X-Requested-With` 필요. 100014 는 HTTP 200 |
 | `/v1/auth/social/signup` | pyeolchim-server `auth-service` | `data.accessToken`, `data.accessExpiresInSeconds`, 실패 `code`·`errors[].field`, 100015 `data` | POST, `X-Requested-With` 필요 |
-| `/v1/session/me` | pyeolchim-server `auth-service` | `data.nickname`, `data.userId` | GET, Bearer 필요. `/contract-check` 대상. `userId` 는 계정 ID 를 문자열로 내린 값이고, 앱이 숫자로 바꿔 헤더 아바타 색을 고른다(슬라이스 0012). 확정 계약 문서 기준(2026-12-21, 실측 전. 실측은 Phase 5 contract-check·e2e) |
+| `/v1/session/me` | pyeolchim-server `auth-service` | `data.nickname`, `data.userId`, `data.signupYear` | GET(E7), Bearer 필요. `/contract-check` 대상. `signupYear` 는 스펙 0026 이 더했고 독서 통계의 연도 목록이 읽는다(이 칸은 확정 계약 문서 기준, 실측 전). `userId` 는 계정 ID 를 문자열로 내린 값이고, 앱이 숫자로 바꿔 헤더 아바타 색을 고른다(슬라이스 0012). 확정 계약 문서 기준(2026-12-21, 실측 전. 실측은 Phase 5 contract-check·e2e) |
 | `/v1/auth/password-resets/email-verifications` | pyeolchim-server `auth-service` | `data.expiresInSeconds`, `data.resendAvailableInSeconds`, 실패 `code`, 100005 `data.resendAvailableInSeconds`, 100015 `data.signupMethod` | POST. 공개 경로. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
 | `/v1/auth/password-resets/email-verifications/confirm` | pyeolchim-server `auth-service` | 실패 `code` (성공 `data` 는 `null`) | POST. 공개 경로. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
 | `/v1/auth/password-resets` | pyeolchim-server `auth-service` | 실패 `code`·`errors[].field` (성공 `data` 는 `null`) | POST. 공개 경로. 성공 응답이 두 인증 쿠키를 지운다. 확정 계약 문서 기준(실측은 Phase 5 contract-check·e2e) |
@@ -149,6 +149,11 @@
 | `/v1/clubs/{clubId}/manager-chat/messages/{messageId}` | pyeolchim-server `club-service` | 실패 `code` 200003·200066·900005 (성공 `data` 는 `null`) | DELETE(E132). 200066 은 성공으로 본다. 스펙 0025. 확정 계약 문서 기준, 실측 전 |
 | `/v1/clubs/{clubId}/manager-chat/read` | pyeolchim-server `club-service` | 실패 `code` 900004·200003 (성공 `data` 는 `null`) | PUT(E133). 본문 `lastReadMessageId`. 200003 이면 화면을 닫고 그 밖의 실패는 알리지 않는다. 스펙 0025. 확정 계약 문서 기준, 실측 전 |
 | `/v1/clubs/{clubId}/manager-chat/notification-enabled` | pyeolchim-server `club-service` | 실패 `code` 900004·200003 (성공 `data` 는 `null`) | PUT(E134). 본문 `notificationEnabled`. 스펙 0025. 확정 계약 문서 기준, 실측 전 |
+| `/v1/clubs/me/records` | pyeolchim-server `club-service` | `data.list[]` 의 `recordId`·`answerId`·`myRecordType`·`clubId`·`clubName`·`clubLeft`·`bookTitle`·`previewText`·`questionCount`·`questionNo`·`myRecordDtm`, `data.pagination` 의 `page`·`totalPage`·`total` | GET(E135). 질의 `page`·`clubId`. `/contract-check` 대상. 스펙 0026. 확정 계약 문서 기준, 실측 전 |
+| `/v1/clubs/me/record-summary` | pyeolchim-server `club-service` | `data.attendedMeetingCount`·`readBookCount`·`myRecordCount`, `data.clubList[]` 의 `clubId`·`clubName`·`clubLeft` | GET(E136). `/contract-check` 대상. 스펙 0026. 확정 계약 문서 기준, 실측 전 |
+| `/v1/clubs/me/reading-statistics` | pyeolchim-server `club-service` | `data.year`·`readBookCount`·`attendedMeetingCount`·`presentationCount`·`reflectionCount`·`answerCount`, `data.monthlyAttendedMeetingCountList[]` 의 `month`·`attendedMeetingCount`, `data.readBookList[]` 의 `meetingId`·`month`·`bookTitle`·`bookAuthor`·`bookCoverUri` | GET(E137). 질의 `year`(필수). `bookCoverUri` 는 외부 이미지 주소를 `<img>` 로 연다. `/contract-check` 대상. 스펙 0026. 확정 계약 문서 기준, 실측 전 |
+| `/v1/clubs/me/meetings/{meetingId}/book-record` | pyeolchim-server `club-service` | `data.bookTitle`·`bookAuthor`·`publisherName`·`bookCoverUri`, `data.meetingList[]` 의 `clubId`·`clubName`·`clubLeft`·`meetingId`·`meetingNo`·`startDtm`·`hasPresentation`·`hasMyPresentation`·`presentationRecordId`·`myReflectionText`·`questionList[]`(`questionId`·`questionNo`·`questionText`·`myAnswerText`), 실패 `code` 200015 | GET(E138). `bookCoverUri` 는 외부 이미지 주소를 `<img>` 로 연다. `/contract-check` 대상. 스펙 0026. 확정 계약 문서 기준, 실측 전 |
+| `/v1/clubs/me/records/{recordId}` | pyeolchim-server `club-service` | `data.clubId`·`clubName`·`meetingNo`·`bookTitle`·`recordType`·`myself`·`recordDtm`·`recordText`·`quoteText`·`quotePageNo`, `data.questionList[]` 의 `questionId`·`questionNo`·`questionText`·`myAnswer.answerText`·`myAnswer.answerDtm`, 실패 `code` 200044 | GET(E139). 기록 상세 조회(E86)가 200014 일 때만 부른다. `/contract-check` 대상. 스펙 0026. 확정 계약 문서 기준, 실측 전 |
 
 슬라이스 0006 근거는 페어 백엔드의 스펙 `0006-email-signup-login` 이다. 현재 코드는 `accessExpiresInSeconds` 를 아직 읽지 않지만 e2e 가 읽을 예정이라 표에 둔다. 소셜 로그인 세 행의 근거는 슬라이스 0007 이다. 비밀번호 재설정 세 행의 근거는 슬라이스 0008(페어 백엔드 스펙 `0008-password-reset`, BE ADR 0111·0112)이다. 모임 만들기 일곱 행의 근거는 슬라이스 0009(페어 백엔드 스펙 `0009-club-create`)이다. 초대 링크·코드·내 모임 열 행과 `/v1/clubs/{clubId}` 의 `data.myMemberRole` 의 근거는 슬라이스 0010(페어 백엔드 스펙 `0010-invite-link-code-my-clubs`)이다. 이 열 행은 확정 계약 문서 기준이고 실서버 실측 전이다.
 
@@ -185,6 +190,8 @@
 채팅 아홉 행(E117~E127 의 열한 엔드포인트를 경로로 묶었다)의 근거는 슬라이스 0024(페어 백엔드 스펙 `0024-club-chat`)다. 모임 조회(E15) 행의 0024 추가분도 같다. 이 행들과 추가분은 확정 계약 문서 기준이고 실서버 실측 전이다. 실측은 풀스택 Phase 5 에서 한다.
 
 관리자 톡방 여섯 행(E128~E134 의 일곱 엔드포인트를 경로로 묶었다)의 근거는 슬라이스 0025(페어 백엔드 스펙 `0025-manager-talk-room`)다. 메시지 신고(E122)와 안 읽은 수(E127) 행의 0025 추가분도 같다. 이 행들과 추가분은 확정 계약 문서 기준이고 실서버 실측 전이다. 실측은 풀스택 Phase 5 에서 한다.
+
+내 기록 다섯 행(E135~E139)과 `/v1/session/me` 행의 `signupYear` 의 근거는 슬라이스 0026(페어 백엔드 스펙 `0026-my-records-reading-stats`)이다. 이 행들과 추가분은 확정 계약 문서 기준이고 실서버 실측 전이다. 실측은 풀스택 Phase 5 에서 한다.
 
 `fe-check` 는 이 표 행의 **첫 칸(엔드포인트)** 만 소비 계약으로 센다. 비고·표 밖 각주의 경로와 취소선(`~~…~~`)으로 남긴 삭제 행은 세지 않는다.
 

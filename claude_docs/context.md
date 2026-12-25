@@ -5,7 +5,7 @@
 
 ## Active focus
 
-- 슬라이스 0025 관리자 톡방(브랜치 `feat/0025`, 페어 백엔드 스펙 `0025-manager-talk-room`)을 진행 중이다(2026-12-25). 화면 구현과 컨벤션 감사를 했고, 실서버 e2e, `/contract-check`(A25), 최종 육안 판정(A26)이 남았다.
+- 슬라이스 0026 내 기록·독서 통계(브랜치 `feat/0026`, 페어 백엔드 스펙 `0026-my-records-reading-stats`)를 진행 중이다(2026-12-25). 화면 구현과 컨벤션 감사를 했고, 실서버 e2e, `/contract-check`(A23), 최종 육안 판정(A24)이 남았다.
 
 ## Constraints
 

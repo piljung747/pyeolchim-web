@@ -48,7 +48,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/meetings/[meetingId]/edit` | `ROUTES.MEETING_UPDATE(clubId, meetingId, { voteId, candidateId }?)` | 회차 수정(SC-008 틀, 취소 알럿 SC-008-A01). 회차가 `PREPARING` 이면 회차 준비(SC-008 · 준비 중, 지우기 알럿 SC-008-A02) | 스펙 0011·0018. 모임 관리자만 연다. 준비 화면은 질의 `voteId`·`candidateId` 로 투표 결과의 책을 채운다(스펙 0021) |
 | `/clubs/[clubId]/meetings/[meetingId]/note` | `ROUTES.MEETING_NOTE(clubId, meetingId)` | SC-039 회차 노트 | 스펙 0023. 모임원만 본다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/meetings/[meetingId]/records/new` | `ROUTES.RECORD_REGISTER(clubId, meetingId, recordType?)` | SC-011 기록 쓰기(768 미만은 SC-012) | 스펙 0019. 모임원이 연다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
-| `/clubs/[clubId]/records/[recordId]` | `ROUTES.RECORD(clubId, recordId)` | SC-013 기록 상세(삭제 알럿 SC-013-A01) | 스펙 0019. 모임원만 본다. 같은 접두가 막는다 |
+| `/clubs/[clubId]/records/[recordId]` | `ROUTES.RECORD(clubId, recordId)` | SC-013 기록 상세(삭제 알럿 SC-013-A01, 읽기 전용) | 스펙 0019 · 0026. 모임원이 본다. 나간 모임의 글쓴이나 답한 사람은 읽기 전용으로 본다(자기 글과 자기가 답한 질문). 같은 접두가 막는다 |
 | `/clubs/[clubId]/records/[recordId]/edit` | `ROUTES.RECORD_UPDATE(clubId, recordId)` | SC-011 기록 고치기 | 스펙 0019. 작성자가 고친다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/announcements` | `ROUTES.CLUB_ANNOUNCEMENTS(clubId)` | SC-016 공지 | 스펙 0020. 모임원만 본다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/bookshelf` | `ROUTES.BOOKSHELF(clubId)` | SC-014 책장 | 스펙 0020. 모임원만 본다. 같은 접두가 막는다 |
@@ -62,6 +62,9 @@ pyeolchim-web/
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
 | `/notifications` | `ROUTES.NOTIFICATIONS` | SC-005 알림 | 스펙 0014. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
 | `/invite/code` | `ROUTES.INVITE_CODE` | SC-002 코드로 옴 | 스펙 0010. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다. 코드는 주소에 싣지 않는다 |
+| `/records/me` | `ROUTES.MY_RECORDS` | SC-018 내 기록 | 스펙 0026. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
+| `/records/me/reading-statistics` | `ROUTES.READING_STATISTICS(year?)` | SC-029 독서 통계 | 스펙 0026. `ROUTE_PREFIX.MY_RECORDS`(`/records/me/`)가 막는다. 질의 `year` 는 고른 연도이고, 가입한 해부터 올해까지에 없으면 올해로 본다. 목록 상태를 컴포넌트에 두는 ADR 0002 의 예외다 |
+| `/records/me/meetings/[meetingId]/book-record` | `ROUTES.BOOK_RECORD(meetingId)` | SC-040 책 기록 | 스펙 0026. 같은 접두가 막는다. 내가 참석한 지난 회차가 아니면 없는 페이지다 |
 
 로그인이 필요 없는 공개 라우트는 이 표에 넣지 않고 아래 문단에 적는다. 지금은 세 개다. 셋 모두 `/clubs/` 밖에 두어 보호 접두에 걸리지 않는다.
 
@@ -240,6 +243,10 @@ pyeolchim-web/
 | `/clubs/[clubId]/chat` | `2487-6640` | SC-013-P01 메시지 신고, 프레임 1920x2136, `--screen-height=1064`, 참조 `chat-message-report.png` (스펙 0024, 뒤 화면이 기록 상세라 팝업 상자끼리 대조, 12_design_spec 26-9) |
 | `/clubs/[clubId]/manager-chat` | `2514-13287` | SC-042 관리자 톡방, 프레임 1920x1385, 참조 `manager-chat.png` (스펙 0025, 라우트 확정 `ROUTES.MANAGER_CHAT(clubId)`, 모임장 계정, 12_design_spec 27절. 375 는 웹 시안이 없어 `디자인/SC-042 · 앱` 을 배치 참고로 씀) |
 | `/clubs/[clubId]/manager-chat` | `2514-13611` | SC-042 처음, 프레임 1920x1385, 참조 `manager-chat-empty.png` (스펙 0025, 라우트 확정 `ROUTES.MANAGER_CHAT(clubId)`, 부모임장도 메시지도 없는 모임장 계정) |
+| `/records/me` | `2496-10239` | SC-018 내 기록, 프레임 1920x1145, 참조 `my-records.png` (스펙 0026, 12_design_spec 28절. 375 는 웹 시안이 없어 `디자인/SC-018 · 앱` 을 배치 참고로 씀) |
+| `/records/me/reading-statistics` | `2503-10488` | SC-029 독서 통계, 프레임 1920x1407, 참조 `reading-stats.png` (스펙 0026, 올해를 고른 상태, 막대 높이는 12_design_spec D68) |
+| `/records/me/meetings/[meetingId]/book-record` | `2504-10576` | SC-040 책 기록, 프레임 1920x1815, 참조 `book-record.png` (스펙 0026, 두 번 읽은 책, 12_design_spec 28-7) |
+| `/clubs/[clubId]/records/[recordId]` | `2487-7074` | SC-013 읽기 전용, 프레임 1920x587, 참조 `record-detail-readonly.png` (스펙 0026, 모임을 나간 작성자 계정, 12_design_spec 28-8) |
 | `/clubs/[clubId]` | `2456-2794` | SC-006 '관리자 톡방 새 메시지 {n}' 줄 · `디자인/SC-006` 안의 줄 · 프레임 1920x2186 · 참조 `club-home.png` 안의 같은 자리 (스펙 0025, 모임 관리자에게 안 읽은 메시지가 있을 때만, 12_design_spec 27-9) |
 
 ### 공통 요소 ↔ 노드

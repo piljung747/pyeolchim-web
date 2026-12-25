@@ -1,0 +1,22 @@
+export const BOOK_RECORD_TEXT = {
+  TITLE: '책 기록',
+  BACK: '통계',
+  BACK_LABEL: '통계로',
+  BOOK_INFO_SEPARATOR: ' · ',
+  ATTENDED_MEETING_COUNT: (attendedMeetingCount: number) => `${attendedMeetingCount}번 읽었어요`,
+  MEETING_TITLE: (clubName: string, meetingNo: number, dtText: string) =>
+    `${clubName} · ${meetingNo}회차 · ${dtText}`,
+  MY_PRESENTATION: '내 발제',
+  MEETING_NOTE_LINK: '회차 노트 보기',
+  MEETING_NOTE_LINK_LABEL: (clubName: string, meetingNo: number) => `${clubName} ${meetingNo}회차 회차 노트 보기`,
+  LINK_ARROW: ' ›',
+  QUESTION_NO: (questionNo: number) => `질문 ${questionNo}`,
+  MY_ANSWER: '내 답',
+  ANSWER_EMPTY: '답을 남기지 않았어요',
+  PRESENTATION_EMPTY: '이 회차에는 발제가 없었어요',
+  MY_REFLECTION: '내 후기',
+  EMPTY: '이 책에 남긴 기록이 없어요',
+  MEETING_LINK: '회차 보기',
+  ONLY_ME_MESSAGE: '나만 볼 수 있어요',
+  ONLY_ME_WITH_MEETING_NOTE_MESSAGE: '나만 볼 수 있어요. 다른 모임원의 답은 회차 노트에서 볼 수 있어요.',
+} as const;

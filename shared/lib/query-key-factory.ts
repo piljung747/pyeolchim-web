@@ -80,6 +80,13 @@ export const queryKeys = {
     meetingNoteRoot: (clubId: number) => [...queryKeys.record.clubRoot(clubId), 'meetingNote'] as const,
     meetingNote: (clubId: number, meetingId: number) =>
       [...queryKeys.record.meetingNoteRoot(clubId), meetingId] as const,
+    // 내 기록·통계·책 기록은 모임을 넘어 모은 값이라 모임 뿌리에 둘 수 없고, 내 글이 바뀌면 함께 무효화한다
+    myRoot: () => [...queryKeys.record.all, 'me'] as const,
+    myRecords: (params: { clubId?: number }) => [...queryKeys.record.myRoot(), 'records', params] as const,
+    myRecordSummary: () => [...queryKeys.record.myRoot(), 'recordSummary'] as const,
+    readingStatistics: (year: number) => [...queryKeys.record.myRoot(), 'readingStatistics', year] as const,
+    bookRecord: (meetingId: number) => [...queryKeys.record.myRoot(), 'bookRecord', meetingId] as const,
+    leftClubRecord: (recordId: number) => [...queryKeys.record.myRoot(), 'leftClubRecord', recordId] as const,
   },
   vote: {
     all: ['vote'] as const,

@@ -1,15 +1,54 @@
 import type { ReactNode, Ref, RefObject } from 'react';
 
 import type {
+  LeftClubRecordQuestionResponse,
+  LeftClubRecordResponse,
   RecordAnswerResponse,
   RecordCommentResponse,
   RecordQuestionResponse,
   RecordResponse,
+  RecordType,
 } from '@/services/record';
 
 export interface RecordContentProps {
   clubId: number;
   recordId: number;
+}
+
+export interface ClubMemberRecordContentProps {
+  clubId: number;
+  recordId: number;
+  isDeleting: boolean;
+  onDelete: (record: RecordResponse) => void;
+}
+
+export interface RecordClubMemberRequiredProps {
+  clubId: number;
+}
+
+export interface LeftClubRecordContentProps {
+  clubId: number;
+  recordId: number;
+}
+
+export interface LeftClubRecordFrameProps {
+  children: ReactNode;
+}
+
+export interface LeftClubRecordViewProps {
+  leftClubRecord: LeftClubRecordResponse;
+  accountId: number | undefined;
+  nickname: string;
+}
+
+export interface LeftClubRecordBannerProps {
+  clubName: string;
+}
+
+export interface LeftClubRecordQuestionBoxProps {
+  question: LeftClubRecordQuestionResponse;
+  accountId: number | undefined;
+  nickname: string;
 }
 
 export interface RecordViewProps {
@@ -22,9 +61,19 @@ export interface RecordViewProps {
 export interface RecordMobileHeaderProps {
   title: string;
   backHref: string;
-  // 고치고 지울 수 없는 사람에게는 ··· 메뉴를 두지 않는다
-  updateHref: string | null;
-  onDelete: (menuButton: HTMLButtonElement | null) => void;
+  backLabel: string;
+  menu?: ReactNode;
+}
+
+export interface RecordBodyProps extends Pick<RecordResponse, 'quoteText' | 'quotePageNo'> {
+  recordType: RecordType;
+  // 전 모임원은 계정 ID 를 모른다
+  accountId?: number;
+  nickname: string;
+  // 전 모임원의 발제는 일시와 본문이 오지 않는다
+  recordDtm: string | null;
+  recordText: string | null;
+  actions?: ReactNode;
 }
 
 export interface RecordMenuProps {
@@ -40,6 +89,7 @@ export interface RecordMenuProps {
 
 export interface RecordQuestionSectionProps {
   questionCount: number;
+  isClubMemberOnlyTextVisible?: boolean;
   children: ReactNode;
 }
 
@@ -51,15 +101,21 @@ export interface RecordQuestionBoxProps {
   refetchRecord: () => Promise<{ data: RecordResponse | undefined }>;
 }
 
-export interface RecordAnswerCardProps {
-  answer: RecordAnswerResponse;
+export interface RecordAnswerCardActionProps {
   menuLabel: string;
-  isWritable: boolean;
-  cardRef?: Ref<HTMLElement>;
   updateButtonRef: Ref<HTMLButtonElement>;
   menuButtonRef: Ref<HTMLButtonElement | null>;
   onUpdate: () => void;
   onDelete: (pressedButton: HTMLButtonElement | null) => void;
+}
+
+export interface RecordAnswerCardProps {
+  // 나간 모임의 답에는 계정 ID 와 질문이 바뀌었는지가 오지 않는다
+  answer: Pick<RecordAnswerResponse, 'nickname' | 'myself' | 'answerText' | 'answerDtm'> &
+    Partial<Pick<RecordAnswerResponse, 'accountId' | 'questionUpdated'>>;
+  cardRef?: Ref<HTMLElement>;
+  // 고치고 지울 수 없으면 주지 않는다
+  actionProps?: RecordAnswerCardActionProps;
 }
 
 export interface RecordAnswerFormProps {

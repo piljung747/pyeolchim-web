@@ -194,3 +194,137 @@ export interface MeetingNoteSummaryUpdateRequest {
   // 빈 문자열이면 정리를 지운다
   summaryText: string;
 }
+
+export type MyRecordType = RecordType | 'ANSWER';
+
+export interface MyRecordSearchRequest {
+  page?: number;
+  // 없으면 전체 모임이다
+  clubId?: number;
+}
+
+export interface MyRecordItemResponse {
+  // 내 답이면 그 답이 달린 발제다
+  recordId: number;
+  // 내 답일 때만 있다
+  answerId: number | null;
+  myRecordType: MyRecordType;
+  clubId: number;
+  clubName: string;
+  clubLeft: boolean;
+  bookTitle: string;
+  // 줄바꿈이 그대로 온다
+  previewText: string;
+  // 발제일 때만 있다
+  questionCount: number | null;
+  // 내 답일 때만 있다
+  questionNo: number | null;
+  myRecordDtm: string;
+}
+
+export interface MyRecordClubResponse {
+  clubId: number;
+  clubName: string;
+  clubLeft: boolean;
+}
+
+export interface MyRecordSummaryResponse {
+  attendedMeetingCount: number;
+  readBookCount: number;
+  // 답까지 센 수다
+  myRecordCount: number;
+  clubList: MyRecordClubResponse[];
+}
+
+export interface ReadingStatisticsSearchRequest {
+  year: number;
+}
+
+export interface MonthlyAttendedMeetingCountResponse {
+  month: number;
+  // 아직 오지 않은 달은 null 이다
+  attendedMeetingCount: number | null;
+}
+
+export interface ReadingStatisticsBookResponse {
+  // 그해에 그 책을 처음 읽은 회차다
+  meetingId: number;
+  month: number;
+  bookTitle: string;
+  bookAuthor: string | null;
+  bookCoverUri: string | null;
+}
+
+export interface ReadingStatisticsResponse {
+  year: number;
+  readBookCount: number;
+  attendedMeetingCount: number;
+  // 기록 수 셋은 불참·취소·시작 전 회차에 쓴 것도 센다
+  presentationCount: number;
+  reflectionCount: number;
+  answerCount: number;
+  // 늘 1월부터 12개다
+  monthlyAttendedMeetingCountList: MonthlyAttendedMeetingCountResponse[];
+  readBookList: ReadingStatisticsBookResponse[];
+}
+
+export interface BookRecordQuestionResponse {
+  questionId: number;
+  // 발제 안의 번호라 나간 모임에서는 건너뛸 수 있다
+  questionNo: number;
+  questionText: string;
+  myAnswerText: string | null;
+}
+
+export interface BookRecordMeetingResponse {
+  clubId: number;
+  clubName: string;
+  clubLeft: boolean;
+  meetingId: number;
+  meetingNo: number;
+  startDtm: string;
+  hasPresentation: boolean;
+  hasMyPresentation: boolean;
+  // 발제가 없거나, 나간 모임이고 questionList 가 비었으면 null 이다
+  presentationRecordId: number | null;
+  // 나간 모임의 남의 발제는 내가 답한 질문만 온다
+  questionList: BookRecordQuestionResponse[];
+  myReflectionText: string | null;
+}
+
+export interface BookRecordResponse {
+  bookTitle: string;
+  bookAuthor: string | null;
+  publisherName: string | null;
+  bookCoverUri: string | null;
+  // 최근 회차부터 오고 늘 1개 이상이다
+  meetingList: BookRecordMeetingResponse[];
+}
+
+export interface LeftClubRecordAnswerResponse {
+  answerText: string;
+  answerDtm: string;
+}
+
+export interface LeftClubRecordQuestionResponse {
+  questionId: number;
+  questionNo: number;
+  questionText: string;
+  // 내 발제에서 내가 답하지 않은 질문만 null 이다
+  myAnswer: LeftClubRecordAnswerResponse | null;
+}
+
+export interface LeftClubRecordResponse {
+  clubId: number;
+  clubName: string;
+  meetingNo: number;
+  bookTitle: string;
+  recordType: RecordType;
+  myself: boolean;
+  // 남의 발제면 아래 넷이 모두 null 이다
+  recordDtm: string | null;
+  recordText: string | null;
+  quoteText: string | null;
+  quotePageNo: number | null;
+  questionList: LeftClubRecordQuestionResponse[];
+}

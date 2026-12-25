@@ -38,6 +38,7 @@ import {
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
+import { useRemoveMyRecordQueriesOnMyRecordChange } from '../record/use-my-record-queries';
 import { useInvalidateQueryKeyList } from './use-club-member-queries';
 import { cancelPreviousFetches, clubHomeQueryOptions, type RefetchOptions } from './use-club-queries';
 import { getRegularScheduleUpdateQueryKeyList, removeQueriesOnScreenLeave } from './use-club-setting-queries';
@@ -319,6 +320,7 @@ export const useUpdateMyRsvp = (
 ) => {
   const queryClient = useQueryClient();
   const refetchOnClubClosed = useRefetchOnClubClosed(clubId, [queryKeys.club.myClubs()]);
+  const removeMyRecordQueriesOnMyRecordChange = useRemoveMyRecordQueriesOnMyRecordChange();
   const { queryKey: meetingKey } = meetingQueryOptions(clubId, meetingId);
   const { queryKey: clubHomeKey } = clubHomeQueryOptions(clubId);
   const { queryKey: myMeetingsKey } = myMeetingsQueryOptions();
@@ -327,6 +329,7 @@ export const useUpdateMyRsvp = (
     mutationFn: (body: RsvpUpdateRequest) => updateMyRsvp(clubId, meetingId, body),
     onMutate,
     onSuccess: (myRsvp) => {
+      removeMyRecordQueriesOnMyRecordChange();
       cancelPreviousFetches(queryClient, [meetingKey, clubHomeKey, myMeetingsKey, recordsKey]);
       queryClient.setQueryData(meetingKey, (meeting) => meeting && { ...meeting, myRsvp });
       queryClient.setQueryData(clubHomeKey, (clubHome) =>
@@ -353,6 +356,7 @@ export const useUpdateMyRsvp = (
       void queryClient.invalidateQueries({ queryKey: myMeetingsKey });
       void queryClient.invalidateQueries({ queryKey: recordsKey });
       void queryClient.invalidateQueries({ queryKey: queryKeys.notification.unreadCount() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.record.myRoot() });
       onSuccess?.(myRsvp);
     },
     onError: (error) => {

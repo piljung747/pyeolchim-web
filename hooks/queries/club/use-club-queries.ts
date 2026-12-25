@@ -41,6 +41,8 @@ import {
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
+import { useRemoveMyRecordQueriesOnMyRecordChange } from '../record/use-my-record-queries';
+
 const NEXT_DT_REQUEST_DELAY_MS = 300;
 
 export interface RefetchOptions {
@@ -249,7 +251,9 @@ export const useRegisterClub = () => {
 
 const useInvalidateAfterJoin = () => {
   const queryClient = useQueryClient();
+  const removeMyRecordQueriesOnMyRecordChange = useRemoveMyRecordQueriesOnMyRecordChange();
   return ({ clubId }: InviteJoinResponse) => {
+    removeMyRecordQueriesOnMyRecordChange();
     cancelPreviousFetches(queryClient, [
       queryKeys.club.clubHome(clubId),
       queryKeys.club.myMeetings(),
@@ -261,6 +265,8 @@ const useInvalidateAfterJoin = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.club.byId(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.clubHome(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.record.clubRoot(clubId) }),
+      // 나갔던 모임이면 내 기록의 나간 모임 표시가 풀린다
+      queryClient.invalidateQueries({ queryKey: queryKeys.record.myRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.vote.clubRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.photo.clubRoot(clubId) }),
