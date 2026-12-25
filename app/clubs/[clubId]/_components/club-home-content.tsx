@@ -2,6 +2,7 @@
 
 import { SectionFailed } from '@/components/common/section-failed/section-failed';
 import { SectionSkeleton } from '@/components/common/section-skeleton/section-skeleton';
+import { useChatUnreadCounts } from '@/hooks/queries/chat/use-chat-queries';
 import { useClubHome } from '@/hooks/queries/club/use-club-queries';
 import { useRsvpResult } from '@/hooks/use-rsvp-result';
 import { isUnauthorizedError } from '@/services/auth';
@@ -21,6 +22,7 @@ const styles = {
 
 export function ClubHomeContent({ clubId }: ClubHomeContentProps) {
   const { data: clubHome, error, isPending, refetch } = useClubHome(clubId, REFETCH_OPTIONS);
+  const chatUnreadCountList = useChatUnreadCounts();
   const { myRsvpMutationOptions } = useRsvpResult({ refetch, isInaccessibleError: isClubMemberRequiredError });
 
   if (isClubMemberRequiredError(error)) return <NotFoundView title={CLUB_FRAME_TEXT.CLUB_MEMBER_REQUIRED} />;
@@ -29,7 +31,14 @@ export function ClubHomeContent({ clubId }: ClubHomeContentProps) {
     <ClubFrame clubId={clubId} selectedTab="home" photoSelectable={clubHome?.photoSelectable}>
       {(club) => {
         if (clubHome) {
-          return <ClubHomeView club={club} clubHome={clubHome} myRsvpMutationOptions={myRsvpMutationOptions} />;
+          return (
+            <ClubHomeView
+              club={club}
+              clubHome={clubHome}
+              chatUnreadCountList={chatUnreadCountList}
+              myRsvpMutationOptions={myRsvpMutationOptions}
+            />
+          );
         }
         if (isPending || isUnauthorizedError(error)) {
           return (

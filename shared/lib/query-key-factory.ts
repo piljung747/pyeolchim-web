@@ -103,6 +103,7 @@ export const queryKeys = {
     all: ['chat'] as const,
     clubRoot: (clubId: number) => [...queryKeys.chat.all, clubId] as const,
     byClubId: (clubId: number) => [...queryKeys.chat.clubRoot(clubId), 'byClubId'] as const,
+    managerChat: (clubId: number) => [...queryKeys.chat.clubRoot(clubId), 'managerChat'] as const,
     // 모든 모임의 수를 한 번에 받아 모임 뿌리에 둘 수 없으므로, 모임 하나를 무효화할 때 따로 넣는다
     unreadCounts: () => [...queryKeys.chat.all, 'unreadCounts'] as const,
   },

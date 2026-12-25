@@ -7,7 +7,7 @@ import { SectionSkeleton } from '@/components/common/section-skeleton/section-sk
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ROUTES } from '@/constants/routes';
-import { findChatUnreadCount } from '@/services/chat';
+import { findUnreadCountList } from '@/services/chat';
 import { EMPTY_BOOK_IMAGE_SRC } from '@/services/club';
 
 import { MY_CLUBS_TEXT } from '../constants';
@@ -50,7 +50,7 @@ function MyClubCardList({
     <ul className={styles.cardList}>
       {myClubList.map((myClub) => (
         <li key={myClub.clubId}>
-          <ClubCard myClub={myClub} chatUnreadCount={findChatUnreadCount(chatUnreadCountList, myClub.clubId)} />
+          <ClubCard myClub={myClub} unreadCountList={findUnreadCountList(chatUnreadCountList, myClub.clubId)} />
         </li>
       ))}
     </ul>

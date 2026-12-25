@@ -2,12 +2,12 @@ import { Fragment } from 'react';
 
 import { ChevronDownIcon } from '@/components/common/icons/chevron-down-icon';
 import { useIsMobile } from '@/hooks/use-is-mobile';
+import type { ChatMessageResponse } from '@/services/chat';
 import { toMemberNickname } from '@/services/club';
 
-import { CHAT_ID, CHAT_MESSAGE_LIST_TEXT, CHAT_TEXT } from '../constants';
+import { CHAT_ID, CHAT_MESSAGE_LIST_TEXT } from '../constants';
 import type { ChatMessageListProps } from '../types';
 import { ChatDtDivider } from './chat-dt-divider';
-import { ChatEmpty } from './chat-empty';
 import { ChatMessageRow } from './chat-message-row';
 import { countUnseenMessages } from './chat-message-state';
 import { UnsentChatMessageRow } from './unsent-chat-message-row';
@@ -34,12 +34,14 @@ const DT_LENGTH = 10;
 const toDt = (dtm: string): string => dtm.slice(0, DT_LENGTH);
 
 export function ChatMessageList({
+  chatRoomType,
   messageList,
   unsentMessageList,
   hasPrevious,
   previousMessageListStat,
   myAccountId,
   memberList,
+  empty,
   deletingMessageIdList,
   onPreviousLoad,
   onDelete,
@@ -59,11 +61,14 @@ export function ChatMessageList({
   });
   const unseenMessageCount = countUnseenMessages(messageList, { seenMessageList, myAccountId });
   const memberById = new Map(memberList.map((member) => [member.accountId, member]));
-  // 스트림이 읽지 못한 닉네임은 채팅 모임원이나 같은 사람의 다른 메시지에서 찾는다
+  // 스트림이 읽지 못한 닉네임은 이 방을 보는 사람의 목록이나 같은 사람의 다른 메시지에서 찾는다
   const nicknameById = new Map(messageList.map(({ accountId, nickname }) => [accountId, nickname]));
   for (const { accountId, nickname } of [...messageList, ...memberList]) {
     if (nickname !== null) nicknameById.set(accountId, nickname);
   }
+  // 관리자 톡방의 목록에는 모임 관리자가 모두 있다. 거기 없으면 해제됐거나 모임을 떠난 사람이라 메시지가 가진 앞의 역할을 쓰지 않는다
+  const getMemberRole = ({ accountId, memberRole }: ChatMessageResponse) =>
+    memberById.get(accountId)?.memberRole ?? (chatRoomType === 'MANAGER' ? null : memberRole);
   const isPreviousVisible = hasPrevious && previousMessageListStat !== 'IDLE';
 
   // 누른 띠와 버튼이 사라지므로 초점을 대화 영역에 둔다
@@ -110,9 +115,7 @@ export function ChatMessageList({
             )}
           </div>
         )}
-        {messageList.length === 0 && unsentMessageList.length === 0 && (
-          <ChatEmpty title={CHAT_TEXT.EMPTY} description={CHAT_TEXT.EMPTY_GUIDE} />
-        )}
+        {messageList.length === 0 && unsentMessageList.length === 0 && empty}
         <ul ref={contentRef} className={styles.messageList}>
           {messageList.map((chatMessage, index) => {
             const { messageId, accountId } = chatMessage;
@@ -125,7 +128,7 @@ export function ChatMessageList({
                   chatMessage={chatMessage}
                   isMyMessage={accountId === myAccountId}
                   nickname={toMemberNickname(nicknameById.get(accountId) ?? null)}
-                  memberRole={memberById.get(accountId)?.memberRole ?? chatMessage.memberRole}
+                  memberRole={getMemberRole(chatMessage)}
                   isMobile={isMobile}
                   isDeleting={deletingMessageIdList.includes(messageId)}
                   onDelete={onDelete}

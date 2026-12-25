@@ -56,6 +56,7 @@ pyeolchim-web/
 | `/clubs/[clubId]/votes/[voteId]` | `ROUTES.VOTE(clubId, voteId)` | SC-028 투표 상세(마감 알럿 SC-028-A01, 후보 올리기 SC-028-P01) | 스펙 0021. 모임원만 본다. 같은 접두가 막는다 |
 | `/clubs/[clubId]/photos` | `ROUTES.PHOTOS(clubId, { meetingId, photoId }?)` | SC-037 사진첩(사진 보기 SC-038) | 스펙 0022. 모임원만 본다. 같은 접두가 막는다. 질의 `meetingId` 는 그 회차 묶음으로 스크롤하고 `photoId` 는 사진 보기를 연다 |
 | `/clubs/[clubId]/chat` | `ROUTES.CHAT(clubId)` | SC-030 모임 채팅(나가기 알럿 SC-030-A01, 메시지 신고 SC-013-P01) | 스펙 0024. 모임원만 본다. 같은 접두가 막는다 |
+| `/clubs/[clubId]/manager-chat` | `ROUTES.MANAGER_CHAT(clubId)` | SC-042 관리자 톡방 | 스펙 0025. 모임 관리자만 본다. 같은 접두가 비로그인을 막고, 모임 관리자인지는 E128 이 정한다 |
 | `/clubs/[clubId]/members` | `ROUTES.CLUB_MEMBERS(clubId)` | SC-015 모임원 화면 | 스펙 0015 · 0016. 모든 모임원이 본다. 참여 신청 영역과 '내보낸 사람' 묶음은 모임 관리자에게만 보인다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/[clubId]/settings` | `ROUTES.CLUB_SETTING(clubId)` | SC-017 모임 설정 | 스펙 0017. 모임 관리자만 연다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
 | `/clubs/me` | `ROUTES.MY_CLUBS` | SC-027 내 모임 | 스펙 0010. `/clubs/[clubId]` 보다 고정 마디가 먼저 골라진다 |
@@ -237,6 +238,9 @@ pyeolchim-web/
 | `/clubs/[clubId]/chat` | `2510-12343` | SC-030 나감, 프레임 1920x1385, 참조 `chat-left.png` (스펙 0024, 채팅방에서 나간 상태) |
 | `/clubs/[clubId]/chat` | `2510-12593` | SC-030-A01 채팅방 나가기 알럿, 프레임 1920x1385, `--screen-height=1080`, 참조 `chat-leave-alert.png` (스펙 0024) |
 | `/clubs/[clubId]/chat` | `2487-6640` | SC-013-P01 메시지 신고, 프레임 1920x2136, `--screen-height=1064`, 참조 `chat-message-report.png` (스펙 0024, 뒤 화면이 기록 상세라 팝업 상자끼리 대조, 12_design_spec 26-9) |
+| `/clubs/[clubId]/manager-chat` | `2514-13287` | SC-042 관리자 톡방, 프레임 1920x1385, 참조 `manager-chat.png` (스펙 0025, 라우트 확정 `ROUTES.MANAGER_CHAT(clubId)`, 모임장 계정, 12_design_spec 27절. 375 는 웹 시안이 없어 `디자인/SC-042 · 앱` 을 배치 참고로 씀) |
+| `/clubs/[clubId]/manager-chat` | `2514-13611` | SC-042 처음, 프레임 1920x1385, 참조 `manager-chat-empty.png` (스펙 0025, 라우트 확정 `ROUTES.MANAGER_CHAT(clubId)`, 부모임장도 메시지도 없는 모임장 계정) |
+| `/clubs/[clubId]` | `2456-2794` | SC-006 '관리자 톡방 새 메시지 {n}' 줄 · `디자인/SC-006` 안의 줄 · 프레임 1920x2186 · 참조 `club-home.png` 안의 같은 자리 (스펙 0025, 모임 관리자에게 안 읽은 메시지가 있을 때만, 12_design_spec 27-9) |
 
 ### 공통 요소 ↔ 노드
 
@@ -273,7 +277,7 @@ pyeolchim-web/
 | `ViewTypeGroup` | `2446-2366` | Code Connect `components/common/view-type-group/view-type-group.figma.ts`. 홈의 다가오는 모임 · 책장이 쓴다(스펙 0020) |
 | `DtField` | `-` | 날짜 칸 `components/common/dt-field/dt-field.tsx`(트리거 `DtTrigger` 포함). 모양은 `components/ui/select.tsx` 의 트리거와 같다. 회차 폼에서 옮겼고 투표 만들기의 마감 칸이 함께 쓴다(스펙 0021) |
 | `TmSelect` | `-` | 시각 칸 `components/common/tm-select/tm-select.tsx`. 회차 폼에서 옮겼고 투표 만들기의 마감 칸이 함께 쓴다(스펙 0021) |
-| `UnreadCountBadge` | `-` | 안 읽은 수 배지 `components/common/unread-count-badge/unread-count-badge.tsx`. 디자인 노드는 count-badge `2540-17216` 이다. 모임 탭·내 모임 카드·홈의 내 모임 카드가 쓴다(스펙 0024, 12_design_spec 26-10) |
+| `UnreadCountBadge` | `-` | 안 읽은 수 배지 `components/common/unread-count-badge/unread-count-badge.tsx`. 디자인 노드는 count-badge `2540-17216` 이다. 모임 탭·내 모임 카드·홈의 내 모임 카드가 쓴다(스펙 0024, 12_design_spec 26-10). 수를 더하지 않고 채팅방마다의 수 목록 `unreadCountList` 로 받는다(스펙 0025) |
 | `ReportDialog` | `-` | 신고 팝업 `components/common/report-dialog/report-dialog.tsx`. 디자인 노드는 modal `2487-6700`·modal-header `2480-4397`·radio `2423-803` 이다. 제목·사유 목록·글자 수 상한을 밖에서 받고 채팅의 메시지 신고가 쓴다(스펙 0024, 12_design_spec 26-9) |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.

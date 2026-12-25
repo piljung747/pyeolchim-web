@@ -5,7 +5,7 @@ import { EllipsisHorizontalIcon } from '@/components/common/icons/ellipsis-horiz
 import { ROUTES } from '@/constants/routes';
 
 import { CLUB_FRAME_TEXT } from '../../constants';
-import { CHAT_ID, CHAT_TEXT } from '../constants';
+import { CHAT_ID, CHAT_ROOM_TEXT } from '../constants';
 import type { ChatMobileHeaderProps } from '../types';
 
 // 뒤로의 누르는 영역은 제목 글자를 덮지 않게 왼쪽과 위아래로만 넓힌다
@@ -16,7 +16,7 @@ const styles = {
   info: 'relative flex size-9 shrink-0 items-center justify-center rounded-md text-icon-primary outline-none before:absolute before:-inset-1 focus-visible:ring-2 focus-visible:ring-border-focus',
 } as const;
 
-export function ChatMobileHeader({ clubId, clubName, onInfoClick }: ChatMobileHeaderProps) {
+export function ChatMobileHeader({ chatRoomType, clubId, clubName, onInfoClick }: ChatMobileHeaderProps) {
   return (
     <div className={styles.root}>
       <Link href={ROUTES.CLUB_HOME(clubId)} aria-label={CLUB_FRAME_TEXT.BACK} className={styles.back}>
@@ -26,7 +26,7 @@ export function ChatMobileHeader({ clubId, clubName, onInfoClick }: ChatMobileHe
       <button
         id={CHAT_ID.INFO}
         type="button"
-        aria-label={CHAT_TEXT.INFO}
+        aria-label={CHAT_ROOM_TEXT[chatRoomType].INFO}
         aria-haspopup="dialog"
         className={styles.info}
         onClick={onInfoClick}

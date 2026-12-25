@@ -4,7 +4,7 @@ import { SectionEmpty } from '@/components/common/section-empty/section-empty';
 import { SectionFrame } from '@/components/common/section-frame/section-frame';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import { cn } from '@/lib/utils';
+import { findManagerChatUnreadCount } from '@/services/chat';
 import { isClubManager, toDtText, type MeetingRegisterAvailability } from '@/services/club';
 
 import { CLUB_HOME_TEXT, NEXT_MEETING_EMPTY_TEXT } from '../constants';
@@ -12,6 +12,7 @@ import type { ClubHomeViewProps } from '../types';
 import { ClubClosedBanner } from './club-closed-banner';
 import { ClubHomeNextMeetingCard } from './club-home-next-meeting-card';
 import { ClubMemberSection } from './club-member-section';
+import { ManagerChatUnreadLink } from './manager-chat-unread-link';
 import { OpenVoteSection } from './open-vote-section';
 import { PinnedAnnouncementCard } from './pinned-announcement-card';
 import { RecentPhotoSection } from './recent-photo-section';
@@ -20,7 +21,7 @@ import { RecentRecordSection } from './recent-record-section';
 const styles = {
   root: 'flex flex-col gap-12.25 pt-10 lg:flex-row lg:items-start lg:gap-12',
   main: 'flex min-w-0 flex-col gap-12.25 lg:flex-1',
-  mainClubClosed: '*:first:-mb-6.25',
+  narrowGap: '-mb-6.25',
   side: 'flex flex-col gap-4 lg:w-100 lg:shrink-0',
   mainPinnedAnnouncement: 'lg:hidden',
   sidePinnedAnnouncement: 'max-lg:hidden',
@@ -43,10 +44,11 @@ const getNextMeetingEmptyText = (
   return { title: NEXT_MEETING_EMPTY_TEXT.FIRST_REGISTER, description: NEXT_MEETING_EMPTY_TEXT.FIRST_REGISTER_GUIDE };
 };
 
-export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHomeViewProps) {
+export function ClubHomeView({ club, clubHome, chatUnreadCountList, myRsvpMutationOptions }: ClubHomeViewProps) {
   const { nextMeeting, preparingMeeting, meetingRegisterAvailability, memberList, recentRecordList, pinnedAnnouncement } =
     clubHome;
   const isManager = isClubManager(club.myMemberRole);
+  const managerChatUnreadCount = isManager ? findManagerChatUnreadCount(chatUnreadCountList, club.clubId) : 0;
   const isMeetingRegisterVisible =
     isManager &&
     (meetingRegisterAvailability === 'FIRST_REGISTER_AVAILABLE' ||
@@ -89,9 +91,16 @@ export function ClubHomeView({ club, clubHome, myRsvpMutationOptions }: ClubHome
 
   return (
     <div className={styles.root}>
-      <div className={cn(styles.main, club.clubClosed && styles.mainClubClosed)}>
+      <div className={styles.main}>
+        {managerChatUnreadCount > 0 && (
+          <ManagerChatUnreadLink
+            clubId={club.clubId}
+            unreadCount={managerChatUnreadCount}
+            className={styles.narrowGap}
+          />
+        )}
         {club.clubClosed ? (
-          <ClubClosedBanner clubCloseDt={club.clubCloseDt} />
+          <ClubClosedBanner clubCloseDt={club.clubCloseDt} className={styles.narrowGap} />
         ) : (
           <>
             <OpenVoteSection

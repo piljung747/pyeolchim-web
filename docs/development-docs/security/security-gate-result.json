@@ -2,11 +2,10 @@
   "tool": "security-check",
   "verdict": "PASS",
   "exit": 0,
-  "generated_at": "2026-12-25T14:13:36+09:00",
-  "revision": "2041199",
+  "generated_at": "2026-12-25T19:06:03+09:00",
+  "revision": "b58dcc6",
   "modes": [
-    "changed",
-    "dependency"
+    "changed"
   ],
   "counts": {
     "fail": 0,

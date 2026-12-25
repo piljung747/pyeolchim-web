@@ -5,23 +5,43 @@ import type { ReportReason } from './types';
 // 백엔드가 경로를 바꿨을 때 고칠 곳이 하나여야 하므로 경로는 여기에만 쓴다
 export const CHAT_API = {
   CHAT: (clubId: number) => `/v1/clubs/${clubId}/chat`,
-  MESSAGES: (clubId: number) => `/v1/clubs/${clubId}/chat/messages`,
-  STREAM: (clubId: number) => `/v1/clubs/${clubId}/chat/stream`,
-  MESSAGE: (clubId: number, messageId: number) => `/v1/clubs/${clubId}/chat/messages/${messageId}`,
+  MANAGER_CHAT: (clubId: number) => `/v1/clubs/${clubId}/manager-chat`,
+  MESSAGES: {
+    ALL_MEMBER: (clubId: number) => `/v1/clubs/${clubId}/chat/messages`,
+    MANAGER: (clubId: number) => `/v1/clubs/${clubId}/manager-chat/messages`,
+  },
+  STREAM: {
+    ALL_MEMBER: (clubId: number) => `/v1/clubs/${clubId}/chat/stream`,
+    MANAGER: (clubId: number) => `/v1/clubs/${clubId}/manager-chat/stream`,
+  },
+  MESSAGE: {
+    ALL_MEMBER: (clubId: number, messageId: number) => `/v1/clubs/${clubId}/chat/messages/${messageId}`,
+    MANAGER: (clubId: number, messageId: number) => `/v1/clubs/${clubId}/manager-chat/messages/${messageId}`,
+  },
+  // 관리자 톡방의 메시지도 이 경로로 신고한다
   MESSAGE_REPORTS: (clubId: number, messageId: number) => `/v1/clubs/${clubId}/chat/messages/${messageId}/reports`,
-  READ: (clubId: number) => `/v1/clubs/${clubId}/chat/read`,
-  NOTIFICATION_ENABLED: (clubId: number) => `/v1/clubs/${clubId}/chat/notification-enabled`,
+  READ: {
+    ALL_MEMBER: (clubId: number) => `/v1/clubs/${clubId}/chat/read`,
+    MANAGER: (clubId: number) => `/v1/clubs/${clubId}/manager-chat/read`,
+  },
+  NOTIFICATION_ENABLED: {
+    ALL_MEMBER: (clubId: number) => `/v1/clubs/${clubId}/chat/notification-enabled`,
+    MANAGER: (clubId: number) => `/v1/clubs/${clubId}/manager-chat/notification-enabled`,
+  },
   MY_CHAT_MEMBER: (clubId: number) => `/v1/clubs/${clubId}/chat/members/me`,
   UNREAD_COUNTS: '/v1/clubs/me/chat/unread-counts',
 } as const;
 
 export const CHAT_REFETCH_INTERVAL_MS = 60_000;
+// 권한이 빠진 화면은 스트림의 신호를 놓쳐도 15초 안에 닫혀야 한다. 나머지 3초는 응답을 기다리는 몫이다
+export const MANAGER_CHAT_REFETCH_INTERVAL_MS = 12_000;
 
 export const CHAT_MESSAGE_TEXT_MAX_LENGTH = 1000;
 export const REPORT_REASON_TEXT_MAX_LENGTH = 300;
 
 // 서버가 여기서 세기를 멈추므로 이 값은 '이상' 이라는 뜻이다
 export const MAX_CHAT_UNREAD_COUNT = 100;
+export const MAX_VISIBLE_CHAT_UNREAD_COUNT = 99;
 
 export const CHAT_UNREAD_COUNT_TEXT = {
   COUNT: (unreadCount: number) => `안 읽은 메시지 ${unreadCount}개`,

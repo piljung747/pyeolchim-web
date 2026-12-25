@@ -16,5 +16,5 @@ export interface MyClubsViewProps {
 }
 
 export type ClubCardProps =
-  | { myClub: MyClubResponse; chatUnreadCount: number }
+  | { myClub: MyClubResponse; unreadCountList: readonly number[] }
   | { myJoinRequest: MyJoinRequestResponse; onJoinRequestCancelClick: () => void };

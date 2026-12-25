@@ -83,7 +83,7 @@ export interface RecommendedClubSectionProps {
 
 export interface HomeClubCardProps {
   myClub: MyClubResponse;
-  chatUnreadCount: number;
+  unreadCountList: readonly number[];
 }
 
 export interface FaqItemProps {

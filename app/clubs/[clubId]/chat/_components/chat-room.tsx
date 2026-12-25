@@ -44,9 +44,12 @@ const getMessageFocusTargetList = (messageId: number | null) =>
 // 채팅방에 있는 동안만 붙어 있다. 나가거나 볼 수 없게 되면 떼어 내 연결과 메시지를 함께 버린다
 export function ChatRoom({
   clubId,
+  chatRoomType,
   chat,
+  banner,
+  empty,
   messageTextRef,
-  isMessageTextFocusRequested,
+  isMessageTextFocusRequested = false,
   onMessageListStatChange,
   onChatChange,
   onAccessEnd,
@@ -55,18 +58,18 @@ export function ChatRoom({
   const { showToast } = useToast();
   const isOnline = useIsOnline();
   const { state, dispatch, chatStreamStat, isMountedRef, retryMessageList, send, resend, requestPreviousMessageList } =
-    useChatMessages({ clubId, onChatChange, onAccessEnd });
+    useChatMessages({ clubId, chatRoomType, onChatChange, onAccessEnd });
   const { messageListStat, messageList, unsentMessageList, hasPrevious, previousMessageListStat } = state;
-  useChatRead({ clubId, lastMessageId: messageList.at(-1)?.messageId });
+  useChatRead({ clubId, chatRoomType, lastMessageId: messageList.at(-1)?.messageId, onAccessEnd });
 
-  const { mutateAsync: deleteMessage } = useDeleteChatMessage(clubId);
+  const { mutateAsync: deleteMessage } = useDeleteChatMessage(clubId, chatRoomType);
   const [deletingMessageIdList, setDeletingMessageIdList] = useState<readonly number[]>([]);
   const {
     mutate: registerReport,
     isPending: isReporting,
     error: reportError,
     variables: reportRequestBody,
-  } = useRegisterChatMessageReport(clubId);
+  } = useRegisterChatMessageReport(clubId, chatRoomType);
   const [reportMessageId, setReportMessageId] = useState<number | null>(null);
   const reportRequest = useSingleRequest();
   const { showUnknownResultToast, hideUnknownResultToast } = useUnknownResultToast();
@@ -194,6 +197,7 @@ export function ChatRoom({
   return (
     <>
       {isOnline && chatStreamStat === 'DISCONNECTED' && <DisconnectedBanner />}
+      {banner}
       {messageListStat === 'PENDING' && <ChatSpinner />}
       {messageListStat === 'REQ_FAILED' && (
         <div className={styles.failed}>
@@ -202,12 +206,14 @@ export function ChatRoom({
       )}
       {isReceived && (
         <ChatMessageList
+          chatRoomType={chatRoomType}
           messageList={messageList}
           unsentMessageList={unsentMessageList}
           hasPrevious={hasPrevious}
           previousMessageListStat={previousMessageListStat}
           myAccountId={chat.myAccountId}
           memberList={chat.memberList}
+          empty={empty}
           deletingMessageIdList={deletingMessageIdList}
           onPreviousLoad={() => void requestPreviousMessageList()}
           onDelete={requestDelete}

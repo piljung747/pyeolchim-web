@@ -55,6 +55,7 @@ export function ClubCard(props: ClubCardProps) {
   const nextMeetingLine = isJoinRequest
     ? MY_CLUBS_TEXT.JOIN_REQUEST_DT(toDtText(props.myJoinRequest.requestDtm))
     : toNextMeetingLine(props.myClub);
+  const hasUnreadChat = !isJoinRequest && props.unreadCountList.some((unreadCount) => unreadCount > 0);
   const pendingJoinRequestCount = isJoinRequest || props.myClub.clubClosed ? null : props.myClub.pendingJoinRequestCount;
 
   return (
@@ -80,7 +81,7 @@ export function ClubCard(props: ClubCardProps) {
             <div
               className={cn(
                 styles.badgeRow,
-                isJoinRequest ? styles.badgeRowWithCancel : props.chatUnreadCount > 0 && styles.badgeRowWithUnreadCount
+                isJoinRequest ? styles.badgeRowWithCancel : hasUnreadChat && styles.badgeRowWithUnreadCount
               )}
             >
               {!isJoinRequest && <ClubMemberRoleBadge memberRole={props.myClub.myMemberRole} />}
@@ -91,7 +92,9 @@ export function ClubCard(props: ClubCardProps) {
                 <Badge variant="accentPoint">{MY_CLUBS_TEXT.PENDING_JOIN_REQUEST_COUNT(pendingJoinRequestCount)}</Badge>
               )}
             </div>
-            {!isJoinRequest && <UnreadCountBadge unreadCount={props.chatUnreadCount} className={styles.unreadCount} />}
+            {!isJoinRequest && (
+              <UnreadCountBadge unreadCountList={props.unreadCountList} className={styles.unreadCount} />
+            )}
           </div>
           <p className={styles.clubName}>{club.clubName}</p>
           {club.regularSchedule && (

@@ -23,7 +23,7 @@ interface StreamControls {
   reopen: () => void;
 }
 
-export const useChatStream = ({ clubId, dispatch, onChatChange, onAccessEnd }: UseChatStreamParams) => {
+export const useChatStream = ({ clubId, chatRoomType, dispatch, onChatChange, onAccessEnd }: UseChatStreamParams) => {
   const [chatStreamStat, setChatStreamStat] = useState<ChatStreamStat>('RECONNECTING');
   const controlsRef = useRef<StreamControls | null>(null);
   const notifyChatChange = useEffectEvent(onChatChange);
@@ -70,7 +70,7 @@ export const useChatStream = ({ clubId, dispatch, onChatChange, onAccessEnd }: U
       while (!room.signal.aborted) {
         dispatch({ type: 'MESSAGE_LIST_REQUESTED' });
         try {
-          const response = await getChatMessages(clubId, { signal: room.signal });
+          const response = await getChatMessages(clubId, chatRoomType, { signal: room.signal });
           if (room.signal.aborted) return false;
           lastChangeSeq = response.lastChangeSeq;
           dispatch({ type: 'MESSAGE_LIST_RECEIVED', response });
@@ -78,7 +78,7 @@ export const useChatStream = ({ clubId, dispatch, onChatChange, onAccessEnd }: U
         } catch (error) {
           if (room.signal.aborted || isUnauthorizedError(error)) return false;
           const code = getErrorCode(error);
-          if (isChatAccessEndCode(code)) {
+          if (isChatAccessEndCode(code, chatRoomType)) {
             notifyAccessEnd(code);
             return false;
           }
@@ -102,7 +102,8 @@ export const useChatStream = ({ clubId, dispatch, onChatChange, onAccessEnd }: U
 
       watchSilence();
       try {
-        for await (const event of openChatStream(clubId, { lastChangeSeq, signal: currentConnection.signal })) {
+        const eventStream = openChatStream(clubId, chatRoomType, { lastChangeSeq, signal: currentConnection.signal });
+        for await (const event of eventStream) {
           watchSilence();
           switch (event.eventType) {
             case 'MESSAGE_CHANGED':
@@ -128,7 +129,7 @@ export const useChatStream = ({ clubId, dispatch, onChatChange, onAccessEnd }: U
               return 'RESET';
             case 'ACCESS_ENDED':
               // 세션이 끝난 것(900003)은 다시 열어 401 을 받아야 갱신과 종료 절차가 돈다
-              if (!isChatAccessEndCode(event.data.code)) return isReady ? 'CLOSED' : 'FAILED';
+              if (!isChatAccessEndCode(event.data.code, chatRoomType)) return isReady ? 'CLOSED' : 'FAILED';
               notifyAccessEnd(event.data.code);
               return 'ENDED';
           }
@@ -137,7 +138,7 @@ export const useChatStream = ({ clubId, dispatch, onChatChange, onAccessEnd }: U
       } catch (error) {
         if (room.signal.aborted || isUnauthorizedError(error)) return 'ENDED';
         const code = getErrorCode(error);
-        if (isChatAccessEndCode(code)) {
+        if (isChatAccessEndCode(code, chatRoomType)) {
           notifyAccessEnd(code);
           return 'ENDED';
         }
@@ -228,7 +229,7 @@ export const useChatStream = ({ clubId, dispatch, onChatChange, onAccessEnd }: U
       stopGrace();
       resume();
     };
-  }, [clubId, dispatch]);
+  }, [clubId, chatRoomType, dispatch]);
 
   const reopenStream = useCallback(() => controlsRef.current?.reopen(), []);
   const retryMessageList = useCallback(() => controlsRef.current?.resume(), []);

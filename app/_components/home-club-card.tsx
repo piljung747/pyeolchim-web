@@ -38,7 +38,7 @@ const toNextMeetingLine = ({ nextMeeting, preparingMeetingStartDtm, memberCount 
     : HOME_TEXT.NEXT_MEETING(toDtText(startDtm), memberCount);
 };
 
-export function HomeClubCard({ myClub, chatUnreadCount }: HomeClubCardProps) {
+export function HomeClubCard({ myClub, unreadCountList }: HomeClubCardProps) {
   const representativeImage = toClubImageProps(myClub.representativeImage, 'representativeImage');
 
   return (
@@ -59,9 +59,9 @@ export function HomeClubCard({ myClub, chatUnreadCount }: HomeClubCardProps) {
         <div className={styles.head}>
           <p className={styles.clubName}>{myClub.clubName}</p>
           <div className={styles.headBadges}>
-            {chatUnreadCount > 0 && (
+            {unreadCountList.some((unreadCount) => unreadCount > 0) && (
               <span className={styles.unreadCount}>
-                <UnreadCountBadge unreadCount={chatUnreadCount} />
+                <UnreadCountBadge unreadCountList={unreadCountList} />
               </span>
             )}
             <ClubMemberRoleBadge memberRole={myClub.myMemberRole} />

@@ -15,20 +15,25 @@ import { joinClubByInviteLinkByApi, signupClubTestAccountsByApi } from './club-m
 import { updateChatEnabledByApi } from './club-setting';
 import { waitForHydration } from './hydration';
 
+// 모임 채팅과 관리자 톡방은 화면과 API 의 이 마디만 다르다. 신고는 두 방이 모두 모임 채팅의 경로를 쓴다
+export type ChatRoomSegment = 'chat' | 'manager-chat';
+
 export const CHAT_API_PATH = {
-  CHAT: (clubId: number) => `/v1/clubs/${clubId}/chat`,
-  MESSAGES: (clubId: number) => `/v1/clubs/${clubId}/chat/messages`,
-  STREAM: (clubId: number) => `/v1/clubs/${clubId}/chat/stream`,
-  MESSAGE: (clubId: number, messageId: number) => `/v1/clubs/${clubId}/chat/messages/${messageId}`,
+  CHAT: (clubId: number, segment: ChatRoomSegment = 'chat') => `/v1/clubs/${clubId}/${segment}`,
+  MESSAGES: (clubId: number, segment: ChatRoomSegment = 'chat') => `/v1/clubs/${clubId}/${segment}/messages`,
+  STREAM: (clubId: number, segment: ChatRoomSegment = 'chat') => `/v1/clubs/${clubId}/${segment}/stream`,
+  MESSAGE: (clubId: number, messageId: number, segment: ChatRoomSegment = 'chat') =>
+    `/v1/clubs/${clubId}/${segment}/messages/${messageId}`,
   MESSAGE_REPORTS: (clubId: number, messageId: number) => `/v1/clubs/${clubId}/chat/messages/${messageId}/reports`,
   READ: (clubId: number) => `/v1/clubs/${clubId}/chat/read`,
-  NOTIFICATION_ENABLED: (clubId: number) => `/v1/clubs/${clubId}/chat/notification-enabled`,
+  NOTIFICATION_ENABLED: (clubId: number, segment: ChatRoomSegment = 'chat') =>
+    `/v1/clubs/${clubId}/${segment}/notification-enabled`,
   MY_CHAT_MEMBER: (clubId: number) => `/v1/clubs/${clubId}/chat/members/me`,
   UNREAD_COUNTS: '/v1/clubs/me/chat/unread-counts',
 } as const;
 
 export const CHAT_ROUTE = {
-  CHAT: (clubId: number) => `/clubs/${clubId}/chat`,
+  CHAT: (clubId: number, segment: ChatRoomSegment = 'chat') => `/clubs/${clubId}/${segment}`,
   CLUB_HOME: (clubId: number) => `/clubs/${clubId}`,
   MY_CLUBS: '/clubs/me',
   HOME: '/',
@@ -139,8 +144,15 @@ export function isChatResponse(response: Response, method: string, path: string)
   return isChatRequest(response.request(), method, path) && response.status() !== 401;
 }
 
-export function waitForChatStream(page: Page, clubId: number, timeout?: number): Promise<Response> {
-  return page.waitForResponse((response) => isChatResponse(response, 'GET', CHAT_API_PATH.STREAM(clubId)), { timeout });
+export function waitForChatStream(
+  page: Page,
+  clubId: number,
+  timeout?: number,
+  segment?: ChatRoomSegment
+): Promise<Response> {
+  return page.waitForResponse((response) => isChatResponse(response, 'GET', CHAT_API_PATH.STREAM(clubId, segment)), {
+    timeout,
+  });
 }
 
 export const chatMessageList = (page: Page): Locator => page.getByLabel(CHAT_TEXT.MESSAGE_LIST, { exact: true });
@@ -173,16 +185,16 @@ export const clubMenuLink = (page: Page): Locator => page.getByRole('banner').ge
 export const clubTab = (page: Page, name: string): Locator =>
   page.getByRole('navigation', { name: CHAT_TEXT.CLUB_TABS, exact: true }).getByRole('link', { name, exact: true });
 
-export async function openChat(page: Page, clubId: number): Promise<void> {
-  const streamOpened = waitForChatStream(page, clubId);
-  await page.goto(CHAT_ROUTE.CHAT(clubId));
+export async function openChat(page: Page, clubId: number, segment?: ChatRoomSegment): Promise<void> {
+  const streamOpened = waitForChatStream(page, clubId, undefined, segment);
+  await page.goto(CHAT_ROUTE.CHAT(clubId, segment));
   await waitForHydration(page);
   expect((await streamOpened).status(), '채팅 연결 응답').toBe(200);
   await expect(chatMessageList(page)).toBeVisible();
 }
 
-export async function openWritableChat(page: Page, clubId: number): Promise<void> {
-  await openChat(page, clubId);
+export async function openWritableChat(page: Page, clubId: number, segment?: ChatRoomSegment): Promise<void> {
+  await openChat(page, clubId, segment);
   await expect(messageField(page)).toBeEditable();
 }
 
@@ -192,8 +204,15 @@ export async function fillMessage(page: Page, messageText: string): Promise<void
   await expect(sendButton(page)).toBeEnabled();
 }
 
-export async function registerChatMessageThroughScreen(page: Page, clubId: number, messageText: string): Promise<E2eChatMessage> {
-  const sent = page.waitForResponse((response) => isChatResponse(response, 'POST', CHAT_API_PATH.MESSAGES(clubId)));
+export async function registerChatMessageThroughScreen(
+  page: Page,
+  clubId: number,
+  messageText: string,
+  segment?: ChatRoomSegment
+): Promise<E2eChatMessage> {
+  const sent = page.waitForResponse((response) =>
+    isChatResponse(response, 'POST', CHAT_API_PATH.MESSAGES(clubId, segment))
+  );
   await fillMessage(page, messageText);
   await messageField(page).press('Enter');
   const response = await sent;
@@ -205,13 +224,14 @@ export async function registerChatMessagesByApi(
   apiPage: Page,
   sender: ClubTestAccount,
   clubId: number,
-  messageTextList: readonly string[]
+  messageTextList: readonly string[],
+  segment?: ChatRoomSegment
 ): Promise<E2eChatMessage[]> {
   const messageList: E2eChatMessage[] = [];
   let accessToken = '';
   for (const [index, messageText] of messageTextList.entries()) {
     if (index % MESSAGE_COUNT_PER_LOGIN === 0) accessToken = await loginByApi(apiPage, sender);
-    const response = await apiPage.request.post(`${sender.apiOrigin}${CHAT_API_PATH.MESSAGES(clubId)}`, {
+    const response = await apiPage.request.post(`${sender.apiOrigin}${CHAT_API_PATH.MESSAGES(clubId, segment)}`, {
       data: { messageText, messageRegisterReqId: randomUUID() },
       headers: buildHeaders(accessToken),
     });
@@ -246,38 +266,63 @@ export async function updateChatNotificationEnabledByApi(
   apiPage: Page,
   testAccount: ClubTestAccount,
   clubId: number,
-  notificationEnabled: boolean
+  notificationEnabled: boolean,
+  segment?: ChatRoomSegment
 ): Promise<void> {
-  await requestByApi(apiPage, testAccount, 'PUT', CHAT_API_PATH.NOTIFICATION_ENABLED(clubId), { notificationEnabled });
+  await requestByApi(apiPage, testAccount, 'PUT', CHAT_API_PATH.NOTIFICATION_ENABLED(clubId, segment), {
+    notificationEnabled,
+  });
 }
 
 interface E2eChatUnreadCount {
   clubId: number;
   unreadCount: number;
+  // 모임 관리자인 모임에만 있다
+  managerChatUnreadCount?: number;
 }
 
-const findUnreadCount = (unreadCountList: readonly E2eChatUnreadCount[], clubId: number): number =>
-  unreadCountList.find((unreadCount) => unreadCount.clubId === clubId)?.unreadCount ?? 0;
+export interface ChatUnreadCounts {
+  chat: number;
+  managerChat: number;
+}
+
+const findUnreadCounts = (unreadCountList: readonly E2eChatUnreadCount[], clubId: number): ChatUnreadCounts => {
+  const unreadCount = unreadCountList.find((item) => item.clubId === clubId);
+  return { chat: unreadCount?.unreadCount ?? 0, managerChat: unreadCount?.managerChatUnreadCount ?? 0 };
+};
+
+export async function readChatUnreadCountsByApi(
+  apiPage: Page,
+  testAccount: ClubTestAccount,
+  clubId: number
+): Promise<ChatUnreadCounts> {
+  return findUnreadCounts(
+    await requestByApi<E2eChatUnreadCount[]>(apiPage, testAccount, 'GET', CHAT_API_PATH.UNREAD_COUNTS),
+    clubId
+  );
+}
 
 export async function readChatUnreadCountByApi(
   apiPage: Page,
   testAccount: ClubTestAccount,
   clubId: number
 ): Promise<number> {
-  return findUnreadCount(
-    await requestByApi<E2eChatUnreadCount[]>(apiPage, testAccount, 'GET', CHAT_API_PATH.UNREAD_COUNTS),
-    clubId
-  );
+  return (await readChatUnreadCountsByApi(apiPage, testAccount, clubId)).chat;
 }
 
 // 수가 없는 화면은 응답이 오기 전과 모양이 같아, 화면이 받은 응답의 값을 함께 돌려준다
-export async function gotoWithUnreadCount(page: Page, path: string, clubId: number): Promise<number> {
+export async function gotoWithUnreadCounts(page: Page, path: string, clubId: number): Promise<ChatUnreadCounts> {
+  // 떠나는 화면이 막 보낸 조회를 잡으면 옛 수이거나 본문이 버려진 뒤다. 새 문서로 바뀐 뒤부터 기다린다
+  await page.goto(path, { waitUntil: 'commit' });
   const counted = page.waitForResponse((response) => isChatResponse(response, 'GET', CHAT_API_PATH.UNREAD_COUNTS));
-  await page.goto(path);
   await waitForHydration(page);
   const response = await counted;
   expect(response.status(), '안 읽은 메시지 수 응답').toBe(200);
-  return findUnreadCount(((await response.json()) as ApiResponse<E2eChatUnreadCount[]>).data, clubId);
+  return findUnreadCounts(((await response.json()) as ApiResponse<E2eChatUnreadCount[]>).data, clubId);
+}
+
+export async function gotoWithUnreadCount(page: Page, path: string, clubId: number): Promise<number> {
+  return (await gotoWithUnreadCounts(page, path, clubId)).chat;
 }
 
 // ··· 은 마우스를 올린 줄에서만 보인다
@@ -302,10 +347,11 @@ export async function deleteChatMessageThroughScreen(
   page: Page,
   clubId: number,
   message: Locator,
-  messageId: number
+  messageId: number,
+  segment?: ChatRoomSegment
 ): Promise<void> {
   const deleted = page.waitForResponse((response) =>
-    isChatResponse(response, 'DELETE', CHAT_API_PATH.MESSAGE(clubId, messageId))
+    isChatResponse(response, 'DELETE', CHAT_API_PATH.MESSAGE(clubId, messageId, segment))
   );
   const menu = await openMessageMenu(page, message);
   await menu.getByRole('menuitem', { name: CHAT_TEXT.DELETE, exact: true }).click();

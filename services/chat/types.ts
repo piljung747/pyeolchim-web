@@ -1,5 +1,8 @@
 import type { ClubMemberRole } from '@/services/club';
 
+// ALL_MEMBER 는 모임 채팅, MANAGER 는 모임장과 부모임장만 보는 관리자 톡방이다
+export type ChatRoomType = 'ALL_MEMBER' | 'MANAGER';
+
 export interface ChatMemberResponse {
   accountId: number;
   nickname: string | null;
@@ -9,6 +12,13 @@ export interface ChatMemberResponse {
 export interface ChatResponse {
   myAccountId: number;
   chatLeft: boolean;
+  notificationEnabled: boolean;
+  clubClosed: boolean;
+  memberList: ChatMemberResponse[];
+}
+
+export interface ManagerChatResponse {
+  myAccountId: number;
   notificationEnabled: boolean;
   clubClosed: boolean;
   memberList: ChatMemberResponse[];
@@ -62,6 +72,8 @@ export interface ChatNotificationEnabledUpdateRequest {
 export interface ChatUnreadCountResponse {
   clubId: number;
   unreadCount: number;
+  // 내가 모임 관리자인 모임에만 있다
+  managerChatUnreadCount?: number;
 }
 
 export type ChatStreamEvent =

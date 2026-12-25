@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { toMemberNickname } from '@/services/club';
 
-import { CHAT_MEMBER_TEXT } from '../constants';
+import { CHAT_MEMBER_TEXT, CHAT_ROOM_TEXT } from '../constants';
 import type { ChatMemberSectionProps } from '../types';
 import { ChatAvatar } from './chat-avatar';
 
@@ -16,14 +16,23 @@ const styles = {
   more: 'relative mt-3 rounded-sm text-label-13-semibold text-text-secondary outline-none before:absolute before:-inset-x-2 before:-inset-y-3.5 focus-visible:ring-2 focus-visible:ring-border-focus',
 } as const;
 
-export function ChatMemberSection({ myAccountId, memberList, isTitleHidden = false, className }: ChatMemberSectionProps) {
-  const [isAllVisible, setIsAllVisible] = useState(false);
+export function ChatMemberSection({
+  chatRoomType,
+  myAccountId,
+  memberList,
+  isTitleHidden = false,
+  className,
+}: ChatMemberSectionProps) {
+  // '모임원 더 보기' 는 모임 관리자의 목록에 맞지 않아 처음부터 모두 보인다
+  const [isAllVisible, setIsAllVisible] = useState(chatRoomType === 'MANAGER');
   const visibleMemberList = isAllVisible ? memberList : memberList.slice(0, VISIBLE_MEMBER_COUNT);
   const hiddenMemberCount = memberList.length - visibleMemberList.length;
 
   return (
     <section className={className}>
-      {!isTitleHidden && <h2 className={styles.title}>{CHAT_MEMBER_TEXT.TITLE(memberList.length)}</h2>}
+      {!isTitleHidden && (
+        <h2 className={styles.title}>{CHAT_ROOM_TEXT[chatRoomType].MEMBER_TITLE(memberList.length)}</h2>
+      )}
       <ul className={styles.memberList}>
         {visibleMemberList.map(({ accountId, nickname, memberRole }) => (
           <li key={accountId} className={styles.member}>

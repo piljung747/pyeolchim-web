@@ -50,6 +50,8 @@ const getClubMemberRoleUpdateQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.clubMembers(clubId),
   queryKeys.club.clubHome(clubId),
   queryKeys.club.meetingRoot(),
+  queryKeys.chat.clubRoot(clubId),
+  queryKeys.chat.unreadCounts(),
 ];
 
 const getLeaderTransferQueryKeyList = (clubId: number): QueryKey[] => [
@@ -66,8 +68,6 @@ const getLeaderTransferQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.announcements(clubId),
   queryKeys.vote.clubRoot(clubId),
   queryKeys.photo.clubRoot(clubId),
-  queryKeys.chat.clubRoot(clubId),
-  queryKeys.chat.unreadCounts(),
 ];
 
 const getClubMemberRemoveQueryKeyList = (clubId: number): QueryKey[] => [

@@ -9,6 +9,7 @@ import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
 import {
   useChat,
+  useChatUnreadCounts,
   useReenterChat,
   useRefetchOnChatRejected,
   useUpdateChatNotificationEnabled,
@@ -22,7 +23,9 @@ import { CLUB_ERROR_CODE, getErrorCode, isUnknownResultError } from '@/services/
 import { NotFoundView } from '../../../../_components/not-found-view';
 import { ClubFrame, ClubFrameMobileHeader } from '../../_components/club-frame';
 import { CLUB_FRAME_TEXT } from '../../constants';
+import { CHAT_TEXT } from '../constants';
 import type { ChatContentProps, ChatMessageListStat } from '../types';
+import { ChatEmpty } from './chat-empty';
 import { ChatLeaveAlert } from './chat-leave-alert';
 import { ChatReenterSection } from './chat-reenter-section';
 import { ChatMessageForm } from './chat-message-form';
@@ -56,9 +59,10 @@ export function ChatContent({ clubId }: ChatContentProps) {
     fetchStatus: chatFetchStatus,
     refetch: refetchChat,
   } = useChat(clubId, { enabled: club?.chatEnabled === true });
-  const refetchOnChatRejected = useRefetchOnChatRejected(clubId);
+  const chatUnreadCountList = useChatUnreadCounts();
+  const refetchOnChatRejected = useRefetchOnChatRejected(clubId, 'ALL_MEMBER');
   const { mutate: reenterChat, isPending: isReentering } = useReenterChat(clubId);
-  const { mutateAsync: updateNotificationEnabled } = useUpdateChatNotificationEnabled(clubId);
+  const { mutateAsync: updateNotificationEnabled } = useUpdateChatNotificationEnabled(clubId, 'ALL_MEMBER');
   const reenterRequest = useSingleRequest();
   const messageTextRef = useRef('');
   const isClubHomeRequestedRef = useRef(false);
@@ -98,7 +102,7 @@ export function ChatContent({ clubId }: ChatContentProps) {
 
   const handleRejected = (error: unknown): boolean => {
     const code = getErrorCode(error);
-    if (!isChatAccessEndCode(code)) return false;
+    if (!isChatAccessEndCode(code, 'ALL_MEMBER')) return false;
     endAccess(code);
     return true;
   };
@@ -174,7 +178,9 @@ export function ChatContent({ clubId }: ChatContentProps) {
     return (
       <ChatRoom
         clubId={clubId}
+        chatRoomType="ALL_MEMBER"
         chat={chat}
+        empty={<ChatEmpty title={CHAT_TEXT.EMPTY} description={CHAT_TEXT.EMPTY_GUIDE} />}
         messageTextRef={messageTextRef}
         isMessageTextFocusRequested={isMessageTextFocusRequested}
         onMessageListStatChange={(messageListStat) =>
@@ -194,7 +200,9 @@ export function ChatContent({ clubId }: ChatContentProps) {
           !isChatDisabled && (
             <ChatView
               club={clubOfFrame}
+              chatRoomType="ALL_MEMBER"
               chat={chat}
+              chatUnreadCountList={chatUnreadCountList}
               firstMessageListStat={firstMessageListStat}
               isInfoDialogOpen={isInfoDialogOpen}
               onInfoDialogOpenChange={setIsInfoDialogOpen}

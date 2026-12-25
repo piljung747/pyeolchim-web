@@ -5,12 +5,25 @@ import type {
   ChatMessageListResponse,
   ChatMessageResponse,
   ChatResponse,
+  ChatRoomType,
+  ChatUnreadCountResponse,
+  ManagerChatResponse,
 } from '@/services/chat';
 import type { ClubMemberRole, ClubResponse } from '@/services/club';
 
 export interface ChatContentProps {
   clubId: number;
 }
+
+export interface ChatRoomText {
+  INFO: string;
+  MEMBER_TITLE: (memberCount: number) => string;
+  NOTIFICATION_ENABLED: string;
+  GUIDE: string;
+}
+
+// 관리자 톡방에는 나가기가 없어 chatLeft 도 없다
+export type ChatRoomInfo = ManagerChatResponse & Partial<Pick<ChatResponse, 'chatLeft'>>;
 
 export type UnsentChatMessageStat = 'SENDING' | 'SEND_FAILED' | 'UNKNOWN_RESULT';
 
@@ -54,6 +67,7 @@ export type ChatStreamStat = 'CONNECTED' | 'RECONNECTING' | 'DISCONNECTED';
 
 export interface UseChatStreamParams {
   clubId: number;
+  chatRoomType: ChatRoomType;
   dispatch: (action: ChatMessageAction) => void;
   onChatChange: () => void;
   onAccessEnd: (code: string) => void;
@@ -63,7 +77,9 @@ export type UseChatMessagesParams = Omit<UseChatStreamParams, 'dispatch'>;
 
 export interface UseChatReadParams {
   clubId: number;
+  chatRoomType: ChatRoomType;
   lastMessageId: number | undefined;
+  onAccessEnd: (code: string) => void;
 }
 
 export interface UseChatScrollParams {
@@ -74,21 +90,26 @@ export interface UseChatScrollParams {
 
 export interface ChatViewProps {
   club: ClubResponse;
-  chat: ChatResponse | undefined;
+  chatRoomType: ChatRoomType;
+  chat: ChatRoomInfo | undefined;
+  chatUnreadCountList: readonly ChatUnreadCountResponse[];
   firstMessageListStat: ChatMessageListStat;
   isInfoDialogOpen: boolean;
   onInfoDialogOpenChange: (open: boolean) => void;
   onNotificationEnabledChange: (notificationEnabled: boolean) => void;
-  onLeaveClick: () => void;
+  onLeaveClick?: () => void;
   children: ReactNode;
 }
 
 export interface ChatRoomProps {
   clubId: number;
-  chat: ChatResponse;
+  chatRoomType: ChatRoomType;
+  chat: ChatRoomInfo;
+  banner?: ReactNode;
+  empty: ReactNode;
   messageTextRef: RefObject<string>;
   // 다시 들어온 직후라 불러온 뒤 입력칸에 초점을 둔다
-  isMessageTextFocusRequested: boolean;
+  isMessageTextFocusRequested?: boolean;
   onMessageListStatChange: (messageListStat: ChatMessageListStat) => void;
   onChatChange: () => void;
   onAccessEnd: (code: string) => void;
@@ -97,6 +118,7 @@ export interface ChatRoomProps {
 }
 
 export interface ChatMobileHeaderProps {
+  chatRoomType: ChatRoomType;
   clubId: number;
   clubName: string;
   onInfoClick: () => void;
@@ -104,7 +126,8 @@ export interface ChatMobileHeaderProps {
 
 export interface ChatEmptyProps {
   title: string;
-  description: string;
+  description?: string;
+  variant?: 'default' | 'managerChatAlone';
   children?: ReactNode;
 }
 
@@ -114,8 +137,10 @@ export interface ChatReenterSectionProps {
 }
 
 export interface ChatMessageListProps extends Omit<ChatMessageState, 'messageListStat' | 'undrawnMessageList' | 'readyCount'> {
+  chatRoomType: ChatRoomType;
   myAccountId: number;
   memberList: ChatMemberResponse[];
+  empty: ReactNode;
   deletingMessageIdList: readonly number[];
   onPreviousLoad: () => void;
   onDelete: (messageId: number) => void;
@@ -172,6 +197,7 @@ export interface ChatAvatarProps {
 }
 
 export interface ChatMemberSectionProps {
+  chatRoomType: ChatRoomType;
   myAccountId: number;
   memberList: ChatMemberResponse[];
   // 팝업은 제목 줄이 이 제목을 대신한다
@@ -180,17 +206,20 @@ export interface ChatMemberSectionProps {
 }
 
 export interface ChatSettingCardProps {
+  chatRoomType: ChatRoomType;
   notificationEnabled: boolean;
   onNotificationEnabledChange: (notificationEnabled: boolean) => void;
-  onLeaveClick: () => void;
+  // 관리자 톡방은 주지 않는다. [채팅방 나가기] 가 없다
+  onLeaveClick?: () => void;
   leaveButtonId?: string;
   className?: string;
 }
 
 export interface ChatInfoDialogProps {
-  chat: ChatResponse;
+  chatRoomType: ChatRoomType;
+  chat: ChatRoomInfo;
   onNotificationEnabledChange: (notificationEnabled: boolean) => void;
-  onLeaveClick: () => void;
+  onLeaveClick?: () => void;
   onClose: () => void;
 }
 

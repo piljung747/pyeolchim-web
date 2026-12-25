@@ -1,4 +1,5 @@
 import { ClockIcon } from '@/components/common/icons/clock-icon';
+import { cn } from '@/lib/utils';
 
 import { CLUB_CLOSED_BANNER_TEXT } from '../constants';
 import type { ClubClosedBannerProps } from '../types';
@@ -16,9 +17,9 @@ const toClubCloseDtText = (clubCloseDt: string): string => {
   return CLUB_CLOSED_BANNER_TEXT.DESCRIPTION(year, month, day);
 };
 
-export function ClubClosedBanner({ clubCloseDt }: ClubClosedBannerProps) {
+export function ClubClosedBanner({ clubCloseDt, className }: ClubClosedBannerProps) {
   return (
-    <div className={styles.root}>
+    <div className={cn(styles.root, className)}>
       <ClockIcon className={styles.icon} />
       <div className={styles.textGroup}>
         <p className={styles.title}>{CLUB_CLOSED_BANNER_TEXT.TITLE}</p>

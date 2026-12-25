@@ -3,7 +3,7 @@ import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 
-import { CHAT_SETTING_TEXT } from '../constants';
+import { CHAT_ROOM_TEXT, CHAT_SETTING_TEXT } from '../constants';
 import type { ChatSettingCardProps } from '../types';
 
 const styles = {
@@ -13,6 +13,7 @@ const styles = {
 } as const;
 
 export function ChatSettingCard({
+  chatRoomType,
   notificationEnabled,
   onNotificationEnabledChange,
   onLeaveClick,
@@ -25,20 +26,22 @@ export function ChatSettingCard({
     <div className={className}>
       <div className={styles.row}>
         <label htmlFor={switchId} className={styles.label}>
-          {CHAT_SETTING_TEXT.NOTIFICATION_ENABLED}
+          {CHAT_ROOM_TEXT[chatRoomType].NOTIFICATION_ENABLED}
         </label>
         <Switch id={switchId} checked={notificationEnabled} onCheckedChange={onNotificationEnabledChange} />
       </div>
-      <Button
-        id={leaveButtonId}
-        type="button"
-        variant="secondary"
-        size="lg"
-        className={styles.leave}
-        onClick={onLeaveClick}
-      >
-        {CHAT_SETTING_TEXT.LEAVE}
-      </Button>
+      {onLeaveClick && (
+        <Button
+          id={leaveButtonId}
+          type="button"
+          variant="secondary"
+          size="lg"
+          className={styles.leave}
+          onClick={onLeaveClick}
+        >
+          {CHAT_SETTING_TEXT.LEAVE}
+        </Button>
+      )}
     </div>
   );
 }

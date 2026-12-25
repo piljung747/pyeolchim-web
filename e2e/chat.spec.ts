@@ -52,6 +52,7 @@ import {
   signupClubTestAccountsByApi,
 } from './helpers/club-member';
 import { closeClubByApi, updateChatEnabledByApi } from './helpers/club-setting';
+import { expectSameDocument, markDocument } from './helpers/document';
 import { waitForHydration } from './helpers/hydration';
 import { test } from './helpers/invite';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured } from './helpers/mailpit';
@@ -125,17 +126,6 @@ function countRequests(page: Page, method: string, path: string): () => number {
     if (isChatRequest(request, method, path)) count += 1;
   });
   return () => count;
-}
-
-// 새로고침이나 전체 이동이 있었으면 이 표시가 사라진다
-async function markDocument(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    Object.assign(window, { e2eSameDocument: true });
-  });
-}
-
-async function expectSameDocument(page: Page): Promise<void> {
-  expect(await page.evaluate(() => 'e2eSameDocument' in window), '처음 연 문서 그대로다').toBe(true);
 }
 
 // 말풍선은 어느 조상에 불투명도를 주든 흐려 보이므로 글에서 줄까지 곱한다
@@ -791,7 +781,8 @@ test('보내지 못한 메시지를 다시 보낸다', async ({ page, openOtherP
     await chatButton(failed, CHAT_TEXT.RESEND).click();
     await expectSentOnce(messageText);
     const reqIdList = readReqIdList(messageText);
-    expect(reqIdList).toHaveLength(2);
+    // 토큰이 만료되면 갱신한 뒤 같은 요청을 한 번 더 보낸다
+    expect(reqIdList.length).toBeGreaterThanOrEqual(2);
     expect(new Set(reqIdList).size, '같은 요청 번호로 다시 보낸다').toBe(1);
   });
 
