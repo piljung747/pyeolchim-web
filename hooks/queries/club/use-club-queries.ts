@@ -170,8 +170,12 @@ export const regularScheduleNextDtsQueryOptions = (params: RegularScheduleNextDt
     queryFn: params ? () => getRegularScheduleNextDts(params) : skipToken,
   });
 
-export const useClub = (clubId: number, options: RefetchOptions = {}) =>
-  useQuery({ ...clubQueryOptions(clubId), refetchInterval: options.refetchInterval });
+export const useClub = (clubId: number, options: RefetchOptions & { refetchOnMount?: 'always' } = {}) =>
+  useQuery({
+    ...clubQueryOptions(clubId),
+    refetchInterval: options.refetchInterval,
+    refetchOnMount: options.refetchOnMount,
+  });
 
 export const useClubHome = (clubId: number, options: RefetchOptions = {}) =>
   useQuery({ ...clubHomeQueryOptions(clubId), refetchInterval: options.refetchInterval });
@@ -260,6 +264,9 @@ const useInvalidateAfterJoin = () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.vote.clubRoot(clubId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.photo.clubRoot(clubId) }),
+      // 다시 가입하면 채팅방 나감과 알림이 기본값으로 돌아간다
+      queryClient.invalidateQueries({ queryKey: queryKeys.chat.clubRoot(clubId) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCounts() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.myMeetings() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.inviteRoot() }),
       queryClient.invalidateQueries({ queryKey: queryKeys.club.publicInviteRoot() }),
@@ -293,6 +300,8 @@ const refetchOnInviteCodeClubClosed = (queryClient: QueryClient, clubId: number)
   void queryClient.invalidateQueries({ queryKey: queryKeys.club.announcements(clubId) });
   void queryClient.invalidateQueries({ queryKey: queryKeys.vote.clubRoot(clubId) });
   void queryClient.invalidateQueries({ queryKey: queryKeys.photo.clubRoot(clubId) });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.chat.clubRoot(clubId) });
+  void queryClient.invalidateQueries({ queryKey: queryKeys.chat.unreadCounts() });
 };
 
 export const useRegisterInviteCode = () => {

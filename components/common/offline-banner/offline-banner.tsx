@@ -1,7 +1,6 @@
 'use client';
 
-import { onlineManager } from '@tanstack/react-query';
-import { useSyncExternalStore } from 'react';
+import { useIsOnline } from '@/hooks/use-is-online';
 
 const OFFLINE_BANNER_TEXT = {
   MESSAGE: '인터넷 연결이 끊겼어요. 연결되면 다시 불러올게요',
@@ -11,14 +10,13 @@ const styles = {
   root: 'flex h-10 items-center justify-center bg-status-warning-subtle text-label-14-medium text-text-primary',
 };
 
-// 재조회(refetchOnReconnect)와 같은 온라인 판정을 써야 띠가 사라지는 때와 다시 불러오는 때가 어긋나지 않는다
-const subscribe = (onChange: () => void) => onlineManager.subscribe(onChange);
-const getIsOnline = () => onlineManager.isOnline();
-const getServerIsOnline = () => true;
-
 export function OfflineBanner() {
-  const isOnline = useSyncExternalStore(subscribe, getIsOnline, getServerIsOnline);
-  if (isOnline) return null;
+  const isOnline = useIsOnline();
+  return isOnline ? null : <DisconnectedBanner />;
+}
+
+// 브라우저는 연결돼 있는데 서버와의 연결만 끊긴 화면이 같은 띠를 자기 자리에 그린다
+export function DisconnectedBanner() {
   return (
     <div role="status" className={styles.root}>
       {OFFLINE_BANNER_TEXT.MESSAGE}

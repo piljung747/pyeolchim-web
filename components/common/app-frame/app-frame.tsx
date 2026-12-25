@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import {
+  CHAT_ROUTE_PATTERN,
   MEETING_NOTE_ROUTE_PATTERN,
   MEETING_ROUTE_PATTERN,
   RECORD_SCREEN_ROUTE_PATTERN,
@@ -20,6 +21,7 @@ const MOBILE_HEADER_ROUTE_PATTERN_LIST: readonly RegExp[] = [
   MEETING_ROUTE_PATTERN,
   MEETING_NOTE_ROUTE_PATTERN,
   RECORD_SCREEN_ROUTE_PATTERN,
+  CHAT_ROUTE_PATTERN,
 ];
 
 const styles = {

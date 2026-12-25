@@ -7,6 +7,7 @@ import { SectionSkeleton } from '@/components/common/section-skeleton/section-sk
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ROUTES } from '@/constants/routes';
+import { findChatUnreadCount } from '@/services/chat';
 import { EMPTY_BOOK_IMAGE_SRC } from '@/services/club';
 
 import { MY_CLUBS_TEXT } from '../constants';
@@ -41,12 +42,15 @@ const styles = {
   codeGuideText: 'text-label-16-regular text-text-secondary',
 };
 
-function MyClubCardList({ myClubList }: Pick<MyClubsViewProps, 'myClubList'>) {
+function MyClubCardList({
+  myClubList,
+  chatUnreadCountList,
+}: Pick<MyClubsViewProps, 'myClubList' | 'chatUnreadCountList'>) {
   return (
     <ul className={styles.cardList}>
       {myClubList.map((myClub) => (
         <li key={myClub.clubId}>
-          <ClubCard myClub={myClub} />
+          <ClubCard myClub={myClub} chatUnreadCount={findChatUnreadCount(chatUnreadCountList, myClub.clubId)} />
         </li>
       ))}
     </ul>
@@ -86,6 +90,7 @@ function MyClubsEmpty({
 
 export function MyClubsView({
   myClubList,
+  chatUnreadCountList,
   myJoinRequestList,
   isMyJoinRequestsLoading,
   participation,
@@ -144,7 +149,7 @@ export function MyClubsView({
           </div>
           <TabsContent value="participating">
             {participatingClubList.length > 0 ? (
-              <MyClubCardList myClubList={participatingClubList} />
+              <MyClubCardList myClubList={participatingClubList} chatUnreadCountList={chatUnreadCountList} />
             ) : (
               <MyClubsEmpty
                 title={MY_CLUBS_TEXT.EMPTY_PARTICIPATING}
@@ -176,7 +181,7 @@ export function MyClubsView({
           </TabsContent>
           <TabsContent value="ended">
             {closedClubList.length > 0 ? (
-              <MyClubCardList myClubList={closedClubList} />
+              <MyClubCardList myClubList={closedClubList} chatUnreadCountList={chatUnreadCountList} />
             ) : (
               <MyClubsEmpty title={MY_CLUBS_TEXT.EMPTY_ENDED} />
             )}
