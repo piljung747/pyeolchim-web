@@ -14,7 +14,6 @@ import { useChatUnreadCounts } from '@/hooks/queries/chat/use-chat-queries';
 import { useClub } from '@/hooks/queries/club/use-club-queries';
 import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
-import { findChatUnreadCount } from '@/services/chat';
 import { HOME_REFETCH_INTERVAL_MS, isClubManager, isClubNotFoundError } from '@/services/club';
 
 import { NotFoundView } from '../../../_components/not-found-view';
@@ -148,7 +147,7 @@ export function ClubFrame({
     <ClubHeader
       club={club.data}
       selectedTab={selectedTab}
-      chatUnreadCount={findChatUnreadCount(chatUnreadCountList, clubId)}
+      chatUnreadCountList={chatUnreadCountList}
       onInviteClick={isInviteVisible ? openInviteShareDialog : undefined}
     />
   );

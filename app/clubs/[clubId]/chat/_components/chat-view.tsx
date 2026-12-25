@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 import { ClubFrameMobileHeader } from '../../_components/club-frame';
 import { ClubTabs } from '../../_components/club-tabs';
-import { CHAT_ID, CHAT_TEXT } from '../constants';
+import { CHAT_ID, CHAT_ROOM_TEXT } from '../constants';
 import type { ChatViewProps } from '../types';
 import { ChatInfoDialog } from './chat-info-dialog';
 import { ChatMemberSection } from './chat-member-section';
@@ -25,7 +25,9 @@ const styles = {
 
 export function ChatView({
   club,
+  chatRoomType,
   chat,
+  chatUnreadCountList,
   firstMessageListStat,
   isInfoDialogOpen,
   onInfoDialogOpenChange,
@@ -40,6 +42,7 @@ export function ChatView({
     <div className={cn(styles.root, !isOnline && styles.rootOffline)}>
       {chat && firstMessageListStat === 'RECEIVED' ? (
         <ChatMobileHeader
+          chatRoomType={chatRoomType}
           clubId={club.clubId}
           clubName={club.clubName}
           onInfoClick={() => onInfoDialogOpenChange(true)}
@@ -48,15 +51,25 @@ export function ChatView({
         <ClubFrameMobileHeader clubId={club.clubId} />
       )}
       <div className={styles.mobileTabs}>
-        <ClubTabs club={club} selectedTab="chat" chatUnreadCount={0} />
+        <ClubTabs
+          club={club}
+          selectedTab={chatRoomType === 'MANAGER' ? 'manager-chat' : 'chat'}
+          chatUnreadCountList={chatUnreadCountList}
+        />
       </div>
       <div className={styles.columns}>
         <div className={styles.box}>{children}</div>
         {chat && firstMessageListStat !== 'PENDING' && (
           <aside className={styles.aside}>
-            <ChatMemberSection myAccountId={chat.myAccountId} memberList={chat.memberList} className={styles.card} />
+            <ChatMemberSection
+              chatRoomType={chatRoomType}
+              myAccountId={chat.myAccountId}
+              memberList={chat.memberList}
+              className={styles.card}
+            />
             {!chat.chatLeft && (
               <ChatSettingCard
+                chatRoomType={chatRoomType}
                 notificationEnabled={chat.notificationEnabled}
                 onNotificationEnabledChange={onNotificationEnabledChange}
                 onLeaveClick={onLeaveClick}
@@ -64,12 +77,13 @@ export function ChatView({
                 className={styles.card}
               />
             )}
-            <p className={styles.guide}>{CHAT_TEXT.GUIDE}</p>
+            <p className={styles.guide}>{CHAT_ROOM_TEXT[chatRoomType].GUIDE}</p>
           </aside>
         )}
       </div>
       {chat && isInfoDialogOpen && (
         <ChatInfoDialog
+          chatRoomType={chatRoomType}
           chat={chat}
           onNotificationEnabledChange={onNotificationEnabledChange}
           onLeaveClick={onLeaveClick}

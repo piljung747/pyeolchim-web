@@ -43,7 +43,7 @@ const getInfoList = ({ regularSchedule, memberCount, maxMemberCount, leaderNickn
     leaderNickname && CLUB_HOME_TEXT.LEADER(leaderNickname),
   ].filter((info) => info !== null);
 
-export function ClubHeader({ club, selectedTab, chatUnreadCount, onInviteClick }: ClubHeaderProps) {
+export function ClubHeader({ club, selectedTab, chatUnreadCountList, onInviteClick }: ClubHeaderProps) {
   const representative = toClubImageProps(club.representativeImage, 'representativeImage');
   const infoList = getInfoList(club);
   const isMenuVisible = club.myMemberRole !== 'LEADER';
@@ -110,7 +110,7 @@ export function ClubHeader({ club, selectedTab, chatUnreadCount, onInviteClick }
           </div>
         )}
       </div>
-      <ClubTabs club={club} selectedTab={selectedTab} chatUnreadCount={chatUnreadCount} />
+      <ClubTabs club={club} selectedTab={selectedTab} chatUnreadCountList={chatUnreadCountList} />
     </div>
   );
 }

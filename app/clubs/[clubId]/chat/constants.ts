@@ -1,3 +1,7 @@
+import type { ChatRoomType } from '@/services/chat';
+
+import type { ChatRoomText } from './types';
+
 export const CHAT_ID = {
   MESSAGE_LIST: 'chat-message-list',
   MESSAGE_TEXT: 'chat-message-text',
@@ -8,7 +12,6 @@ export const CHAT_ID = {
 } as const;
 
 export const CHAT_TEXT = {
-  INFO: '채팅 정보',
   INFO_CLOSE: '닫기',
   TODAY: '오늘',
   DELETED_MESSAGE: '삭제된 메시지예요',
@@ -18,8 +21,22 @@ export const CHAT_TEXT = {
   LEFT_GUIDE: '모임은 그대로예요. 다시 들어가면 가입한 뒤의 대화를 볼 수 있어요',
   REENTER: '다시 들어가기',
   CLUB_CLOSED: '끝난 모임이라 읽기만 할 수 있어요',
-  GUIDE: '이 모임 모임원만 볼 수 있어요. 들어온 뒤의 대화부터 보여요',
 } as const;
+
+export const CHAT_ROOM_TEXT: Readonly<Record<ChatRoomType, ChatRoomText>> = {
+  ALL_MEMBER: {
+    INFO: '채팅 정보',
+    MEMBER_TITLE: (memberCount) => `채팅 모임원 ${memberCount}명`,
+    NOTIFICATION_ENABLED: '이 모임 채팅 알림',
+    GUIDE: '이 모임 모임원만 볼 수 있어요. 들어온 뒤의 대화부터 보여요',
+  },
+  MANAGER: {
+    INFO: '함께 보는 사람',
+    MEMBER_TITLE: (memberCount) => `함께 보는 사람 ${memberCount}명`,
+    NOTIFICATION_ENABLED: '이 방 알림',
+    GUIDE: '부모임장을 해제하면 이 방을 볼 수 없어요. 지정된 뒤의 대화부터 보여요',
+  },
+};
 
 export const CHAT_MESSAGE_LIST_TEXT = {
   LABEL: '대화',
@@ -51,13 +68,11 @@ export const CHAT_MESSAGE_FORM_TEXT = {
 } as const;
 
 export const CHAT_MEMBER_TEXT = {
-  TITLE: (memberCount: number) => `채팅 모임원 ${memberCount}명`,
   ME: ' (나)',
   MORE: (hiddenMemberCount: number) => `모임원 ${hiddenMemberCount}명 더 보기`,
 } as const;
 
 export const CHAT_SETTING_TEXT = {
-  NOTIFICATION_ENABLED: '이 모임 채팅 알림',
   LEAVE: '채팅방 나가기',
 } as const;
 

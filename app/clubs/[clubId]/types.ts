@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { MyRsvpMutationOptions } from '@/hooks/queries/club/use-meeting-queries';
+import type { ChatUnreadCountResponse } from '@/services/chat';
 import type {
   ClubHomeMemberResponse,
   ClubHomeResponse,
@@ -20,6 +21,7 @@ export type ClubTab =
   | 'photos'
   | 'bookshelf'
   | 'chat'
+  | 'manager-chat'
   | 'members'
   | 'announcements'
   | 'settings';
@@ -31,12 +33,19 @@ export interface ClubHomeContentProps {
 export interface ClubHomeViewProps {
   club: ClubResponse;
   clubHome: ClubHomeResponse;
+  chatUnreadCountList: readonly ChatUnreadCountResponse[];
   myRsvpMutationOptions: MyRsvpMutationOptions;
 }
 
 export interface ClubHomeNextMeetingCardProps {
   nextMeeting: MyMeetingResponse;
   myRsvpMutationOptions: MyRsvpMutationOptions;
+}
+
+export interface ManagerChatUnreadLinkProps {
+  clubId: number;
+  unreadCount: number;
+  className?: string;
 }
 
 export interface OpenVoteSectionProps {
@@ -89,6 +98,7 @@ export interface RecentRecordRowProps {
 
 export interface ClubClosedBannerProps {
   clubCloseDt: string | null;
+  className?: string;
 }
 
 export interface ClubCoverImageProps {
@@ -99,7 +109,7 @@ export interface ClubCoverImageProps {
 export interface ClubHeaderProps {
   club: ClubResponse;
   selectedTab: ClubTab;
-  chatUnreadCount: number;
+  chatUnreadCountList: readonly ChatUnreadCountResponse[];
   onInviteClick?: () => void;
 }
 
@@ -110,7 +120,7 @@ export interface ClubHeaderMenuProps {
 export interface ClubTabsProps {
   club: ClubResponse;
   selectedTab: ClubTab;
-  chatUnreadCount: number;
+  chatUnreadCountList: readonly ChatUnreadCountResponse[];
 }
 
 export interface ClubAlertFrameProps {

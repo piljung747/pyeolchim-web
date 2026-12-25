@@ -5,7 +5,7 @@
 
 ## Active focus
 
-- 슬라이스 0023 회차 노트(브랜치 `feat/0023`, 페어 백엔드 스펙 `0023-meeting-note`)의 구현과 실서버 e2e 를 마쳤다(2026-12-25). `/contract-check` 는 `record` 도메인의 표본을 얻지 못해 보조 대조 스크립트로 확인했다. 최종 육안 판정(A19)이 남았다.
+- 슬라이스 0025 관리자 톡방(브랜치 `feat/0025`, 페어 백엔드 스펙 `0025-manager-talk-room`)을 진행 중이다(2026-12-25). 화면 구현과 컨벤션 감사를 했고, 실서버 e2e, `/contract-check`(A25), 최종 육안 판정(A26)이 남았다.
 
 ## Constraints
 
@@ -55,6 +55,7 @@
 - e2e 가 앱 안 이동을 위해 Next 내부 전역 `window.next.router` 를 직접 부르는 것을 허용하는지 규칙이 없다 (스펙 0016 규약 감사 R2). → 하네스 이관.
 - 다른 탭에서 로그인하거나 로그아웃해도 이 탭의 찾기 · 모임 소개 · 초대 화면은 바로 따라가지 않는다. 탭 사이에 알리는 수단을 둘지는 요청자가 그 결과를 문제로 볼 때 정한다 (스펙 0016, ADR 0152 확정하지 않은 것).
 - 실서버로 만들 수 없는 정상 값을 e2e 가 응답에서 바꿔도 되는지 `frontend.md` 가 정하지 않았다. `e2e/announcement.spec.ts` 와 `e2e/bookshelf.spec.ts` 는 지난해 일시만 바꾼다 (스펙 0020 규약 감사). → 하네스 이관.
+- 형제 라우트의 화면 조각을 함께 쓸 때의 자리가 문서마다 다르다. `frontend.md` L346~347 과 ADR 0001 `## 결과`(L54)는 `components/common/`(또는 `packages/ui`)로 올리라고 하고, `frontend.md` L49 와 ADR 0001 `## 결정`(L30)은 `features/` 를 라우트에 매이지 않는 횡단 기능의 자리로 정한다. 실제 선례는 한 라우트의 `_components/` 에 두고 다른 라우트가 가져다 쓰는 것이다. `votes` 가 `meetings/_components/meeting-form` 을, `records/new` 가 `records/_components` 를, 스펙 0025 의 `manager-chat` 이 `chat/_components` 를 쓴다 (스펙 0025 규약 감사 규칙 부재). → 하네스 이관.
 
 ## Do not touch
 

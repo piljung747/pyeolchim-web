@@ -12,6 +12,7 @@ import {
   transferLeaderByApi,
   updateClubMemberRoleByApi,
 } from './helpers/club-member';
+import { expectSameDocument, markDocument } from './helpers/document';
 import { waitForHydration } from './helpers/hydration';
 import {
   closeInviteShareDialog,
@@ -111,6 +112,7 @@ const TEXT = {
   VOTES_TAB: '투표',
   PHOTOS_TAB: '사진첩',
   BOOKSHELF_TAB: '책장',
+  MANAGER_CHAT_TAB: '관리자 톡방',
   MEMBERS_TAB: '모임원',
   ANNOUNCEMENTS_TAB: '공지',
   SETTING_TAB: '설정',
@@ -316,16 +318,6 @@ async function openClubMembers(page: Page, clubId: number, { isManager }: { isMa
   }
   await waitForHydration(page);
   await expect(memberTable(page)).toBeVisible();
-}
-
-async function markDocument(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    Object.assign(window, { e2eSameDocument: true });
-  });
-}
-
-async function expectSameDocument(page: Page): Promise<void> {
-  expect(await page.evaluate(() => 'e2eSameDocument' in window), '처음 연 문서 그대로다').toBe(true);
 }
 
 // 초대 페이지에는 헤더도 다른 화면으로 가는 링크도 없다. 문서를 새로 열지 않고 드나들려고 앱의 라우터를 직접 부른다
@@ -906,6 +898,17 @@ test('역할 알림을 누르면 정한 화면으로 간다', async ({ page, ope
     TEXT.MEMBERS_TAB,
     TEXT.ANNOUNCEMENTS_TAB,
   ];
+  const managerTabList = [
+    TEXT.CLUB_HOME_TAB,
+    TEXT.MEETINGS_TAB,
+    TEXT.VOTES_TAB,
+    TEXT.PHOTOS_TAB,
+    TEXT.BOOKSHELF_TAB,
+    TEXT.MANAGER_CHAT_TAB,
+    TEXT.MEMBERS_TAB,
+    TEXT.ANNOUNCEMENTS_TAB,
+    TEXT.SETTING_TAB,
+  ];
   const openClubHomeAsMember = async () => {
     await openClubHome(page, clubId, API_CLUB_NAME);
     await expect(tabs, '바뀌기 전의 역할로 그렸다').toHaveText(memberTabList);
@@ -927,7 +930,7 @@ test('역할 알림을 누르면 정한 화면으로 간다', async ({ page, ope
   await openNotificationThroughBell(TEXT.SUB_LEADER_ASSIGNED_NOTIFICATION(API_CLUB_NAME));
   await expect(page).toHaveURL((url) => url.pathname === `/clubs/${clubId}`);
   await expect(page.getByRole('heading', { name: API_CLUB_NAME, level: 1 })).toBeVisible();
-  await expect(tabs, '새 역할로 그린다').toHaveText([...memberTabList, TEXT.SETTING_TAB]);
+  await expect(tabs, '새 역할로 그린다').toHaveText(managerTabList);
   await expectSameDocument(page);
 
   await updateClubMemberRoleByApi(apiPage, leader, clubId, HANEUL, 'MEMBER');

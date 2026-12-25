@@ -9,10 +9,11 @@ import { chatMessageReducer, INITIAL_CHAT_MESSAGE_STATE } from './chat-message-s
 import { useChatStream } from './use-chat-stream';
 
 // 메시지는 이 훅의 메모리에만 둔다. 쿼리 캐시와 브라우저 저장소에는 두지 않는다
-export const useChatMessages = ({ clubId, onChatChange, onAccessEnd }: UseChatMessagesParams) => {
+export const useChatMessages = ({ clubId, chatRoomType, onChatChange, onAccessEnd }: UseChatMessagesParams) => {
   const [state, dispatch] = useReducer(chatMessageReducer, INITIAL_CHAT_MESSAGE_STATE);
   const { chatStreamStat, reopenStream, retryMessageList } = useChatStream({
     clubId,
+    chatRoomType,
     dispatch,
     onChatChange,
     onAccessEnd,
@@ -35,7 +36,7 @@ export const useChatMessages = ({ clubId, onChatChange, onAccessEnd }: UseChatMe
     if (registeringReqIdSetRef.current.has(messageRegisterReqId)) return;
     registeringReqIdSetRef.current.add(messageRegisterReqId);
     try {
-      const chatMessage = await registerChatMessage(clubId, { messageRegisterReqId, messageText });
+      const chatMessage = await registerChatMessage(clubId, chatRoomType, { messageRegisterReqId, messageText });
       dispatch({ type: 'MESSAGE_RECEIVED', chatMessage });
     } catch (error) {
       if (!isMountedRef.current) return;
@@ -85,7 +86,7 @@ export const useChatMessages = ({ clubId, onChatChange, onAccessEnd }: UseChatMe
     isPreviousRequestedRef.current = true;
     dispatch({ type: 'PREVIOUS_MESSAGE_LIST_REQUESTED' });
     try {
-      const response = await getChatMessages(clubId, { firstMessageId });
+      const response = await getChatMessages(clubId, chatRoomType, { firstMessageId });
       dispatch({ type: 'PREVIOUS_MESSAGE_LIST_RECEIVED', firstMessageId, response });
     } catch (error) {
       if (!isMountedRef.current || isUnauthorizedError(error)) return;

@@ -3,7 +3,7 @@ import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
-import { findChatUnreadCount } from '@/services/chat';
+import { findUnreadCountList } from '@/services/chat';
 
 import { HOME_TEXT } from '../constants';
 import type { MyClubSectionProps } from '../types';
@@ -30,7 +30,7 @@ export function MyClubSection({ myClubList, chatUnreadCountList }: MyClubSection
       <ul className={styles.list}>
         {myClubList.slice(0, VISIBLE_CLUB_COUNT).map((myClub) => (
           <li key={myClub.clubId}>
-            <HomeClubCard myClub={myClub} chatUnreadCount={findChatUnreadCount(chatUnreadCountList, myClub.clubId)} />
+            <HomeClubCard myClub={myClub} unreadCountList={findUnreadCountList(chatUnreadCountList, myClub.clubId)} />
           </li>
         ))}
       </ul>

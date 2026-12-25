@@ -72,7 +72,11 @@ export function AppHeader() {
   // 안 읽은 수를 받지 못했으면 지난 값의 점도 숨긴다
   const unreadCount = notificationUnreadCount.isError ? 0 : (notificationUnreadCount.data?.unreadCount ?? 0);
   useRefetchChatUnreadCounts({ enabled: nickname !== undefined });
-  const chatUnreadCountList = useChatUnreadCounts();
+  const chatRoomUnreadCountList = useChatUnreadCounts().flatMap((chatUnreadCount) => [
+    chatUnreadCount.unreadCount,
+    chatUnreadCount.managerChatUnreadCount ?? 0,
+  ]);
+  const hasUnreadChat = chatRoomUnreadCountList.some((chatRoomUnreadCount) => chatRoomUnreadCount > 0);
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
   const isHomeMenuActive = pathname === ROUTES.HOME;
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
@@ -129,16 +133,14 @@ export function AppHeader() {
                     prefetch={false}
                     aria-current={isClubMenuActive ? 'page' : undefined}
                     aria-label={
-                      chatUnreadCountList.length > 0
-                        ? APP_HEADER_TEXT.CLUB_WITH_CHAT_UNREAD_COUNT(
-                            toChatUnreadCountText(chatUnreadCountList.map(({ unreadCount }) => unreadCount))
-                          )
+                      hasUnreadChat
+                        ? APP_HEADER_TEXT.CLUB_WITH_CHAT_UNREAD_COUNT(toChatUnreadCountText(chatRoomUnreadCountList))
                         : undefined
                     }
                     className={cn(styles.menuItem, isClubMenuActive && styles.activeMenuItem)}
                   >
                     {APP_HEADER_TEXT.CLUB}
-                    {chatUnreadCountList.length > 0 && <span aria-hidden="true" className={styles.chatUnreadDot} />}
+                    {hasUnreadChat && <span aria-hidden="true" className={styles.chatUnreadDot} />}
                   </Link>
                   <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.MY_RECORD}</DisabledLink>
                 </>

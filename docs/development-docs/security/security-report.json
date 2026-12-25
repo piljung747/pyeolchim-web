@@ -1,11 +1,10 @@
 {
   "version": 1,
   "tool": "security-check",
-  "generated_at": "2026-12-25T14:13:36+09:00",
-  "revision": "2041199",
+  "generated_at": "2026-12-25T19:06:03+09:00",
+  "revision": "b58dcc6",
   "modes": [
-    "changed",
-    "dependency"
+    "changed"
   ],
   "base": "",
   "verdict": "PASS",
@@ -30,28 +29,20 @@
       "target": ".",
       "tool": "semgrep",
       "status": "ok",
-      "detail": "70파일 · 규칙 nextjs · 해석 못 한 파일 1 (부분 검사)"
+      "detail": "48파일 · 규칙 nextjs · 해석 못 한 파일 1 (부분 검사)"
     },
     {
       "stack": "nextjs",
       "target": ".",
       "tool": "gitleaks",
       "status": "ok",
-      "detail": "74파일 범위 · --redact"
-    },
-    {
-      "stack": "nextjs",
-      "target": ".",
-      "tool": "trivy",
-      "status": "ok",
-      "detail": "fs · 취약점 0건"
+      "detail": "56파일 범위 · --redact"
     }
   ],
   "errors": [],
   "tools": {
     "semgrep": "1.187.0",
-    "gitleaks": "8.30.1",
-    "trivy": "Version: 0.76.2"
+    "gitleaks": "8.30.1"
   },
   "triage_file": "docs/development-docs/security/triage.json",
   "counts": {
@@ -84,5 +75,10 @@
       "cb2bdd0b39b497f4"
     ]
   },
-  "changes": null
+  "changes": {
+    "previous_at": "2026-12-25T18:40:15+09:00",
+    "new": [],
+    "resolved": [],
+    "status_changed": []
+  }
 }

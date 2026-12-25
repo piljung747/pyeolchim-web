@@ -74,6 +74,10 @@ export const NEXT_MEETING_EMPTY_TEXT = {
   BOOK_CHOOSE: '책 정하기',
 } as const;
 
+export const MANAGER_CHAT_UNREAD_LINK_TEXT = {
+  UNREAD_COUNT: (unreadCountText: string) => `관리자 톡방 새 메시지 ${unreadCountText}`,
+} as const;
+
 export const CLUB_CLOSED_BANNER_TEXT = {
   TITLE: '끝난 모임이에요',
   DESCRIPTION: (year: number, month: number, day: number) =>
@@ -87,6 +91,7 @@ export const CLUB_TAB_TEXT: Readonly<Record<ClubTab, string>> = {
   photos: '사진첩',
   bookshelf: '책장',
   chat: '채팅',
+  'manager-chat': '관리자 톡방',
   members: '모임원',
   announcements: '공지',
   settings: '설정',
