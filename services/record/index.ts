@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { CLUB_ERROR_CODE, getErrorCode } from '@/services/club';
-import { httpClient, type ApiResponse } from '@/shared/api';
+import { httpClient, type ApiResponse, type PaginatedData } from '@/shared/api';
 
 import {
   RECORD_API,
@@ -11,8 +11,15 @@ import {
   type RecordFieldErrorMessages,
 } from './constants';
 import type {
+  BookRecordResponse,
+  LeftClubRecordResponse,
   MeetingNoteResponse,
   MeetingNoteSummaryUpdateRequest,
+  MyRecordItemResponse,
+  MyRecordSearchRequest,
+  MyRecordSummaryResponse,
+  ReadingStatisticsResponse,
+  ReadingStatisticsSearchRequest,
   RecordAnswerRegisterResponse,
   RecordAnswerRequest,
   RecordCommentListResponse,
@@ -121,6 +128,39 @@ export const updateMeetingNoteSummary = async (
   body: MeetingNoteSummaryUpdateRequest
 ): Promise<void> => {
   await httpClient.put<ApiResponse<null>>(RECORD_API.MEETING_NOTE_SUMMARY(clubId, meetingId), body);
+};
+
+export const getMyRecords = async (
+  params: MyRecordSearchRequest = {}
+): Promise<PaginatedData<MyRecordItemResponse>> => {
+  const response = await httpClient.get<ApiResponse<PaginatedData<MyRecordItemResponse>>>(RECORD_API.MY_RECORDS, {
+    params: { ...params },
+  });
+  return response.data;
+};
+
+export const getMyRecordSummary = async (): Promise<MyRecordSummaryResponse> => {
+  const response = await httpClient.get<ApiResponse<MyRecordSummaryResponse>>(RECORD_API.MY_RECORD_SUMMARY);
+  return response.data;
+};
+
+export const getReadingStatistics = async (
+  params: ReadingStatisticsSearchRequest
+): Promise<ReadingStatisticsResponse> => {
+  const response = await httpClient.get<ApiResponse<ReadingStatisticsResponse>>(RECORD_API.READING_STATISTICS, {
+    params: { ...params },
+  });
+  return response.data;
+};
+
+export const getBookRecord = async (meetingId: number): Promise<BookRecordResponse> => {
+  const response = await httpClient.get<ApiResponse<BookRecordResponse>>(RECORD_API.BOOK_RECORD(meetingId));
+  return response.data;
+};
+
+export const getLeftClubRecord = async (recordId: number): Promise<LeftClubRecordResponse> => {
+  const response = await httpClient.get<ApiResponse<LeftClubRecordResponse>>(RECORD_API.LEFT_CLUB_RECORD(recordId));
+  return response.data;
 };
 
 export const isRecordType = (value: unknown): value is RecordType =>

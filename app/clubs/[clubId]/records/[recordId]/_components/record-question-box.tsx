@@ -236,16 +236,21 @@ export function RecordQuestionBox({ clubId, recordId, question, isWritable, refe
           <RecordAnswerCard
             key={answer.answerId}
             answer={answer}
-            menuLabel={RECORD_QUESTION_SECTION_TEXT.ANSWER_MENU(questionNo)}
-            isWritable={isWritable}
             cardRef={index === collapsedAnswerList.length ? firstExpandedCardRef : undefined}
-            updateButtonRef={updateButtonRef}
-            menuButtonRef={menuButtonRef}
-            onUpdate={() => setUpdating({ answerId: answer.answerId, answerText: answer.answerText })}
-            onDelete={(pressedButton) => {
-              deleteButtonRef.current = pressedButton;
-              setDeletingAnswerId(answer.answerId);
-            }}
+            actionProps={
+              isWritable
+                ? {
+                    menuLabel: RECORD_QUESTION_SECTION_TEXT.ANSWER_MENU(questionNo),
+                    updateButtonRef,
+                    menuButtonRef,
+                    onUpdate: () => setUpdating({ answerId: answer.answerId, answerText: answer.answerText }),
+                    onDelete: (pressedButton) => {
+                      deleteButtonRef.current = pressedButton;
+                      setDeletingAnswerId(answer.answerId);
+                    },
+                  }
+                : undefined
+            }
           />
         )
       )}

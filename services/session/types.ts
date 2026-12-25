@@ -3,4 +3,5 @@ export interface SessionResponse {
   userId: string;
   roles: string[];
   nickname: string;
+  signupYear: number;
 }

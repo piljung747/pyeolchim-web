@@ -141,6 +141,9 @@
   --text-body-15-regular: 15px;
   --text-body-15-regular--line-height: 23px;
   --text-body-15-regular--font-weight: 400;
+  --text-body-15-medium: 15px;
+  --text-body-15-medium--line-height: 23px;
+  --text-body-15-medium--font-weight: 500;
   --text-body-15-semibold: 15px;
   --text-body-15-semibold--line-height: 23px;
   --text-body-15-semibold--font-weight: 600;

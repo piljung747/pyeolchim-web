@@ -9,10 +9,16 @@ const styles = {
   questionList: 'flex flex-col gap-6 max-md:mt-3.5 max-md:gap-4 md:mt-2',
 } as const;
 
-export function RecordQuestionSection({ questionCount, children }: RecordQuestionSectionProps) {
+export function RecordQuestionSection({
+  questionCount,
+  isClubMemberOnlyTextVisible = true,
+  children,
+}: RecordQuestionSectionProps) {
   return (
     <SectionFrame title={RECORD_QUESTION_SECTION_TEXT.TITLE(questionCount)} className={styles.root}>
-      <p className={styles.clubMemberOnly}>{RECORD_QUESTION_SECTION_TEXT.CLUB_MEMBER_ONLY}</p>
+      {isClubMemberOnlyTextVisible && (
+        <p className={styles.clubMemberOnly}>{RECORD_QUESTION_SECTION_TEXT.CLUB_MEMBER_ONLY}</p>
+      )}
       <div className={styles.questionList}>{children}</div>
     </SectionFrame>
   );

@@ -26,16 +26,7 @@ const styles = {
   answerText: 'text-body-15-regular wrap-anywhere whitespace-pre-wrap text-text-primary max-md:text-body-14-regular',
 } as const;
 
-export function RecordAnswerCard({
-  answer,
-  menuLabel,
-  isWritable,
-  cardRef,
-  updateButtonRef,
-  menuButtonRef,
-  onUpdate,
-  onDelete,
-}: RecordAnswerCardProps) {
+export function RecordAnswerCard({ answer, cardRef, actionProps }: RecordAnswerCardProps) {
   const nickname = toMemberNickname(answer.nickname);
   return (
     <article ref={cardRef} tabIndex={cardRef ? -1 : undefined} className={cn(styles.root, answer.myself ? styles.mine : styles.others)}>
@@ -44,22 +35,31 @@ export function RecordAnswerCard({
         <p className={styles.nickname}>{nickname}</p>
         {answer.myself && <Badge className={styles.myAnswer}>{RECORD_QUESTION_SECTION_TEXT.MY_ANSWER}</Badge>}
         <p className={styles.answerDt}>{toDtText(answer.answerDtm)}</p>
-        {answer.myself && isWritable && (
+        {answer.myself && actionProps && (
           <>
             <div className={styles.actions}>
-              <button ref={updateButtonRef} type="button" className={styles.action} onClick={onUpdate}>
+              <button
+                ref={actionProps.updateButtonRef}
+                type="button"
+                className={styles.action}
+                onClick={actionProps.onUpdate}
+              >
                 {RECORD_TEXT.UPDATE}
               </button>
-              <button type="button" className={styles.action} onClick={(event) => onDelete(event.currentTarget)}>
+              <button
+                type="button"
+                className={styles.action}
+                onClick={(event) => actionProps.onDelete(event.currentTarget)}
+              >
                 {RECORD_TEXT.DELETE}
               </button>
             </div>
             <RecordMenu
-              label={menuLabel}
+              label={actionProps.menuLabel}
               className={styles.menu}
-              menuButtonRef={menuButtonRef}
-              onUpdate={onUpdate}
-              onDelete={onDelete}
+              menuButtonRef={actionProps.menuButtonRef}
+              onUpdate={actionProps.onUpdate}
+              onDelete={actionProps.onDelete}
             />
           </>
         )}

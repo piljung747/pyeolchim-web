@@ -25,10 +25,15 @@ export const SOCIAL_LOGIN_STORAGE_KEY = {
 export const GUEST_ROUTES: readonly string[] = [ROUTES.LOGIN, ROUTES.SIGNUP, ROUTES.PASSWORD_RESET];
 
 // 초대 페이지는 비로그인도 열어야 하므로 /invite/ 앞부분이 아니라 코드로 온 초대 하나만 정확히 막는다
-export const PROTECTED_ROUTES: readonly string[] = [ROUTES.HOME, ROUTES.INVITE_CODE, ROUTES.NOTIFICATIONS];
+export const PROTECTED_ROUTES: readonly string[] = [
+  ROUTES.HOME,
+  ROUTES.INVITE_CODE,
+  ROUTES.NOTIFICATIONS,
+  ROUTES.MY_RECORDS,
+];
 
 // /clubs/[clubId] 처럼 목록으로 다 적을 수 없는 보호 화면은 경로 앞부분으로 판정한다
-export const PROTECTED_ROUTE_PREFIXES: readonly string[] = [ROUTE_PREFIX.CLUB];
+export const PROTECTED_ROUTE_PREFIXES: readonly string[] = [ROUTE_PREFIX.CLUB, ROUTE_PREFIX.MY_RECORDS];
 
 // 마커 쿠키는 HttpOnly 라 화면이 못 읽는다. middleware 가 마커 유무를 이 요청 헤더로 서버 컴포넌트에 넘긴다
 export const SESSION_MARKER_HEADER = 'x-session-marker';

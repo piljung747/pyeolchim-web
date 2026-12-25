@@ -48,6 +48,7 @@ import {
 } from '@/services/club';
 import { queryKeys } from '@/shared/lib/query-key-factory';
 
+import { useRemoveMyRecordQueriesOnMyRecordChange } from '../record/use-my-record-queries';
 import { useInvalidateQueryKeyList } from './use-club-member-queries';
 import { clubQueryOptions, inviteLinkQueryOptions } from './use-club-queries';
 
@@ -162,6 +163,7 @@ const getAfterClubLeaveQueryKeyList = (): QueryKey[] => [
   queryKeys.club.recommendedClubs(),
   queryKeys.chat.unreadCounts(),
   queryKeys.notification.all,
+  queryKeys.record.myRoot(),
 ];
 
 // 초대 정보와 회차 상세는 모임만으로 키를 고를 수 없어 뿌리로 지운다. 다른 모임의 것은 다음에 열 때 다시 받는다
@@ -432,8 +434,10 @@ export const useCloseClub = (clubId: number) =>
 const useCleanUpAfterClubLeave = (clubId: number) => {
   const queryClient = useQueryClient();
   const invalidateQueryKeyList = useInvalidateQueryKeyList();
+  const removeMyRecordQueriesOnMyRecordChange = useRemoveMyRecordQueriesOnMyRecordChange();
   return (): void => {
     removeQueriesOnScreenLeave(queryClient, getClubQueryKeyList(clubId));
+    removeMyRecordQueriesOnMyRecordChange();
     void invalidateQueryKeyList(getAfterClubLeaveQueryKeyList());
   };
 };
