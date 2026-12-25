@@ -8,6 +8,7 @@ import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
 import { JOIN_REQUEST_CANCEL_ALERT_TEXT, JoinRequestCancelAlert } from '@/features/club';
+import { useChatUnreadCounts } from '@/hooks/queries/chat/use-chat-queries';
 import { useMyClubParticipation, useMyClubs } from '@/hooks/queries/club/use-club-queries';
 import { useCancelMyJoinRequest, useMyJoinRequests } from '@/hooks/queries/club/use-join-request-queries';
 import { isUnauthorizedError } from '@/services/auth';
@@ -20,6 +21,7 @@ export function MyClubsContent() {
   const myClubs = useMyClubs();
   const participation = useMyClubParticipation();
   const myJoinRequests = useMyJoinRequests();
+  const chatUnreadCountList = useChatUnreadCounts();
   const cancelMyJoinRequest = useCancelMyJoinRequest();
   const { showToast } = useToast();
   const [isInviteCodeConfirmDialogOpen, setIsInviteCodeConfirmDialogOpen] = useState(false);
@@ -61,6 +63,7 @@ export function MyClubsContent() {
     <>
       <MyClubsView
         myClubList={myClubs.data}
+        chatUnreadCountList={chatUnreadCountList}
         myJoinRequestList={myJoinRequests.data ?? null}
         isMyJoinRequestsLoading={myJoinRequests.isPending || isUnauthorizedError(myJoinRequests.error)}
         participation={participation.data}

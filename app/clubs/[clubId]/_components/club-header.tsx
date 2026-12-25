@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import {
   CLUB_TYPE_TEXT,
   CLUB_VISIBILITY_TEXT,
+  OPEN_CHAT_URI_PREFIX,
   toClubImageProps,
   toRegularScheduleText,
   type ClubResponse,
@@ -30,6 +31,7 @@ const styles = {
   // 가운뎃점 뒤에서만 줄이 바뀌게 부분마다 한 덩어리로 둔다
   infoItem: 'inline-block max-w-full',
   actions: 'flex shrink-0 items-center gap-5',
+  buttonGroup: 'flex items-center gap-2',
 } as const;
 
 const INFO_SEPARATOR = ' ·';
@@ -41,10 +43,11 @@ const getInfoList = ({ regularSchedule, memberCount, maxMemberCount, leaderNickn
     leaderNickname && CLUB_HOME_TEXT.LEADER(leaderNickname),
   ].filter((info) => info !== null);
 
-export function ClubHeader({ club, selectedTab, onInviteClick }: ClubHeaderProps) {
+export function ClubHeader({ club, selectedTab, chatUnreadCount, onInviteClick }: ClubHeaderProps) {
   const representative = toClubImageProps(club.representativeImage, 'representativeImage');
   const infoList = getInfoList(club);
   const isMenuVisible = club.myMemberRole !== 'LEADER';
+  const openChatUri = club.openChatUri?.startsWith(OPEN_CHAT_URI_PREFIX) ? club.openChatUri : null;
 
   return (
     <div className={styles.root}>
@@ -85,18 +88,29 @@ export function ClubHeader({ club, selectedTab, onInviteClick }: ClubHeaderProps
             </p>
           </div>
         </div>
-        {(onInviteClick || isMenuVisible) && (
+        {(openChatUri !== null || onInviteClick || isMenuVisible) && (
           <div className={styles.actions}>
-            {onInviteClick && (
-              <Button type="button" variant="secondary" onClick={onInviteClick}>
-                {CLUB_HOME_TEXT.INVITE}
-              </Button>
+            {(openChatUri !== null || onInviteClick) && (
+              <div className={styles.buttonGroup}>
+                {openChatUri !== null && (
+                  <Button asChild variant="secondary">
+                    <a href={openChatUri} target="_blank" rel="noopener noreferrer">
+                      {CLUB_HOME_TEXT.OPEN_CHAT}
+                    </a>
+                  </Button>
+                )}
+                {onInviteClick && (
+                  <Button type="button" variant="secondary" onClick={onInviteClick}>
+                    {CLUB_HOME_TEXT.INVITE}
+                  </Button>
+                )}
+              </div>
             )}
             {isMenuVisible && <ClubHeaderMenu clubId={club.clubId} />}
           </div>
         )}
       </div>
-      <ClubTabs clubId={club.clubId} selectedTab={selectedTab} myMemberRole={club.myMemberRole} />
+      <ClubTabs club={club} selectedTab={selectedTab} chatUnreadCount={chatUnreadCount} />
     </div>
   );
 }

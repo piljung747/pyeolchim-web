@@ -148,6 +148,8 @@ const getClubCloseQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.bookshelfRoot(clubId),
   queryKeys.vote.clubRoot(clubId),
   queryKeys.photo.clubRoot(clubId),
+  queryKeys.chat.clubRoot(clubId),
+  queryKeys.chat.unreadCounts(),
   queryKeys.notification.all,
 ];
 
@@ -158,6 +160,7 @@ const getAfterClubLeaveQueryKeyList = (): QueryKey[] => [
   queryKeys.club.myJoinRequests(),
   ...getClubSearchQueryKeyList(),
   queryKeys.club.recommendedClubs(),
+  queryKeys.chat.unreadCounts(),
   queryKeys.notification.all,
 ];
 
@@ -179,6 +182,7 @@ const getClubQueryKeyList = (clubId: number): QueryKey[] => [
   queryKeys.club.bookshelfRoot(clubId),
   queryKeys.vote.clubRoot(clubId),
   queryKeys.photo.clubRoot(clubId),
+  queryKeys.chat.clubRoot(clubId),
   ...getClubIntroductionQueryKeyList(clubId),
   ...getClubInviteQueryKeyList(),
 ];
@@ -209,6 +213,8 @@ const useRefetchOnClubSettingFailed = (clubId: number, unknownResultQueryKeyList
         queryKeys.club.announcements(clubId),
         queryKeys.vote.clubRoot(clubId),
         queryKeys.photo.clubRoot(clubId),
+        queryKeys.chat.clubRoot(clubId),
+        queryKeys.chat.unreadCounts(),
       ]);
     }
     // 결과를 모르는 요청은 서버에 저장됐을 수 있어, 화면이 옛 값을 보이지 않게 다시 받는다
@@ -305,19 +311,25 @@ export const useUpdateRecruit = (clubId: number) =>
 export const useUpdateChatEnabled = (clubId: number) =>
   useClubSettingMutation(clubId, {
     mutationFn: (body: ChatEnabledUpdateRequest) => updateChatEnabled(clubId, body),
-    queryKeyList: [queryKeys.club.clubSetting(clubId)],
+    queryKeyList: [
+      queryKeys.club.clubSetting(clubId),
+      queryKeys.club.byId(clubId),
+      queryKeys.chat.unreadCounts(),
+    ],
     awaitedQueryKeyList: [queryKeys.club.clubSetting(clubId)],
     getClubSettingPatch: ({ chatEnabled }) => (chatEnabled ? { chatEnabled, openChatUri: null } : { chatEnabled }),
+    getClubPatch: ({ chatEnabled }) => (chatEnabled ? { chatEnabled, openChatUri: null } : { chatEnabled }),
   });
 
 export const useUpdateOpenChatUri = (clubId: number) =>
   useClubSettingMutation(clubId, {
     mutationFn: (body: OpenChatUriUpdateRequest) => updateOpenChatUri(clubId, body),
-    queryKeyList: [queryKeys.club.clubSetting(clubId)],
+    queryKeyList: [queryKeys.club.clubSetting(clubId), queryKeys.club.byId(clubId)],
     awaitedQueryKeyList: [queryKeys.club.clubSetting(clubId)],
     // 형식은 화면이 먼저 검사하므로 900004 는 그새 채팅이 켜진 것이다
     isClubSettingStaleError: isBadRequestError,
     getClubSettingPatch: (body) => body,
+    getClubPatch: (body) => body,
   });
 
 export const useUpdateJoinSetting = (clubId: number) =>

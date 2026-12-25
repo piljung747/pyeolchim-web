@@ -13,7 +13,16 @@ import type {
   RecentRecordResponse,
 } from '@/services/club';
 
-export type ClubTab = 'home' | 'meetings' | 'votes' | 'photos' | 'bookshelf' | 'members' | 'announcements' | 'settings';
+export type ClubTab =
+  | 'home'
+  | 'meetings'
+  | 'votes'
+  | 'photos'
+  | 'bookshelf'
+  | 'chat'
+  | 'members'
+  | 'announcements'
+  | 'settings';
 
 export interface ClubHomeContentProps {
   clubId: number;
@@ -90,6 +99,7 @@ export interface ClubCoverImageProps {
 export interface ClubHeaderProps {
   club: ClubResponse;
   selectedTab: ClubTab;
+  chatUnreadCount: number;
   onInviteClick?: () => void;
 }
 
@@ -98,9 +108,9 @@ export interface ClubHeaderMenuProps {
 }
 
 export interface ClubTabsProps {
-  clubId: number;
+  club: ClubResponse;
   selectedTab: ClubTab;
-  myMemberRole: ClubMemberRole;
+  chatUnreadCount: number;
 }
 
 export interface ClubAlertFrameProps {
@@ -148,7 +158,7 @@ export interface ClubFrameProps {
   photoSelectable?: boolean;
   // 회차 만들기·수정과 모임 설정 화면이 준다. 모임 관리자가 아니면 본문 대신 권한 없음 화면을 그린다
   isClubManagerRequired?: boolean;
-  // 회차 상세와 회차 노트가 준다. 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 화면이 자기 상단 바를 그린다
+  // 768 미만에서 모임 머리·탭 줄과 본문 바깥 여백을 빼고 화면이 자기 상단 바를 그린다
   isClubHeaderMobileHidden?: boolean;
   // 기록 쓰기·고치기·상세가 준다. 모든 폭에서 모임 머리·탭 줄을 빼고 콘텐츠 열을 840 으로 좁힌다. 768 미만은 화면이 자기 상단 바와 여백을 그린다
   isClubHeaderHidden?: boolean;

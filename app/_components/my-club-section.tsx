@@ -3,6 +3,7 @@ import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
+import { findChatUnreadCount } from '@/services/chat';
 
 import { HOME_TEXT } from '../constants';
 import type { MyClubSectionProps } from '../types';
@@ -18,7 +19,7 @@ const styles = {
   list: 'flex flex-col gap-3',
 };
 
-export function MyClubSection({ myClubList }: MyClubSectionProps) {
+export function MyClubSection({ myClubList, chatUnreadCountList }: MyClubSectionProps) {
   const titleId = useId();
 
   return (
@@ -29,7 +30,7 @@ export function MyClubSection({ myClubList }: MyClubSectionProps) {
       <ul className={styles.list}>
         {myClubList.slice(0, VISIBLE_CLUB_COUNT).map((myClub) => (
           <li key={myClub.clubId}>
-            <HomeClubCard myClub={myClub} />
+            <HomeClubCard myClub={myClub} chatUnreadCount={findChatUnreadCount(chatUnreadCountList, myClub.clubId)} />
           </li>
         ))}
       </ul>

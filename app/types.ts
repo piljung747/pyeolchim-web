@@ -1,6 +1,7 @@
 import type { RefObject } from 'react';
 
 import type { MyRsvpMutationOptions } from '@/hooks/queries/club/use-meeting-queries';
+import type { ChatUnreadCountResponse } from '@/services/chat';
 import type {
   ClubSearchItemResponse,
   MyClubResponse,
@@ -18,6 +19,7 @@ export interface Faq {
 
 export interface HomeViewProps {
   myClubList: MyClubResponse[] | undefined;
+  chatUnreadCountList: ChatUnreadCountResponse[];
   myMeetings: MyMeetingListResponse | undefined;
   recommendedClubList: ClubSearchItemResponse[] | undefined;
   isFailed: boolean;
@@ -72,6 +74,7 @@ export interface UpcomingMeetingRowProps {
 
 export interface MyClubSectionProps {
   myClubList: MyClubResponse[];
+  chatUnreadCountList: ChatUnreadCountResponse[];
 }
 
 export interface RecommendedClubSectionProps {
@@ -80,6 +83,7 @@ export interface RecommendedClubSectionProps {
 
 export interface HomeClubCardProps {
   myClub: MyClubResponse;
+  chatUnreadCount: number;
 }
 
 export interface FaqItemProps {

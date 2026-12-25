@@ -55,6 +55,7 @@ export const ROUTES = {
   BOOKSHELF: (clubId: number) => `/clubs/${clubId}/bookshelf`,
   VOTES: (clubId: number) => `/clubs/${clubId}/votes`,
   VOTE: (clubId: number, voteId: number) => `/clubs/${clubId}/votes/${voteId}`,
+  CHAT: (clubId: number) => `/clubs/${clubId}/chat`,
   // meetingId 는 그 회차의 묶음을, photoId 는 그 사진을 연다
   PHOTOS: (clubId: number, params: PhotosRouteParams = {}) => `/clubs/${clubId}/photos${toPhotosQuery(params)}`,
 } as const;
@@ -74,3 +75,6 @@ export const MEETING_NOTE_ROUTE_PATTERN = /^\/clubs\/\d+\/meetings\/\d+\/note$/;
 
 // 기록 쓰기·상세·고치기도 768 미만에서 자기 상단 바를 쓴다
 export const RECORD_SCREEN_ROUTE_PATTERN = /^\/clubs\/\d+\/(meetings\/\d+\/records\/new|records\/\d+(\/edit)?)$/;
+
+// 채팅도 768 미만에서 자기 상단 바를 쓴다. 묶은 값은 모임 ID 다
+export const CHAT_ROUTE_PATTERN = /^\/clubs\/(\d+)\/chat$/;

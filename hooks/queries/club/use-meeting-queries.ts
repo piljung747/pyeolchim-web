@@ -175,6 +175,8 @@ const useRefetchOnClubClosed = (clubId: number, screenQueryKeyList: readonly Que
       queryKeys.club.announcements(clubId),
       queryKeys.vote.clubRoot(clubId),
       queryKeys.photo.clubRoot(clubId),
+      queryKeys.chat.clubRoot(clubId),
+      queryKeys.chat.unreadCounts(),
       ...screenQueryKeyList,
     ]);
   };

@@ -12,10 +12,12 @@ import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTE_PREFIX, ROUTES } from '@/constants/routes';
 import { isProtectedRoute, useEndSession } from '@/features/auth';
 import { useLogout } from '@/hooks/queries/auth/use-auth-queries';
+import { useChatUnreadCounts, useRefetchChatUnreadCounts } from '@/hooks/queries/chat/use-chat-queries';
 import { useNotificationUnreadCount } from '@/hooks/queries/notification/use-notification-queries';
 import { useSession } from '@/hooks/queries/session/use-session-queries';
 import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
+import { toChatUnreadCountText } from '@/services/chat';
 
 import { ProfileMenu } from './profile-menu';
 
@@ -24,6 +26,7 @@ const APP_HEADER_TEXT = {
   HOME: '홈',
   SEARCH: '찾기',
   CLUB: '모임',
+  CLUB_WITH_CHAT_UNREAD_COUNT: (chatUnreadCountText: string) => `모임, ${chatUnreadCountText}`,
   MY_RECORD: '내 기록',
   NOTIFICATION: '알림',
   NOTIFICATION_WITH_UNREAD_COUNT: (unreadCount: number) => `알림, 안 읽은 알림 ${unreadCount}개`,
@@ -42,6 +45,8 @@ const styles = {
   menuItem: 'relative flex h-full items-start px-4 pt-6 text-label-16-medium text-text-secondary',
   activeMenuItem:
     'text-label-16-bold text-text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-icon-primary',
+  // 메뉴의 오른쪽 여백 16 안에서 글자 끝과 1 을 띄운다. 고르면 글자가 굵어져 폭이 바뀌므로 오른쪽에서 잰다
+  chatUnreadDot: 'absolute top-6 right-2 size-1.75 rounded-full bg-accent-point',
   guestRight: 'flex items-center gap-4',
   loginLink: 'text-label-15-medium text-text-primary',
   memberRight: 'flex items-center gap-3 md:gap-5',
@@ -66,6 +71,8 @@ export function AppHeader() {
   const notificationUnreadCount = useNotificationUnreadCount({ enabled: nickname !== undefined });
   // 안 읽은 수를 받지 못했으면 지난 값의 점도 숨긴다
   const unreadCount = notificationUnreadCount.isError ? 0 : (notificationUnreadCount.data?.unreadCount ?? 0);
+  useRefetchChatUnreadCounts({ enabled: nickname !== undefined });
+  const chatUnreadCountList = useChatUnreadCounts();
   const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
   const isHomeMenuActive = pathname === ROUTES.HOME;
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
@@ -121,9 +128,17 @@ export function AppHeader() {
                     href={ROUTES.MY_CLUBS}
                     prefetch={false}
                     aria-current={isClubMenuActive ? 'page' : undefined}
+                    aria-label={
+                      chatUnreadCountList.length > 0
+                        ? APP_HEADER_TEXT.CLUB_WITH_CHAT_UNREAD_COUNT(
+                            toChatUnreadCountText(chatUnreadCountList.map(({ unreadCount }) => unreadCount))
+                          )
+                        : undefined
+                    }
                     className={cn(styles.menuItem, isClubMenuActive && styles.activeMenuItem)}
                   >
                     {APP_HEADER_TEXT.CLUB}
+                    {chatUnreadCountList.length > 0 && <span aria-hidden="true" className={styles.chatUnreadDot} />}
                   </Link>
                   <DisabledLink className={styles.menuItem}>{APP_HEADER_TEXT.MY_RECORD}</DisabledLink>
                 </>

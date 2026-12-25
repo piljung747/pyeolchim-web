@@ -103,6 +103,9 @@ export interface ClubResponse {
   // 끝난 모임인지는 정기·한 번 모두 서버가 판정한다. 회차 일시로 다시 계산하지 않는다
   clubClosed: boolean;
   clubCloseDt: string | null;
+  chatEnabled: boolean;
+  // 채팅을 끈 모임에만 값이 있다
+  openChatUri: string | null;
 }
 
 // 정원이 찬 것(CLUB_MEMBER_COUNT_EXCEEDED)은 모집을 닫았는지와 관계없이 앞선다

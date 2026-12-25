@@ -26,6 +26,7 @@ const toRsvpTargetMeetingList = ({ rsvpTargetMeetingIdList, upcomingMeetingList 
 
 export function HomeView({
   myClubList,
+  chatUnreadCountList,
   myMeetings,
   recommendedClubList,
   isFailed,
@@ -52,7 +53,7 @@ export function HomeView({
             preparingMeetingList={myMeetings.preparingMeetingList}
             titleRef={upcomingMeetingTitleRef}
           />
-          <MyClubSection myClubList={myClubList} />
+          <MyClubSection myClubList={myClubList} chatUnreadCountList={chatUnreadCountList} />
         </div>
       </>
     );

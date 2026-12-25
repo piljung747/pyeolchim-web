@@ -10,9 +10,11 @@ import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTES } from '@/constants/routes';
 import { clearInviteShareClubId, readInviteShareClubId } from '@/features/club';
+import { useChatUnreadCounts } from '@/hooks/queries/chat/use-chat-queries';
 import { useClub } from '@/hooks/queries/club/use-club-queries';
 import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
+import { findChatUnreadCount } from '@/services/chat';
 import { HOME_REFETCH_INTERVAL_MS, isClubManager, isClubNotFoundError } from '@/services/club';
 
 import { NotFoundView } from '../../../_components/not-found-view';
@@ -32,7 +34,8 @@ const styles = {
   sectionStateClubHeaderHidden: 'max-md:px-5 max-md:pt-6',
   clubHeaderMobileHidden: 'max-md:hidden',
   mobileHeader: 'flex h-14 items-center border-b border-border-default bg-bg-page px-2 md:hidden',
-  back: 'relative flex size-10 shrink-0 items-center justify-center rounded-md text-icon-primary outline-none before:absolute before:inset-x-0 before:-inset-y-0.5 focus-visible:ring-2 focus-visible:ring-border-focus',
+  // 화면이 그리는 상단 바로 바뀔 때 뒤로 아이콘이 움직이지 않게 같은 자리에 둔다. 옆에 제목이 없어 누르는 영역은 오른쪽으로도 넓힌다
+  back: 'relative flex size-6 shrink-0 items-center justify-center rounded-sm text-icon-primary outline-none before:absolute before:-right-3 before:-left-2 before:-inset-y-2.5 focus-visible:ring-2 focus-visible:ring-border-focus',
   spinnerArea: 'flex justify-center pt-20',
   spinner: 'size-6 animate-spin rounded-full border-2 border-current border-t-transparent text-text-tertiary',
 } as const;
@@ -82,6 +85,7 @@ export function ClubFrame({
 }: ClubFrameProps) {
   const isClubHome = selectedTab === 'home';
   const club = useClub(clubId, isClubHome ? CLUB_HOME_REFETCH_OPTIONS : NO_REFETCH_OPTIONS);
+  const chatUnreadCountList = useChatUnreadCounts();
   const { showToast } = useToast();
   const [isInviteShareDialogOpen, setIsInviteShareDialogOpen] = useState(() => readInviteShareClubId() === clubId);
   const isClubMemberRequired = club.isError && isClubNotFoundError(club.error);
@@ -144,6 +148,7 @@ export function ClubFrame({
     <ClubHeader
       club={club.data}
       selectedTab={selectedTab}
+      chatUnreadCount={findChatUnreadCount(chatUnreadCountList, clubId)}
       onInviteClick={isInviteVisible ? openInviteShareDialog : undefined}
     />
   );

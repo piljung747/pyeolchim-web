@@ -10,7 +10,8 @@
           "properties": {
             "engines": {
               "semgrep": "1.187.0",
-              "gitleaks": "8.30.1"
+              "gitleaks": "8.30.1",
+              "trivy": "Version: 0.76.2"
             }
           },
           "rules": []

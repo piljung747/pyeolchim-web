@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { ClubMemberRoleBadge } from '@/components/common/club-member-role-badge/club-member-role-badge';
+import { UnreadCountBadge } from '@/components/common/unread-count-badge/unread-count-badge';
 import { ROUTES } from '@/constants/routes';
 import {
   CLUB_TYPE_TEXT,
@@ -18,8 +19,11 @@ const styles = {
   root: 'flex items-start gap-3 rounded-lg border border-border-default p-4 outline-none focus-visible:ring-2 focus-visible:ring-border-focus',
   image: 'relative size-12 shrink-0 overflow-hidden rounded-md bg-bg-subtle',
   body: 'flex min-w-0 flex-1 flex-col gap-1.5 text-label-14-regular break-keep wrap-break-word text-text-secondary',
-  head: 'flex items-center justify-between gap-2',
-  clubName: 'truncate text-label-16-semibold text-text-primary',
+  // 두 열로 나뉜 좁은 폭에서는 숫자가 이름의 자리를 빼앗지 않게 아래 줄로 내린다
+  head: 'flex items-center justify-between gap-2 md:max-lg:flex-wrap md:max-lg:gap-y-1.5',
+  headBadges: 'flex shrink-0 items-center gap-1.5 md:max-lg:contents',
+  unreadCount: 'flex shrink-0 md:max-lg:order-last md:max-lg:basis-full',
+  clubName: 'min-w-0 truncate text-label-16-semibold text-text-primary md:max-lg:flex-1',
 };
 
 const toRegularScheduleLine = ({ clubType, regularSchedule }: MyClubResponse): string =>
@@ -34,7 +38,7 @@ const toNextMeetingLine = ({ nextMeeting, preparingMeetingStartDtm, memberCount 
     : HOME_TEXT.NEXT_MEETING(toDtText(startDtm), memberCount);
 };
 
-export function HomeClubCard({ myClub }: HomeClubCardProps) {
+export function HomeClubCard({ myClub, chatUnreadCount }: HomeClubCardProps) {
   const representativeImage = toClubImageProps(myClub.representativeImage, 'representativeImage');
 
   return (
@@ -54,7 +58,14 @@ export function HomeClubCard({ myClub }: HomeClubCardProps) {
       <div className={styles.body}>
         <div className={styles.head}>
           <p className={styles.clubName}>{myClub.clubName}</p>
-          <ClubMemberRoleBadge memberRole={myClub.myMemberRole} />
+          <div className={styles.headBadges}>
+            {chatUnreadCount > 0 && (
+              <span className={styles.unreadCount}>
+                <UnreadCountBadge unreadCount={chatUnreadCount} />
+              </span>
+            )}
+            <ClubMemberRoleBadge memberRole={myClub.myMemberRole} />
+          </div>
         </div>
         <p>{toRegularScheduleLine(myClub)}</p>
         <p>{toNextMeetingLine(myClub)}</p>

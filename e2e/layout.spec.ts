@@ -270,7 +270,7 @@ test('아직 없는 화면으로 가는 링크는 비활성이다', async ({ pag
   await expect(search).toHaveAttribute('href', '/search');
   await expect(search).not.toHaveAttribute('aria-disabled', 'true');
   await expect(header.getByRole('link', { name: '홈', exact: true })).toHaveAttribute('href', '/');
-  await expect(header.getByRole('link', { name: '모임', exact: true })).toHaveAttribute('href', '/clubs/me');
+  await expect(header.getByRole('link', { name: /^모임/ })).toHaveAttribute('href', '/clubs/me');
   await expect(header.getByRole('link', { name: /^알림/ })).toHaveAttribute('href', '/notifications');
 
   await header.getByRole('button', { name: `${nickname} 님` }).click();
