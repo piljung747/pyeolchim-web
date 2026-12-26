@@ -275,6 +275,6 @@ test('아직 없는 화면으로 가는 링크는 비활성이다', async ({ pag
 
   await header.getByRole('button', { name: `${nickname} 님` }).click();
   const myInfo = page.getByRole('menuitem', { name: '내 정보' });
-  await expect(myInfo).toHaveAttribute('aria-disabled', 'true');
-  await expectNoNavigationOnClick(page, myInfo);
+  await expect(myInfo).toHaveAttribute('href', '/account');
+  await expect(myInfo).not.toHaveAttribute('aria-disabled', 'true');
 });

@@ -256,6 +256,9 @@ export const CLUB_MEMBER_ROLE_TEXT: Readonly<Record<ClubMemberRole, string>> = {
   MEMBER: '모임원',
 };
 
+// 탈퇴한 사람의 닉네임은 null 로 온다. 서버가 알림 문구에 쓰는 글자와 같아야 한다
+export const WITHDRAWN_MEMBER_NICKNAME = '탈퇴한 모임원';
+
 export const MEETING_METHOD_TEXT: Readonly<Record<MeetingMethod, string>> = {
   OFFLINE: '오프라인',
   ONLINE: '온라인',

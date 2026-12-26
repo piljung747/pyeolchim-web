@@ -51,6 +51,8 @@ export const ROUTES = {
   INVITE: (inviteLinkToken: string) => `/invite/${inviteLinkToken}`,
   INVITE_CODE: '/invite/code',
   NOTIFICATIONS: '/notifications',
+  ACCOUNT: '/account',
+  ACCOUNT_WITHDRAWAL: '/account/withdrawal',
   CLUB_SEARCH: '/search',
   CLUB_INTRODUCTION: (clubId: number) => `/introduction/${clubId}`,
   CLUB_MEMBERS: (clubId: number) => `/clubs/${clubId}/members`,
@@ -84,6 +86,8 @@ export const RECORD_SCREEN_ROUTE_PATTERN = /^\/clubs\/\d+\/(meetings\/\d+\/recor
 
 // 책 기록도 768 미만에서 자기 상단 바를 쓴다. 내 기록과 독서 통계는 웹 헤더·푸터를 그대로 쓴다
 export const BOOK_RECORD_ROUTE_PATTERN = /^\/records\/me\/meetings\/\d+\/book-record$/;
+
+export const ACCOUNT_WITHDRAWAL_ROUTE_PATTERN = /^\/account\/withdrawal$/;
 
 // 모임 채팅과 관리자 톡방도 768 미만에서 자기 상단 바를 쓴다. 묶은 값은 모임 ID 다
 export const CHAT_ROUTE_PATTERN = /^\/clubs\/(\d+)\/chat$/;

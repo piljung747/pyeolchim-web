@@ -5,36 +5,25 @@ import { usePathname } from 'next/navigation';
 
 import { BellIcon } from '@/components/common/icons/bell-icon';
 import { LogoWordmarkIcon } from '@/components/common/icons/logo-wordmark-icon';
-import { MenuBookIcon } from '@/components/common/icons/menu-book-icon';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTE_PREFIX, ROUTES } from '@/constants/routes';
-import { isProtectedRoute, useEndSession } from '@/features/auth';
+import { isProtectedRoute, useEndSession, useSessionGuardResetCount } from '@/features/auth';
 import { useLogout } from '@/hooks/queries/auth/use-auth-queries';
 import { useChatUnreadCounts, useRefetchChatUnreadCounts } from '@/hooks/queries/chat/use-chat-queries';
 import { useNotificationUnreadCount } from '@/hooks/queries/notification/use-notification-queries';
 import { useSession } from '@/hooks/queries/session/use-session-queries';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 import { cn } from '@/lib/utils';
 import { isUnauthorizedError } from '@/services/auth';
 import { toChatUnreadCountText } from '@/services/chat';
 
+import { AppHeaderMobileMenu } from './app-header-mobile-menu';
+import { APP_HEADER_TEXT } from './constants';
 import { ProfileMenu } from './profile-menu';
 
-const APP_HEADER_TEXT = {
-  LOGO: '펼침',
-  HOME: '홈',
-  SEARCH: '찾기',
-  CLUB: '모임',
-  CLUB_WITH_CHAT_UNREAD_COUNT: (chatUnreadCountText: string) => `모임, ${chatUnreadCountText}`,
-  MY_RECORD: '내 기록',
-  NOTIFICATION: '알림',
-  NOTIFICATION_WITH_UNREAD_COUNT: (unreadCount: number) => `알림, 안 읽은 알림 ${unreadCount}개`,
-  MENU: '메뉴',
-  LOGIN: '로그인',
-} as const;
-
 // 종·메뉴는 그림 24 를 그대로 두고 누르는 영역만 세로 44, 가로는 두 아이콘의 피치 36 의 절반씩까지 넓힌다
-// 768 미만은 모바일 헤더다. 서버 HTML 과 첫 렌더가 같도록 화면 폭을 JS 로 재지 않고 CSS 중단점으로만 가른다
+// 768 미만은 모바일 헤더다. 서버 HTML 과 첫 렌더가 같도록 모양은 CSS 중단점으로만 가른다
 const styles = {
   root: 'h-14.25 border-b border-border-default bg-bg-page md:h-18',
   inner: 'mx-auto flex h-full w-full items-center gap-3 px-5 md:max-w-380 md:justify-between md:gap-0 md:px-10',
@@ -54,17 +43,23 @@ const styles = {
   unreadDot:
     'absolute top-[4.4px] left-[14.9px] size-[5.2px] rounded-full bg-status-danger shadow-[0_0_0_1.2px_var(--color-bg-page)]',
   profile: 'hidden md:block',
-  menu: 'relative flex cursor-default items-center before:absolute before:-inset-x-1.5 before:-inset-y-2.5 text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-border-focus md:hidden',
 };
 
 // middleware 가 마커 유무로 보내는 곳이 갈리는 목적지는 받은 리다이렉트가 라우터 캐시에 남지 않게 미리 받지 않고, 비로그인 로고는 문서 이동으로 보낸다
 export function AppHeader() {
+  // 다른 탭에서 계정이 바뀌면 앞 계정의 로그아웃이 답을 받지 못한 채 남으므로 세션 게이트와 함께 새로 만든다
+  return <AppHeaderContent key={useSessionGuardResetCount()} />;
+}
+
+function AppHeaderContent() {
   const pathname = usePathname();
   // 세션 조회는 보호 화면의 세션 게이트만 실행한다 — 공개 화면에서 401 을 만들지 않으려고 헤더는 캐시만 읽는다
   const session = useSession({ enabled: false });
   const endSession = useEndSession();
   const logoutMutation = useLogout();
   const { showToast } = useToast();
+  // 여는 버튼이 CSS 로 숨으면 열린 메뉴가 화면 왼쪽 위로 옮겨 가므로, 768 을 넘나들면 메뉴를 새로 만들어 닫는다
+  const menuKey = String(useIsMobile());
   const nickname = session.data?.nickname;
   const accountId = Number(session.data?.userId);
   const notificationUnreadCount = useNotificationUnreadCount({ enabled: nickname !== undefined });
@@ -83,9 +78,17 @@ export function AppHeader() {
   const isSearchMenuActive =
     pathname === ROUTES.CLUB_SEARCH || pathname.startsWith(ROUTE_PREFIX.CLUB_INTRODUCTION);
 
+  const mobileMenuItemList = [
+    { label: APP_HEADER_TEXT.HOME, href: ROUTES.HOME, isActive: isHomeMenuActive },
+    { label: APP_HEADER_TEXT.SEARCH, href: ROUTES.CLUB_SEARCH, isActive: isSearchMenuActive },
+    { label: APP_HEADER_TEXT.CLUB, href: ROUTES.MY_CLUBS, isActive: isClubMenuActive },
+    { label: APP_HEADER_TEXT.MY_RECORD, href: ROUTES.MY_RECORDS, isActive: isMyRecordMenuActive },
+    { label: APP_HEADER_TEXT.MY_INFO, href: ROUTES.ACCOUNT, isActive: pathname === ROUTES.ACCOUNT },
+  ];
+
   const handleLogout = () =>
     logoutMutation.mutate(undefined, {
-      onSuccess: endSession,
+      onSuccess: () => endSession(ROUTES.HOME),
       onError: (error) => {
         if (isUnauthorizedError(error)) return;
         showToast({ message: COMMON_MESSAGE.REQ_FAILED });
@@ -172,15 +175,20 @@ export function AppHeader() {
             </Link>
             <div className={styles.profile}>
               <ProfileMenu
+                key={menuKey}
                 accountId={accountId}
                 nickname={nickname}
+                profileFileId={session.data?.profileFileId}
                 isLoggingOut={logoutMutation.isPending}
                 onLogout={handleLogout}
               />
             </div>
-            <button type="button" aria-disabled="true" aria-label={APP_HEADER_TEXT.MENU} className={styles.menu}>
-              <MenuBookIcon />
-            </button>
+            <AppHeaderMobileMenu
+              key={menuKey}
+              menuItemList={mobileMenuItemList}
+              isLoggingOut={logoutMutation.isPending}
+              onLogout={handleLogout}
+            />
           </div>
         ) : (
           !isSessionLoading && (

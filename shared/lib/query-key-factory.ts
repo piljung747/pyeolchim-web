@@ -123,4 +123,9 @@ export const queryKeys = {
     all: ['session'] as const,
     me: () => [...queryKeys.session.all, 'me'] as const,
   },
+  account: {
+    all: ['account'] as const,
+    me: () => [...queryKeys.account.all, 'me'] as const,
+    profileImage: () => [...queryKeys.account.all, 'profileImage'] as const,
+  },
 } as const;

@@ -19,6 +19,10 @@ export const ALLOWED_IMAGE_TYPE_LIST: readonly string[] = ['image/jpeg', 'image/
 
 export const ALLOWED_IMAGE_EXTENSION_LIST: readonly string[] = ['.jpg', '.jpeg', '.png', '.heic'];
 
+export const ALLOWED_PROFILE_IMAGE_TYPE_LIST: readonly string[] = ['image/jpeg', 'image/png'];
+
+export const ALLOWED_PROFILE_IMAGE_EXTENSION_LIST: readonly string[] = ['.jpg', '.jpeg', '.png'];
+
 export const REPRESENTATIVE_IMAGE_RATIO = { width: 1, height: 1 } as const;
 
 export const COVER_IMAGE_RATIO = { width: 24, height: 7 } as const;
@@ -28,6 +32,8 @@ export const MAX_REPRESENTATIVE_IMAGE_LONG_SIDE_PX = 1024;
 export const MAX_COVER_IMAGE_LONG_SIDE_PX = 2048;
 
 export const MAX_PHOTO_PREVIEW_LONG_SIDE_PX = 2048;
+
+export const MAX_PROFILE_IMAGE_LONG_SIDE_PX = 512;
 
 export const MIN_REPRESENTATIVE_IMAGE_LONG_SIDE_PX = 400;
 

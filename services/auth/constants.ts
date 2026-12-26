@@ -10,6 +10,8 @@ export const AUTH_API = {
   SOCIAL_AUTHORIZATION: (provider: SocialProviderSegment) => `/v1/auth/social/${provider}/authorization`,
   SOCIAL_LOGIN: (provider: SocialProviderSegment) => `/v1/auth/social/${provider}/login`,
   SOCIAL_SIGNUP: '/v1/auth/social/signup',
+  SOCIAL_LINK_AUTHORIZATION: (provider: SocialProviderSegment) => `/v1/auth/social/${provider}/link-authorization`,
+  SOCIAL_LINK: (provider: SocialProviderSegment) => `/v1/auth/social/${provider}/link`,
   PASSWORD_RESETS_EMAIL_VERIFICATIONS: '/v1/auth/password-resets/email-verifications',
   PASSWORD_RESETS_EMAIL_VERIFICATIONS_CONFIRM: '/v1/auth/password-resets/email-verifications/confirm',
   PASSWORD_RESETS: '/v1/auth/password-resets',
@@ -26,6 +28,12 @@ export const SIGNUP_METHOD_TEXT: Readonly<Record<SignupMethod, string>> = {
   KAKAO: '카카오',
   NAVER: '네이버',
   GOOGLE: 'Google',
+};
+
+export const SOCIAL_LINKED_MESSAGE: Readonly<Record<SocialProvider, string>> = {
+  KAKAO: '카카오를 연결했어요',
+  NAVER: '네이버를 연결했어요',
+  GOOGLE: 'Google을 연결했어요',
 };
 
 export const AUTH_ERROR_CODE = {
@@ -46,6 +54,10 @@ export const AUTH_ERROR_CODE = {
   EMAIL_REGISTERED_WITH_OTHER_SIGNUP_METHOD: '100015',
   SOCIAL_SIGNUP_EXPIRED: '100016',
   PASSWORD_SAME_AS_CURRENT: '100017',
+  SOCIAL_ALREADY_LINKED: '100018',
+  LAST_LOGIN_METHOD_UNLINK_NOT_ALLOWED: '100019',
+  LEADER_WITHDRAWAL_NOT_ALLOWED: '100020',
+  PROFILE_IMAGE_FILE_INVALID: '100021',
 } as const;
 
 export const SOCIAL_LOGIN_FAILED_MESSAGE = '로그인하지 못했어요. 다시 시도해 주세요';

@@ -69,33 +69,82 @@ export async function drawPhotoFile(page: Page, color: PhotoColor, name = `${col
   return { name, mimeType, buffer: Buffer.from(dataUri.split(',')[1], 'base64') };
 }
 
-async function readCenterRgb(target: Locator): Promise<number[]> {
+const ROTATED_EXIF_SEGMENT = Buffer.from(
+  'ffe10022457869660000' + '4d4d002a00000008' + '0001' + '011200030000000100060000' + '00000000',
+  'hex'
+);
+const JPEG_START_BYTE_COUNT = 2;
+
+// 세워 찍은 사진은 누운 그림에 회전 정보가 붙은 파일이다
+export async function drawUprightPhotoFile(
+  page: Page,
+  topColor: PhotoColor,
+  bottomColor: PhotoColor
+): Promise<PhotoFile> {
+  const dataUri = await page.evaluate(
+    ({ leftRgb, rightRgb, width, height }) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('2d 컨텍스트를 만들지 못했다');
+      context.fillStyle = `rgb(${leftRgb.join(',')})`;
+      context.fillRect(0, 0, width / 2, height);
+      context.fillStyle = `rgb(${rightRgb.join(',')})`;
+      context.fillRect(width / 2, 0, width / 2, height);
+      return canvas.toDataURL('image/jpeg');
+    },
+    { leftRgb: [...PHOTO_COLOR[topColor]], rightRgb: [...PHOTO_COLOR[bottomColor]], ...PHOTO_SIZE_PX }
+  );
+  const jpeg = Buffer.from(dataUri.split(',')[1], 'base64');
+  return {
+    name: 'upright.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.concat([
+      jpeg.subarray(0, JPEG_START_BYTE_COUNT),
+      ROTATED_EXIF_SEGMENT,
+      jpeg.subarray(JPEG_START_BYTE_COUNT),
+    ]),
+  };
+}
+
+// 그림의 폭과 높이를 1 로 본 자리다
+export interface PhotoPosition {
+  x: number;
+  y: number;
+}
+
+const PHOTO_CENTER: PhotoPosition = { x: 0.5, y: 0.5 };
+
+async function readRgb(target: Locator, position: PhotoPosition): Promise<number[]> {
   const screenshot = await target.screenshot({ animations: 'disabled', timeout: COLOR_TIMEOUT_MS });
-  return target.page().evaluate(async (base64) => {
+  return target.page().evaluate(async ({ base64, x, y }) => {
     const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
     const context = new OffscreenCanvas(1, 1).getContext('2d');
     if (!context) throw new Error('2d 컨텍스트를 만들지 못했다');
-    context.drawImage(bitmap, Math.floor(bitmap.width / 2), Math.floor(bitmap.height / 2), 1, 1, 0, 0, 1, 1);
+    context.drawImage(bitmap, Math.floor(bitmap.width * x), Math.floor(bitmap.height * y), 1, 1, 0, 0, 1, 1);
     return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-  }, screenshot.toString('base64'));
+  }, { base64: screenshot.toString('base64'), ...position });
 }
 
 // 받은 그림이 아니라 화면에 보이는 색을 본다. 막이 덮이지 않거나 그림을 받지 못한 칸은 색이 다르다
 export async function expectPhotoColor(
   target: Locator,
   color: PhotoColor,
-  overlay?: (typeof PHOTO_OVERLAY)[keyof typeof PHOTO_OVERLAY]
+  overlay?: (typeof PHOTO_OVERLAY)[keyof typeof PHOTO_OVERLAY],
+  position: PhotoPosition = PHOTO_CENTER
 ): Promise<void> {
   const expected = PHOTO_COLOR[color].map((channel, index) =>
     overlay ? Math.round(channel * (1 - overlay.alpha) + overlay.rgb[index] * overlay.alpha) : channel
   );
   await expect(async () => {
-    const shown = await readCenterRgb(target);
+    const shown = await readRgb(target, position);
     const maxDiff = Math.max(...expected.map((channel, index) => Math.abs(channel - shown[index])));
-    expect(maxDiff, `가운데 색이 ${color}(${expected.join(', ')}) 다. 보인 색 ${shown.join(', ')}`).toBeLessThanOrEqual(
-      COLOR_TOLERANCE
-    );
+    expect(
+      maxDiff,
+      `(${position.x}, ${position.y}) 의 색이 ${color}(${expected.join(', ')}) 다. 보인 색 ${shown.join(', ')}`
+    ).toBeLessThanOrEqual(COLOR_TOLERANCE);
   }).toPass({ timeout: COLOR_TIMEOUT_MS });
 }
 

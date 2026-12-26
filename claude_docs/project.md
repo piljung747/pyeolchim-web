@@ -65,6 +65,8 @@ pyeolchim-web/
 | `/records/me` | `ROUTES.MY_RECORDS` | SC-018 내 기록 | 스펙 0026. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
 | `/records/me/reading-statistics` | `ROUTES.READING_STATISTICS(year?)` | SC-029 독서 통계 | 스펙 0026. `ROUTE_PREFIX.MY_RECORDS`(`/records/me/`)가 막는다. 질의 `year` 는 고른 연도이고, 가입한 해부터 올해까지에 없으면 올해로 본다. 목록 상태를 컴포넌트에 두는 ADR 0002 의 예외다 |
 | `/records/me/meetings/[meetingId]/book-record` | `ROUTES.BOOK_RECORD(meetingId)` | SC-040 책 기록 | 스펙 0026. 같은 접두가 막는다. 내가 참석한 지난 회차가 아니면 없는 페이지다 |
+| `/account` | `ROUTES.ACCOUNT` | SC-019 내 정보 | 스펙 0027. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
+| `/account/withdrawal` | `ROUTES.ACCOUNT_WITHDRAWAL` | SC-020 회원 탈퇴 | 스펙 0027. `PROTECTED_ROUTES` 가 막는다 |
 
 로그인이 필요 없는 공개 라우트는 이 표에 넣지 않고 아래 문단에 적는다. 지금은 세 개다. 셋 모두 `/clubs/` 밖에 두어 보호 접두에 걸리지 않는다.
 
@@ -247,6 +249,8 @@ pyeolchim-web/
 | `/records/me/reading-statistics` | `2503-10488` | SC-029 독서 통계, 프레임 1920x1407, 참조 `reading-stats.png` (스펙 0026, 올해를 고른 상태, 막대 높이는 12_design_spec D68) |
 | `/records/me/meetings/[meetingId]/book-record` | `2504-10576` | SC-040 책 기록, 프레임 1920x1815, 참조 `book-record.png` (스펙 0026, 두 번 읽은 책, 12_design_spec 28-7) |
 | `/clubs/[clubId]/records/[recordId]` | `2487-7074` | SC-013 읽기 전용, 프레임 1920x587, 참조 `record-detail-readonly.png` (스펙 0026, 모임을 나간 작성자 계정, 12_design_spec 28-8) |
+| `/account` | `2496-10453` | SC-019 내 정보, 프레임 1920x1682, 참조 `account-settings.png` (스펙 0027, 사진 없는 카카오 가입 계정, 12_design_spec 29-1. 375 는 웹 시안이 없어 `디자인/SC-019 · 앱` 을 배치 참고로 씀) |
+| `/account/withdrawal` | `2502-10163` | SC-020 회원 탈퇴, 프레임 1920x1136, 참조 `account-withdrawal.png` (스펙 0027, 모임장인 모임이 하나이고 체크하지 않은 상태, 12_design_spec 29-1. 375 는 웹 시안이 없어 `디자인/SC-020 · 앱` 을 배치 참고로 씀) |
 | `/clubs/[clubId]` | `2456-2794` | SC-006 '관리자 톡방 새 메시지 {n}' 줄 · `디자인/SC-006` 안의 줄 · 프레임 1920x2186 · 참조 `club-home.png` 안의 같은 자리 (스펙 0025, 모임 관리자에게 안 읽은 메시지가 있을 때만, 12_design_spec 27-9) |
 
 ### 공통 요소 ↔ 노드
@@ -286,6 +290,11 @@ pyeolchim-web/
 | `TmSelect` | `-` | 시각 칸 `components/common/tm-select/tm-select.tsx`. 회차 폼에서 옮겼고 투표 만들기의 마감 칸이 함께 쓴다(스펙 0021) |
 | `UnreadCountBadge` | `-` | 안 읽은 수 배지 `components/common/unread-count-badge/unread-count-badge.tsx`. 디자인 노드는 count-badge `2540-17216` 이다. 모임 탭·내 모임 카드·홈의 내 모임 카드가 쓴다(스펙 0024, 12_design_spec 26-10). 수를 더하지 않고 채팅방마다의 수 목록 `unreadCountList` 로 받는다(스펙 0025) |
 | `ReportDialog` | `-` | 신고 팝업 `components/common/report-dialog/report-dialog.tsx`. 디자인 노드는 modal `2487-6700`·modal-header `2480-4397`·radio `2423-803` 이다. 제목·사유 목록·글자 수 상한을 밖에서 받고 채팅의 메시지 신고가 쓴다(스펙 0024, 12_design_spec 26-9) |
+| `SettingSectionCard` | `-` | 제목이 있는 설정 카드 `components/common/setting-section-card/setting-section-card.tsx`. 디자인 노드는 settings-card `2496-10590` 이고 화면 안의 프레임이라 Figma 컴포넌트 정의가 없다. 모임 설정과 내 정보가 쓴다. `SettingCard` 와는 다른 컴포넌트다(스펙 0027, 12_design_spec 29-3) |
+| `SettingSectionRow` | `2493-8075` | Code Connect `components/common/setting-section-card/setting-section-row.figma.ts` · 설정 카드의 줄 `components/common/setting-section-card/setting-section-row.tsx`. 디자인 노드는 setting-row `2493-8075` 이다(스펙 0027) |
+| `ProfileAvatar` | `-` | 사진 또는 첫 글자 원 `components/common/profile-avatar/profile-avatar.tsx`. 디자인 노드는 avatar `2496-10594` 이고 화면 안의 프레임이라 Figma 컴포넌트 정의가 없다. 헤더와 내 정보가 쓴다(스펙 0027) |
+| `SideMenu` | `-` | 왼쪽 메뉴 `components/common/side-menu/side-menu.tsx`. 디자인 노드는 side-menu-item `2496-10238` 이다(스펙 0027) |
+| `SideMenuItem` | `2496-10238` | Code Connect `components/common/side-menu/side-menu-item.figma.ts` · 왼쪽 메뉴의 줄 `components/common/side-menu/side-menu-item.tsx`. 디자인 노드는 side-menu-item `2496-10238` 이다(스펙 0027) |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.
 추출은 메인/오케스트레이터 단계에서 하고 **확정 텍스트로 하달한다** (로스터 서브에이전트는

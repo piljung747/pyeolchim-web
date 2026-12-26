@@ -6,10 +6,11 @@ export type ToastVariant = 'default' | 'unknownResult';
 
 export type ShowToastOptions =
   | { variant?: 'default'; message: string }
-  | { variant: 'unknownResult'; onRetry: () => void };
+  | { variant: 'unknownResult'; onRetry: () => void; isKept?: boolean };
 
 export interface ToastContextValue {
   showToast: (options: ShowToastOptions) => number;
+  showNextToast: (options: ShowToastOptions) => number;
   hideToast: (id: number) => void;
 }
 

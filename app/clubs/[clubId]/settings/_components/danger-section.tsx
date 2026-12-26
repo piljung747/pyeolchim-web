@@ -1,13 +1,13 @@
 import Link from 'next/link';
 
+import { SettingSectionCard } from '@/components/common/setting-section-card/setting-section-card';
+import { SettingSectionRow } from '@/components/common/setting-section-card/setting-section-row';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/constants/routes';
 import { cn } from '@/lib/utils';
 
 import { CLUB_SETTING_TEXT } from '../constants';
 import type { DangerSectionProps } from '../types';
-import { ClubSettingCard } from './club-setting-card';
-import { ClubSettingRow } from './club-setting-row';
 
 const CLUB_CLOSE_DESCRIPTION_ID = 'club-setting-club-close-description';
 
@@ -30,20 +30,20 @@ export function DangerSection({
 
   if (!isLeader) {
     return (
-      <ClubSettingCard title={CLUB_SETTING_TEXT.DANGER_TITLE} isDanger>
-        <ClubSettingRow title={CLUB_SETTING_TEXT.CLUB_LEAVE} description={CLUB_SETTING_TEXT.CLUB_LEAVE_DESCRIPTION}>
+      <SettingSectionCard title={CLUB_SETTING_TEXT.DANGER_TITLE} isDanger>
+        <SettingSectionRow title={CLUB_SETTING_TEXT.CLUB_LEAVE} description={CLUB_SETTING_TEXT.CLUB_LEAVE_DESCRIPTION}>
           <Button type="button" variant="secondary" size="sm" className={styles.action} onClick={onClubLeaveClick}>
             {CLUB_SETTING_TEXT.CLUB_LEAVE}
           </Button>
-        </ClubSettingRow>
-      </ClubSettingCard>
+        </SettingSectionRow>
+      </SettingSectionCard>
     );
   }
 
   return (
-    <ClubSettingCard title={CLUB_SETTING_TEXT.DANGER_TITLE} isDanger>
+    <SettingSectionCard title={CLUB_SETTING_TEXT.DANGER_TITLE} isDanger>
       {clubCloseAvailability !== null && !isClubClosed && (
-        <ClubSettingRow
+        <SettingSectionRow
           title={CLUB_SETTING_TEXT.CLUB_CLOSE}
           description={
             isMeetingNotEnded ? CLUB_SETTING_TEXT.MEETING_NOT_ENDED : CLUB_SETTING_TEXT.CLUB_CLOSE_DESCRIPTION
@@ -61,9 +61,9 @@ export function DangerSection({
           >
             {CLUB_SETTING_TEXT.CLUB_CLOSE}
           </Button>
-        </ClubSettingRow>
+        </SettingSectionRow>
       )}
-      <ClubSettingRow title={CLUB_SETTING_TEXT.CLUB_DELETE} description={CLUB_SETTING_TEXT.CLUB_DELETE_DESCRIPTION}>
+      <SettingSectionRow title={CLUB_SETTING_TEXT.CLUB_DELETE} description={CLUB_SETTING_TEXT.CLUB_DELETE_DESCRIPTION}>
         <Button
           type="button"
           variant="secondary"
@@ -73,14 +73,14 @@ export function DangerSection({
         >
           {CLUB_SETTING_TEXT.CLUB_DELETE}
         </Button>
-      </ClubSettingRow>
+      </SettingSectionRow>
       {!isClubClosed && (
-        <ClubSettingRow title={CLUB_SETTING_TEXT.CLUB_LEAVE} description={CLUB_SETTING_TEXT.LEADER_LEAVE_DESCRIPTION}>
+        <SettingSectionRow title={CLUB_SETTING_TEXT.CLUB_LEAVE} description={CLUB_SETTING_TEXT.LEADER_LEAVE_DESCRIPTION}>
           <Button asChild variant="secondary" size="sm" className={styles.action}>
             <Link href={ROUTES.CLUB_MEMBERS(clubId)}>{CLUB_SETTING_TEXT.CLUB_MEMBERS_LINK}</Link>
           </Button>
-        </ClubSettingRow>
+        </SettingSectionRow>
       )}
-    </ClubSettingCard>
+    </SettingSectionCard>
   );
 }

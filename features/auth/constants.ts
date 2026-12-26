@@ -20,6 +20,8 @@ export const SOCIAL_LOGIN_STORAGE_KEY = {
   SOCIAL_SIGNUP: 'socialLogin.socialSignup',
   OTHER_SIGNUP_METHOD: 'socialLogin.otherSignupMethod',
   ERROR_CODE: 'socialLogin.errorCode',
+  SOCIAL_LINK: 'socialLogin.socialLink',
+  SOCIAL_LINK_RESULT: 'socialLogin.socialLinkResult',
 } as const;
 
 export const GUEST_ROUTES: readonly string[] = [ROUTES.LOGIN, ROUTES.SIGNUP, ROUTES.PASSWORD_RESET];
@@ -30,6 +32,8 @@ export const PROTECTED_ROUTES: readonly string[] = [
   ROUTES.INVITE_CODE,
   ROUTES.NOTIFICATIONS,
   ROUTES.MY_RECORDS,
+  ROUTES.ACCOUNT,
+  ROUTES.ACCOUNT_WITHDRAWAL,
 ];
 
 // /clubs/[clubId] 처럼 목록으로 다 적을 수 없는 보호 화면은 경로 앞부분으로 판정한다

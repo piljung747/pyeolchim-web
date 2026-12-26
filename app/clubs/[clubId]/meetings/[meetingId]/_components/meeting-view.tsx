@@ -9,6 +9,7 @@ import {
   isMeetingFull,
   toMeetingDtmRangeText,
   toMeetingDtmText,
+  toMemberNickname,
   toRsvpStatText,
   type MeetingResponse,
 } from '@/services/club';
@@ -120,7 +121,9 @@ export function MeetingView({
     value: toMeetingDtmText(meeting.rsvpDeadlineDtm),
   };
   const presenterRowList: MeetingInfoRow[] =
-    meeting.presenterNickname === null ? [] : [{ label: MEETING_TEXT.PRESENTER_LABEL, value: meeting.presenterNickname }];
+    meeting.presenterAccountId === null
+      ? []
+      : [{ label: MEETING_TEXT.PRESENTER_LABEL, value: toMemberNickname(meeting.presenterNickname) }];
   const webInfoRowList = [dtmRow, placeRow, rsvpDeadlineRow, ...presenterRowList];
   const isStarted = !isBeforeStart && !isCancelled;
   const mobileInfoRowList = isStarted ? [dtmRow, placeRow, ...presenterRowList] : [dtmRow, placeRow, rsvpDeadlineRow];

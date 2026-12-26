@@ -5,13 +5,13 @@ import { BookCover } from '@/components/common/book-cover/book-cover';
 import { LockIcon } from '@/components/common/icons/lock-icon';
 import { Badge } from '@/components/ui/badge';
 import {
+  CLUB_MEMBER_ROLE_TEXT,
   CLUB_TYPE_TEXT,
   MEETING_METHOD_TEXT,
   RECRUIT_STAT_TEXT,
   toClubImageProps,
   toEndTmText,
   toMeetingDtmText,
-  toMemberNickname,
   toRegularScheduleText,
   type ClubIntroductionResponse,
 } from '@/services/club';
@@ -151,7 +151,7 @@ export function ClubIntroductionView({
             <h1 className={styles.clubName}>{clubName}</h1>
             <p className={styles.headerInfo}>
               {CLUB_INTRODUCTION_TEXT.LEADER_AND_SINCE(
-                toMemberNickname(leaderNickname),
+                leaderNickname ?? CLUB_MEMBER_ROLE_TEXT.MEMBER,
                 Number(registerDtm.slice(0, 4)),
                 Number(registerDtm.slice(5, 7))
               )}

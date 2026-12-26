@@ -13,7 +13,6 @@ import {
   CLUB_ERROR_MESSAGE,
   JOIN_REQUEST_REGISTER_REJECTED_ERROR_CODE_LIST,
   CLUB_FIELD_ERROR_MESSAGE,
-  CLUB_MEMBER_ROLE_TEXT,
   DAY_OF_WEEK_TEXT,
   DEFAULT_IMAGE_SRC,
   MAX_MEMBER_COUNT_BELOW_OCCUPIED_COUNT_MESSAGE,
@@ -22,6 +21,7 @@ import {
   RSVP_OPTION_TEXT,
   RSVP_STAT_TEXT,
   WEEK_OF_MONTH_TEXT,
+  WITHDRAWN_MEMBER_NICKNAME,
   type ClubFieldErrorKey,
   type ClubFieldErrorMessages,
   type MeetingFieldErrorKey,
@@ -643,7 +643,7 @@ export const isMeetingFull = ({
 export const toRsvpStatText = ({ rsvpStat, waitingNo }: Pick<RsvpResponse, 'rsvpStat' | 'waitingNo'>): string =>
   rsvpStat === 'WAITING' ? `${RSVP_STAT_TEXT.WAITING} ${waitingNo}번` : RSVP_STAT_TEXT[rsvpStat];
 
-export const toMemberNickname = (nickname: string | null): string => nickname ?? CLUB_MEMBER_ROLE_TEXT.MEMBER;
+export const toMemberNickname = (nickname: string | null): string => nickname ?? WITHDRAWN_MEMBER_NICKNAME;
 
 export const getRsvpOptionList = ({
   clubType,

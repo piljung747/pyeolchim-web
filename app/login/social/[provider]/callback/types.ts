@@ -5,4 +5,5 @@ export interface SocialLoginCallbackContentProps {
   state: string | null;
   authorizationCode: string | null;
   error: string | null;
+  hasSessionMarker: boolean;
 }

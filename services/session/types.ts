@@ -3,5 +3,6 @@ export interface SessionResponse {
   userId: string;
   roles: string[];
   nickname: string;
+  profileFileId: string | null;
   signupYear: number;
 }

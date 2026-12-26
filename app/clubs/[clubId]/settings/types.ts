@@ -164,21 +164,6 @@ export interface ClubSettingViewProps {
   danger: DangerSectionProps;
 }
 
-export interface ClubSettingCardProps {
-  title: string;
-  titleId?: string;
-  isDanger?: boolean;
-  children: ReactNode;
-}
-
-export interface ClubSettingRowProps {
-  title: string;
-  titleId?: string;
-  description: string;
-  descriptionId?: string;
-  children: ReactNode;
-}
-
 export type ClubSettingAlertProps = Omit<ClubAlertFrameProps, 'title' | 'description' | 'confirmLabel'>;
 
 export interface ClubDeleteAlertProps extends ClubSettingAlertProps {
