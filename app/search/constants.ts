@@ -21,13 +21,6 @@ export const CLUB_SEARCH_TEXT = {
   FILTER_CLEAR: '필터 지우기',
   CLUB_REGISTER_GUIDE: '직접 모임을 열어 보세요',
   CLUB_REGISTER: '모임 만들기',
-  PAGINATION: '쪽 번호',
-  PAGE: (page: number) => `${page}쪽`,
-  FIRST_PAGE: '첫 쪽',
-  PREVIOUS_PAGE: '이전 쪽',
-  NEXT_PAGE: '다음 쪽',
-  LAST_PAGE: '마지막 쪽',
-  ELLIPSIS: '…',
 } as const;
 
 export const CLUB_SEARCH_STORAGE_KEY = {

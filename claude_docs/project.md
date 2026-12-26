@@ -39,7 +39,6 @@ pyeolchim-web/
 
 | 라우트 | 상수 | 화면 | 근거 |
 |---|---|---|---|
-| `/` | `ROUTES.HOME` | SC-003 홈 | 스펙 0013. `PROTECTED_ROUTES` 가 막는다 |
 | `/clubs/new` | `ROUTES.CLUB_REGISTER` | 모임 만들기 | 스펙 0009 |
 | `/clubs/[clubId]` | `ROUTES.CLUB_HOME(clubId)` | SC-006 모임 홈 | 스펙 0013. 모임원만 본다 |
 | `/clubs/[clubId]/meetings` | `ROUTES.MEETINGS(clubId)` | SC-007 회차 목록 | 스펙 0011. 모임원만 본다. `/clubs/` 접두라 `PROTECTED_ROUTE_PREFIXES` 가 이미 막는다 |
@@ -68,13 +67,18 @@ pyeolchim-web/
 | `/account` | `ROUTES.ACCOUNT` | SC-019 내 정보 | 스펙 0027. `/clubs/` 밖이라 `PROTECTED_ROUTES` 에 따로 더한다 |
 | `/account/withdrawal` | `ROUTES.ACCOUNT_WITHDRAWAL` | SC-020 회원 탈퇴 | 스펙 0027. `PROTECTED_ROUTES` 가 막는다 |
 
-로그인이 필요 없는 공개 라우트는 이 표에 넣지 않고 아래 문단에 적는다. 지금은 세 개다. 셋 모두 `/clubs/` 밖에 두어 보호 접두에 걸리지 않는다.
+로그인이 필요 없는 공개 라우트는 이 표에 넣지 않고 아래 목록에 적는다. 지금은 여덟 개다. 모두 `/clubs/` 밖에 두어 보호 접두에 걸리지 않고, `PROTECTED_ROUTES` 에도 넣지 않는다.
 
 - `/invite/[inviteLinkToken]`(`ROUTES.INVITE(token)`, SC-002 링크로 옴, 스펙 0010): 비로그인 방문자도 열 수 있고, [참여하기] 를 누르면 `returnTo` 를 달아 `/login` 으로 보낸다.
 - `/search`(`ROUTES.CLUB_SEARCH`, SC-025 모임 찾기, 스펙 0015 · 0016): 세션이 있으면 인증 조회 E60, 없으면 공개 조회 E48 을 쓴다. E60 이 401 이면 E48 로 바꾼다.
 - `/introduction/[clubId]`(`ROUTES.CLUB_INTRODUCTION(clubId)`, SC-026 모임 소개, 스펙 0015): 세션이 있으면 인증 조회 E50, 없으면 공개 조회 E49 를 쓴다.
+- `/`(`ROUTES.HOME`, 비로그인은 SC-001 서비스 소개, 로그인은 SC-003 홈, 스펙 0013 · 0028): 세션 마커가 있거나 이 문서의 세션이 `ACTIVE` 면 홈을 `SessionGuard` 로 감싸 열고, 아니면 API 를 부르지 않는 서비스 소개를 보인다(`useIsHomeVisible`). 만료로 끝난 세션은 `/login` 으로 가고, 로그아웃과 탈퇴의 도착지는 `/` 다(ADR 0189).
+- `/terms`(`ROUTES.TERMS(termsType?)`, SC-023 약관·정책, 스펙 0028): 세션이 있으면 왼쪽 메뉴가 붙는다.
+- `/service-notices`(`ROUTES.SERVICE_NOTICES(params)`, SC-022 서비스 공지, 스펙 0028): 세션이 있으면 왼쪽 메뉴가 붙는다.
+- `/inquiries`(`ROUTES.INQUIRIES`, SC-021 문의하기, 스펙 0028): 세션이 있으면 `SessionGuard` 안의 문의하기를, 없으면 문의 메일 안내를 보인다.
+- `/team`(`ROUTES.TEAM`, SC-041 팀 소개, 스펙 0028): 세션과 관계없이 같은 화면이고 왼쪽 메뉴가 없다.
 
-위 세 화면은 세션 유무를 `useHasSession(hasSessionMarker)` 로 판정한다. 브라우저 문서에서 로그인, 갱신, 로그아웃을 겪었으면 그 상태를 쓰고, 아직 모르면 서버가 준 세션 마커를 쓴다. 세 화면과 초대 코드 화면은 브라우저의 뒤로 가기 캐시에서 되살아난 문서에서 열리면 문서를 다시 받는다 (`useReloadOnRestore`, ADR 0152).
+찾기, 모임 소개, 초대 링크, 약관, 서비스 공지, 문의하기는 세션 유무를 `useHasSession(hasSessionMarker)` 로 판정한다. 브라우저 문서에서 로그인, 갱신, 로그아웃을 겪었으면 그 상태를 쓰고, 아직 모르면 서버가 준 세션 마커를 쓴다. 위 여섯 화면, `/`, 초대 코드 화면은 브라우저의 뒤로 가기 캐시에서 되살아난 문서에서 열리면 문서를 다시 받는다 (`useReloadOnRestore`, ADR 0152).
 
 ## 6. 공유 패키지
 
@@ -95,7 +99,7 @@ pyeolchim-web/
 - zod `^4.4.3`
 - Tailwind `^4.3.3`
 - `tus-js-client` `4.3.1` (MIT) · 모임 이미지 올리기의 TUS 클라이언트 (ADR 0119)
-- `heic-to` `1.6.7` (LGPL-3.0) · HEIC 디코더. 상용 배포 허용과 고지 위치는 요청자가 정한다 (ADR 0119)
+- `heic-to` `1.6.7` (LGPL-3.0) · HEIC 디코더. 2026-12-21 요청자가 쓰기로 정했다. 고지는 `THIRD_PARTY_NOTICES.md` · `public/licenses/` 와 `/terms` 맨 아래 '오픈소스 라이선스' 에 있고, 배포 전 법무 확인은 따로 한다 (ADR 0119)
 - 카카오 JavaScript SDK `2.8.5` (Apache-2.0) · CDN 스크립트를 `integrity` 와 함께 공유 팝업이 열릴 때 불러온다. npm 의존성이 아니다 (ADR 0126)
 - 모바일 모양 중단점은 768 이고 Tailwind `md` 와 같다. 768 미만이 모바일, 이상이 웹이다. 768 은 디자인이 정하지 않은 임의 결정이고 태블릿은 범위 밖이다 (스펙 0011, 선언 자리는 `context.md` Open questions)
 - 응답 봉투는 제공 측 `@DatauApiResponse` 를 그대로 안다 (`code`/`message`/`data`/`errors`)
@@ -251,6 +255,12 @@ pyeolchim-web/
 | `/clubs/[clubId]/records/[recordId]` | `2487-7074` | SC-013 읽기 전용, 프레임 1920x587, 참조 `record-detail-readonly.png` (스펙 0026, 모임을 나간 작성자 계정, 12_design_spec 28-8) |
 | `/account` | `2496-10453` | SC-019 내 정보, 프레임 1920x1682, 참조 `account-settings.png` (스펙 0027, 사진 없는 카카오 가입 계정, 12_design_spec 29-1. 375 는 웹 시안이 없어 `디자인/SC-019 · 앱` 을 배치 참고로 씀) |
 | `/account/withdrawal` | `2502-10163` | SC-020 회원 탈퇴, 프레임 1920x1136, 참조 `account-withdrawal.png` (스펙 0027, 모임장인 모임이 하나이고 체크하지 않은 상태, 12_design_spec 29-1. 375 는 웹 시안이 없어 `디자인/SC-020 · 앱` 을 배치 참고로 씀) |
+| `/` | `2037-1871` | SC-001 서비스 소개(비로그인) · `화면 원본` 페이지의 와이어프레임 `화면/SC-001` · 프레임 1440x1504 · 참조 `service-intro-wireframe.png` (스펙 0028, 디자인 시안이 없어 칸 순서와 내용만 대조, 12_design_spec 30-5) |
+| `/inquiries` | `2502-10261` | SC-021 문의하기 · `디자인/SC-021` · 프레임 1920x1341 · 참조 `inquiry.png` (스펙 0028, 새 문의를 펼친 상태, 12_design_spec 30-7) |
+| `/service-notices` | `2502-10406` | SC-022 서비스 공지 · `디자인/SC-022` · 프레임 1920x1011 · 참조 `service-notice.png` (스펙 0028, 첫 공지를 펼친 상태, 12_design_spec 30-8) |
+| `/terms` | `2502-10566` | SC-023 약관·정책 · `디자인/SC-023` · 프레임 1920x1012 · 참조 `terms.png` (스펙 0028, 12_design_spec 30-6) |
+| `/team` | `2504-10801` | SC-041 팀 소개 · `디자인/SC-041` · 프레임 1920x1069 · 참조 `team.png` (스펙 0028, 12_design_spec 30-9) |
+| `/` | `2665-29743` | SC-003 홈의 공지 띠 · `디자인/SC-003 · 처음` 안의 띠 · 프레임 1920x2093 · 참조 `home-empty.png` 안의 같은 자리 (스펙 0028, 12_design_spec 30-8) |
 | `/clubs/[clubId]` | `2456-2794` | SC-006 '관리자 톡방 새 메시지 {n}' 줄 · `디자인/SC-006` 안의 줄 · 프레임 1920x2186 · 참조 `club-home.png` 안의 같은 자리 (스펙 0025, 모임 관리자에게 안 읽은 메시지가 있을 때만, 12_design_spec 27-9) |
 
 ### 공통 요소 ↔ 노드
@@ -295,6 +305,10 @@ pyeolchim-web/
 | `ProfileAvatar` | `-` | 사진 또는 첫 글자 원 `components/common/profile-avatar/profile-avatar.tsx`. 디자인 노드는 avatar `2496-10594` 이고 화면 안의 프레임이라 Figma 컴포넌트 정의가 없다. 헤더와 내 정보가 쓴다(스펙 0027) |
 | `SideMenu` | `-` | 왼쪽 메뉴 `components/common/side-menu/side-menu.tsx`. 디자인 노드는 side-menu-item `2496-10238` 이다(스펙 0027) |
 | `SideMenuItem` | `2496-10238` | Code Connect `components/common/side-menu/side-menu-item.figma.ts` · 왼쪽 메뉴의 줄 `components/common/side-menu/side-menu-item.tsx`. 디자인 노드는 side-menu-item `2496-10238` 이다(스펙 0027) |
+| `ExpandableRow` | `2492-7944` | Code Connect `components/common/expandable-row/expandable-row.figma.ts`. 펼치는 줄. 모임 공지 · 문의 · 서비스 공지가 쓴다. 문의와 서비스 공지는 `variant="badgeTop"` 이고, 줄의 선은 부모가 그린다(스펙 0028) |
+| `Pagination` | `2446-2750` | Code Connect `components/common/pagination/pagination.figma.ts`. 쪽 번호. 찾기와 서비스 공지가 쓴다. 서비스 공지는 `align="start"` 다(스펙 0028) |
+| `SideMenuFrame` | `-` | 제목과 왼쪽 메뉴의 화면 틀 `components/common/side-menu/side-menu-frame.tsx`. 내 정보 · 약관 · 서비스 공지 · 문의가 쓴다. `hasSession` 이 참이면 `SideMenu` 를 그리고 세션 조회를 실행한다(스펙 0028) |
+| `ServiceNoticeBody` | `-` | 서비스 공지의 본문 `components/common/service-notice-body/service-notice-body.tsx`. 굵게와 `https:` 링크만 그린다(BE ADR 0188, 스펙 0028) |
 
 규격(토큰·간격·타이포·상태 변형)은 **복제하지 않는다** — 위 소스가 SSOT 다.
 추출은 메인/오케스트레이터 단계에서 하고 **확정 텍스트로 하달한다** (로스터 서브에이전트는

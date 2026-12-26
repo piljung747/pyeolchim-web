@@ -9,6 +9,7 @@ import {
   signupClubTestAccountThroughScreen,
   type ClubTestAccount,
 } from './helpers/club';
+import { expectHome } from './helpers/first-screen';
 import { waitForHydration } from './helpers/hydration';
 import {
   inviteCodeConfirmDialog,
@@ -135,6 +136,7 @@ function registerMeetingOnDt(
 async function openHome(page: Page): Promise<Locator> {
   await page.goto('/');
   const main = page.getByRole('main');
+  await expectHome(page);
   await expect(main.getByRole('heading', { name: TEXT.BANNER_TITLE, level: 1 })).toBeVisible();
   await waitForHydration(page);
   return main;

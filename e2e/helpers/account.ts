@@ -3,6 +3,7 @@ import { expect, type Page, type Response, type TestInfo } from '@playwright/tes
 import { markPartUnjudged } from './annotation';
 import { isPost } from './backend';
 import { submitFakeSocialProvider } from './fake-social-provider';
+import { expectServiceIntroduction } from './first-screen';
 import { waitForHydration } from './hydration';
 import { readVerificationMail } from './mailpit';
 
@@ -125,7 +126,14 @@ export async function submitLogout(page: Page): Promise<void> {
 
 export async function logoutThroughScreen(page: Page): Promise<void> {
   await submitLogout(page);
+  await expectServiceIntroduction(page);
+}
+
+// 로그아웃한 자리에서 다시 로그인하는 시험이 문서를 새로 열지 않게 헤더의 링크로 간다
+export async function openLoginThroughHeader(page: Page): Promise<void> {
+  await page.getByRole('banner').getByRole('link', { name: '로그인', exact: true }).click();
   await expect(page).toHaveURL((url) => url.pathname === '/login');
+  await expect(page.getByLabel('비밀번호', { exact: true })).toBeVisible();
 }
 
 // 문서를 새로 열면 안 되는 시험이 쓴다

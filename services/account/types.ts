@@ -10,6 +10,8 @@ export interface LoginMethodResponse {
 
 export interface AccountResponse {
   nickname: string;
+  // 가입한 이메일이다. 비밀번호가 없거나 가입한 소셜을 해제해도 있다
+  email: string;
   profileFileId: string | null;
   // 지금 켜져 있는지가 아니라 동의한 적이 있는지다
   emailNotificationAgreed: boolean;

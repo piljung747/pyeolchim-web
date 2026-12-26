@@ -1,12 +1,14 @@
-import { DisabledLink } from '@/components/common/disabled-link/disabled-link';
+import Link from 'next/link';
+
 import { ChevronRightIcon } from '@/components/common/icons/chevron-right-icon';
 import { SIDE_MENU_TEXT } from '@/components/common/side-menu/constants';
+import { ROUTES } from '@/constants/routes';
 
-const MENU_LABEL_LIST = [
-  SIDE_MENU_TEXT.CONTACT,
-  SIDE_MENU_TEXT.NOTICE,
-  SIDE_MENU_TEXT.TERMS,
-  SIDE_MENU_TEXT.TEAM,
+const MENU_ITEM_LIST = [
+  { label: SIDE_MENU_TEXT.INQUIRIES, href: ROUTES.INQUIRIES },
+  { label: SIDE_MENU_TEXT.SERVICE_NOTICES, href: ROUTES.SERVICE_NOTICES() },
+  { label: SIDE_MENU_TEXT.TERMS, href: ROUTES.TERMS() },
+  { label: SIDE_MENU_TEXT.TEAM, href: ROUTES.TEAM },
 ] as const;
 
 const styles = {
@@ -17,11 +19,11 @@ const styles = {
 export function AccountMobileMenu() {
   return (
     <nav aria-label={SIDE_MENU_TEXT.LABEL} className={styles.root}>
-      {MENU_LABEL_LIST.map((label) => (
-        <DisabledLink key={label} className={styles.item}>
+      {MENU_ITEM_LIST.map(({ label, href }) => (
+        <Link key={href} href={href} prefetch={false} className={styles.item}>
           {label}
           <ChevronRightIcon variant="meetingRow" />
-        </DisabledLink>
+        </Link>
       ))}
     </nav>
   );

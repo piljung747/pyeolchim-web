@@ -1,14 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useRef, useTransition } from 'react';
 
 import { BellIcon } from '@/components/common/icons/bell-icon';
 import { LogoWordmarkIcon } from '@/components/common/icons/logo-wordmark-icon';
 import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { ROUTE_PREFIX, ROUTES } from '@/constants/routes';
-import { isProtectedRoute, useEndSession, useSessionGuardResetCount } from '@/features/auth';
+import {
+  isProtectedRoute,
+  useEndSession,
+  useHasSessionWithoutReload,
+  useSessionGuardResetCount,
+} from '@/features/auth';
 import { useLogout } from '@/hooks/queries/auth/use-auth-queries';
 import { useChatUnreadCounts, useRefetchChatUnreadCounts } from '@/hooks/queries/chat/use-chat-queries';
 import { useNotificationUnreadCount } from '@/hooks/queries/notification/use-notification-queries';
@@ -19,8 +25,12 @@ import { isUnauthorizedError } from '@/services/auth';
 import { toChatUnreadCountText } from '@/services/chat';
 
 import { AppHeaderMobileMenu } from './app-header-mobile-menu';
-import { APP_HEADER_TEXT } from './constants';
+import { APP_HEADER_TEXT, OPTIONAL_SESSION_ROUTES } from './constants';
 import { ProfileMenu } from './profile-menu';
+
+interface AppHeaderProps {
+  hasSessionMarker: boolean;
+}
 
 // 종·메뉴는 그림 24 를 그대로 두고 누르는 영역만 세로 44, 가로는 두 아이콘의 피치 36 의 절반씩까지 넓힌다
 // 768 미만은 모바일 헤더다. 서버 HTML 과 첫 렌더가 같도록 모양은 CSS 중단점으로만 가른다
@@ -45,15 +55,18 @@ const styles = {
   profile: 'hidden md:block',
 };
 
-// middleware 가 마커 유무로 보내는 곳이 갈리는 목적지는 받은 리다이렉트가 라우터 캐시에 남지 않게 미리 받지 않고, 비로그인 로고는 문서 이동으로 보낸다
-export function AppHeader() {
+// 세션 마커로 화면이나 이동이 갈리는 목적지는 로그인·종료 전에 받은 결과가 라우터 캐시에 남지 않게 미리 받지 않고, 비로그인 로고는 다른 탭의 로그인을 알 수 있게 문서 이동으로 보낸다
+export function AppHeader({ hasSessionMarker }: AppHeaderProps) {
   // 다른 탭에서 계정이 바뀌면 앞 계정의 로그아웃이 답을 받지 못한 채 남으므로 세션 게이트와 함께 새로 만든다
-  return <AppHeaderContent key={useSessionGuardResetCount()} />;
+  return <AppHeaderContent key={useSessionGuardResetCount()} hasSessionMarker={hasSessionMarker} />;
 }
 
-function AppHeaderContent() {
+function AppHeaderContent({ hasSessionMarker }: AppHeaderProps) {
   const pathname = usePathname();
-  // 세션 조회는 보호 화면의 세션 게이트만 실행한다 — 공개 화면에서 401 을 만들지 않으려고 헤더는 캐시만 읽는다
+  const router = useRouter();
+  const [isOpeningLogin, startLoginTransition] = useTransition();
+  const isLoginRequestedRef = useRef(false);
+  // 공개 화면에서 401 을 만들지 않으려고 헤더는 캐시만 읽는다. 조회는 세션이 있다고 본 화면이 실행한다
   const session = useSession({ enabled: false });
   const endSession = useEndSession();
   const logoutMutation = useLogout();
@@ -71,7 +84,11 @@ function AppHeaderContent() {
     chatUnreadCount.managerChatUnreadCount ?? 0,
   ]);
   const hasUnreadChat = chatRoomUnreadCountList.some((chatRoomUnreadCount) => chatRoomUnreadCount > 0);
-  const isSessionLoading = nickname === undefined && isProtectedRoute(pathname);
+  // 루트 레이아웃은 소프트 이동으로 다시 받지 않아 마커가 로그아웃 뒤에도 옛 값이므로, 이 문서에서 겪은 종료를 앞세운다
+  const hasSession = useHasSessionWithoutReload(hasSessionMarker);
+  const isSessionExpected =
+    isProtectedRoute(pathname) || session.isFetching || (hasSession && OPTIONAL_SESSION_ROUTES.includes(pathname));
+  const isSessionLoading = nickname === undefined && isSessionExpected;
   const isHomeMenuActive = pathname === ROUTES.HOME;
   const isClubMenuActive = pathname.startsWith(ROUTE_PREFIX.CLUB);
   const isMyRecordMenuActive = pathname === ROUTES.MY_RECORDS || pathname.startsWith(ROUTE_PREFIX.MY_RECORDS);
@@ -85,6 +102,28 @@ function AppHeaderContent() {
     { label: APP_HEADER_TEXT.MY_RECORD, href: ROUTES.MY_RECORDS, isActive: isMyRecordMenuActive },
     { label: APP_HEADER_TEXT.MY_INFO, href: ROUTES.ACCOUNT, isActive: pathname === ROUTES.ACCOUNT },
   ];
+
+  // 라우터는 로그인 화면에서 홈으로 되돌려진 응답의 새 마커를 버리고 그 이동을 기억해 다음 '로그인' 도 막으므로, 되돌려졌을 때만 문서로 열어 둘 다 푼다
+  useEffect(() => {
+    if (isOpeningLogin || !isLoginRequestedRef.current) return;
+    isLoginRequestedRef.current = false;
+    if (pathname === ROUTES.HOME) window.location.replace(ROUTES.LOGIN);
+  }, [isOpeningLogin, pathname]);
+
+  // 기다리다 뒤로 가서 홈에 온 것은 되돌려진 것이 아니다
+  useEffect(() => {
+    const handlePopState = () => {
+      isLoginRequestedRef.current = false;
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleLoginNavigate = (event: { preventDefault: () => void }) => {
+    event.preventDefault();
+    isLoginRequestedRef.current = true;
+    startLoginTransition(() => router.push(ROUTES.LOGIN));
+  };
 
   const handleLogout = () =>
     logoutMutation.mutate(undefined, {
@@ -193,7 +232,12 @@ function AppHeaderContent() {
         ) : (
           !isSessionLoading && (
             <div className={styles.guestRight}>
-              <Link href={ROUTES.LOGIN} prefetch={false} className={styles.loginLink}>
+              <Link
+                href={ROUTES.LOGIN}
+                prefetch={false}
+                onNavigate={handleLoginNavigate}
+                className={styles.loginLink}
+              >
                 {APP_HEADER_TEXT.LOGIN}
               </Link>
             </div>

@@ -1,4 +1,4 @@
-import type { Faq, UpcomingMeetingViewType } from './types';
+import type { ExampleClub, Faq, UpcomingMeetingViewType, UsageStep } from './types';
 
 export const HOME_TEXT = {
   BANNER_TITLE: '같이 읽을 사람, 여기서 만나요',
@@ -36,10 +36,13 @@ export const HOME_TEXT = {
   INVITE_CODE_GUIDE: '초대 코드를 받았다면',
   INVITE_CODE_JOIN: '코드로 참여',
   FAQ_TITLE: '자주 묻는 질문',
+  SERVICE_NOTICE_LINK: '자세히',
+  SERVICE_NOTICE_CLOSE: '공지 닫기',
 } as const;
 
 export const HOME_STORAGE_KEY = {
   UPCOMING_MEETING_VIEW_TYPE: 'home.upcomingMeetingViewType',
+  CLOSED_SERVICE_NOTICE_ID_LIST: 'home.closedServiceNoticeIdList',
 } as const;
 
 export const UPCOMING_MEETING_VIEW_TYPE_OPTION_LIST: readonly { value: UpcomingMeetingViewType; label: string }[] = [
@@ -47,7 +50,7 @@ export const UPCOMING_MEETING_VIEW_TYPE_OPTION_LIST: readonly { value: UpcomingM
   { value: 'calendar', label: '달력' },
 ];
 
-export const FAQ_LIST: readonly Faq[] = [
+export const HOME_FAQ_LIST: readonly Faq[] = [
   {
     question: '무료로 쓸 수 있나요?',
     answer:
@@ -66,6 +69,74 @@ export const FAQ_LIST: readonly Faq[] = [
   {
     question: '아는 사람끼리만 모일 수 있나요?',
     answer: '네, 비공개 모임으로 만들면 돼요. 찾기에 나오지 않고, 초대 링크나 초대 코드를 받은 사람만 들어올 수 있어요.',
+  },
+];
+
+export const SERVICE_INTRODUCTION_TEXT = {
+  EXAMPLE_CLUB_TITLE: '이번 주 모집 중인 모임',
+  EXAMPLE_CLUB_MORE: '더 보기',
+  MEMBER_COUNT: (memberCount: number, maxMemberCount: number) => `${memberCount}/${maxMemberCount}명`,
+  USAGE_TITLE: '이렇게 써요',
+} as const;
+
+export const EXAMPLE_CLUB_LIST: readonly ExampleClub[] = [
+  {
+    clubName: '토요 아침 고전 읽기',
+    clubType: 'REGULAR',
+    defaultImageId: 1,
+    bookTitle: '데미안',
+    scheduleRegionText: '매주 토요일 오전 9:00 · 마포구',
+    memberCount: 6,
+    maxMemberCount: 10,
+  },
+  {
+    clubName: '한 권 끝장 토론: 소년이 온다',
+    clubType: 'ONE_TIME',
+    defaultImageId: 2,
+    bookTitle: '소년이 온다',
+    scheduleRegionText: '토요일 오후 3:00 · 온라인',
+    memberCount: 4,
+    maxMemberCount: 8,
+  },
+  {
+    clubName: '퇴근 후 SF 읽기',
+    clubType: 'REGULAR',
+    defaultImageId: 6,
+    bookTitle: '프로젝트 헤일메리',
+    scheduleRegionText: '격주 목요일 오후 8:00 · 성동구',
+    memberCount: 9,
+    maxMemberCount: 12,
+  },
+  {
+    clubName: '연말 시집 한 권',
+    clubType: 'ONE_TIME',
+    defaultImageId: 7,
+    bookTitle: '입 속의 검은 잎',
+    scheduleRegionText: '수요일 오후 7:30 · 종로구',
+    memberCount: 3,
+    maxMemberCount: 6,
+  },
+];
+
+export const USAGE_STEP_LIST: readonly UsageStep[] = [
+  { title: '1. 모임 찾기', description: '지역·요일·읽는 책으로 골라요' },
+  { title: '2. 신청하고 참석 응답', description: '승인되면 회차에 응답해요' },
+  { title: '3. 발제와 후기', description: '모임이 끝나면 책장에 쌓여요' },
+];
+
+export const SERVICE_INTRODUCTION_FAQ_LIST: readonly Faq[] = [
+  { question: '돈이 드나요?', answer: '펼침은 무료예요. 회비는 모임마다 달라요. 모임장에게 물어보세요.' },
+  {
+    question: '지인끼리만 쓰고 싶어요',
+    answer: '비공개 모임으로 만들면 찾기에 나오지 않고 초대 링크·코드로만 들어와요.',
+  },
+  {
+    question: '단톡방을 없애야 하나요?',
+    answer: '아니요. 모임 채팅을 끄면 지금처럼 단톡방에서 이야기하고, 일정과 기록은 여기서 해요.',
+  },
+  {
+    question: '처음 보는 사람과 만나도 괜찮을까요?',
+    answer: '장소는 승인된 모임원에게만 보이고, 불편한 모임이나 사람은 신고할 수 있어요.',
   },
 ];
 

@@ -13,7 +13,7 @@ const styles = {
   action: 'w-full',
 };
 
-// [홈으로] 의 목적지 '/' 는 middleware 가 마커 유무로 보내는 곳이 갈리므로 미리 받지 않는다
+// [홈으로] 의 목적지 '/' 는 세션 마커로 화면이 갈리므로 미리 받지 않는다
 export function NotFoundView({ title = NOT_FOUND_TEXT.TITLE, action }: NotFoundViewProps) {
   return (
     <CenteredCardLayout className={styles.layout}>

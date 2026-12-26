@@ -128,4 +128,19 @@ export const queryKeys = {
     me: () => [...queryKeys.account.all, 'me'] as const,
     profileImage: () => [...queryKeys.account.all, 'profileImage'] as const,
   },
+  serviceNotice: {
+    all: ['serviceNotice'] as const,
+    list: (params: { page?: number; serviceNoticeId?: number }) =>
+      [...queryKeys.serviceNotice.all, 'list', params] as const,
+    important: () => [...queryKeys.serviceNotice.all, 'important'] as const,
+  },
+  terms: {
+    all: ['terms'] as const,
+    versions: (termsType: string) => [...queryKeys.terms.all, 'versions', termsType] as const,
+    version: (termsVersionId: number | null) => [...queryKeys.terms.all, 'version', termsVersionId] as const,
+  },
+  inquiry: {
+    all: ['inquiry'] as const,
+    list: () => [...queryKeys.inquiry.all, 'list'] as const,
+  },
 } as const;

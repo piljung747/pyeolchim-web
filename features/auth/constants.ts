@@ -28,7 +28,6 @@ export const GUEST_ROUTES: readonly string[] = [ROUTES.LOGIN, ROUTES.SIGNUP, ROU
 
 // 초대 페이지는 비로그인도 열어야 하므로 /invite/ 앞부분이 아니라 코드로 온 초대 하나만 정확히 막는다
 export const PROTECTED_ROUTES: readonly string[] = [
-  ROUTES.HOME,
   ROUTES.INVITE_CODE,
   ROUTES.NOTIFICATIONS,
   ROUTES.MY_RECORDS,

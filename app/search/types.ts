@@ -35,9 +35,3 @@ export interface ClubSearchFilterBarProps {
 export interface ClubSearchEmptyProps {
   onFilterClear: () => void;
 }
-
-export interface ClubSearchPaginationProps {
-  page: number;
-  totalPage: number;
-  onPageChange: (page: number) => void;
-}

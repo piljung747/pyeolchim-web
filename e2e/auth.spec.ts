@@ -1,10 +1,11 @@
 import { expect, test, type Page, type Response, type TestInfo } from '@playwright/test';
 
 import { expectLoggedIn, logoutThroughScreen } from './helpers/account';
+import { expectHome, expectServiceIntroduction } from './helpers/first-screen';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured, readVerificationMail } from './helpers/mailpit';
+import { SEED_SKIP_REASON, readSeedAccount } from './helpers/seed-account';
 
 const BACKEND_SKIP_REASON = '페어 백엔드 필요 (E2E_BACKEND=live 아님)';
-const SEED_SKIP_REASON = '시드 계정 없음 (E2E_USER_EMAIL · E2E_USER_PASSWORD 미설정)';
 const SESSION_STALE_SECONDS = 30;
 
 const API_PATH = {
@@ -46,12 +47,6 @@ interface ApiResponse<T> {
 
 function isBackendLive(): boolean {
   return process.env.E2E_BACKEND === 'live';
-}
-
-function readSeedAccount(): { email: string; password: string } | null {
-  const email = process.env.E2E_USER_EMAIL;
-  const password = process.env.E2E_USER_PASSWORD;
-  return email && password ? { email, password } : null;
 }
 
 // 병렬 워커가 같은 주소를 쓰면 다시 받기 제한·오입력 횟수·로그인 잠금이 서로 섞인다
@@ -630,7 +625,7 @@ test('로그인 뒤 원래 화면으로 돌아간다', async ({ page }) => {
   const seed = readSeedAccount();
   test.skip(seed === null, SEED_SKIP_REASON);
 
-  await page.goto('/?from=e2e');
+  await page.goto('/login?returnTo=%2F%3Ffrom%3De2e');
   await expect(page).toHaveURL((url) => url.pathname === '/login' && url.searchParams.get('returnTo') === '/?from=e2e');
   await waitForHydration(page);
   await page.getByLabel('이메일', { exact: true }).fill(seed!.email);
@@ -724,8 +719,10 @@ test('로그아웃하면 보호 화면이 닫힌다', async ({ page }) => {
   await logoutThroughScreen(page);
   await expect(page.getByRole('banner').getByRole('link', { name: '로그인' })).toBeVisible();
 
+  await page.goto('/account');
+  await expect(page).toHaveURL((url) => url.pathname === '/login' && url.searchParams.get('returnTo') === '/account');
   await page.goto('/');
-  await expect(page).toHaveURL((url) => url.pathname === '/login' && url.searchParams.get('returnTo') === '/');
+  await expectServiceIntroduction(page);
 });
 
 test('375 폭에서 가로 스크롤이 없다', async ({ page }) => {
@@ -746,7 +743,7 @@ test('375 폭에서 가로 스크롤이 없다', async ({ page }) => {
 
 test('첫 주소는 로그인 상태에 따라 갈린다', async ({ page }, testInfo) => {
   await page.goto('/');
-  await expect(page).toHaveURL((url) => url.pathname === '/login' && url.searchParams.get('returnTo') === '/');
+  await expectServiceIntroduction(page);
   await expect(page.getByRole('banner').getByRole('link', { name: '펼침' })).toHaveAttribute('href', '/');
 
   const seed = readSeedAccount();
@@ -758,10 +755,10 @@ test('첫 주소는 로그인 상태에 따라 갈린다', async ({ page }, test
   );
   expect((await loginThroughScreen(page, seed)).status).toBe(200);
   const { data } = (await (await sessionResponse).json()) as ApiResponse<{ nickname: string }>;
-  await expect(page).toHaveURL((url) => url.pathname === '/');
+  await expectHome(page);
   await expectLoggedIn(page, data!.nickname);
 
   await page.getByRole('banner').getByRole('link', { name: '펼침' }).click();
-  await expect(page).toHaveURL((url) => url.pathname === '/');
+  await expectHome(page);
   await expectLoggedIn(page, data!.nickname);
 });

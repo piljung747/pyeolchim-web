@@ -43,5 +43,7 @@ export {
   useSessionEndCount,
   useSessionGuardResetCount,
 } from './ui/session-provider/session-provider';
-export { useHasSession } from './use-has-session';
+export { useHasSession, useHasSessionWithoutReload } from './use-has-session';
+export { useIsHomeVisible } from './use-is-home-visible';
+export { useIsSessionMarkerReady } from './use-is-session-marker-ready';
 export { useReloadOnRestore } from './use-reload-on-restore';

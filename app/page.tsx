@@ -1,11 +1,11 @@
-import { SessionGuard } from '@/features/auth';
+import { headers } from 'next/headers';
 
-import { HomeContent } from './_components/home-content';
+import { SESSION_MARKER_HEADER } from '@/features/auth';
 
-export default function HomePage() {
-  return (
-    <SessionGuard>
-      <HomeContent />
-    </SessionGuard>
-  );
+import { FirstScreenContent } from './_components/first-screen-content';
+
+export default async function HomePage() {
+  const hasSessionMarker = (await headers()).get(SESSION_MARKER_HEADER) === '1';
+
+  return <FirstScreenContent hasSessionMarker={hasSessionMarker} />;
 }

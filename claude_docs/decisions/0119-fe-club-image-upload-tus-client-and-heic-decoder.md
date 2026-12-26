@@ -135,3 +135,7 @@ DB 스키마와 공개 계약에는 걸리지 않는다. 파일 ID 를 읽는 �
 - `heic-to` 의 asm.js 디코딩이 휴대폰 사진(약 1,200만 화소)에서 얼마나 걸리는지 재지 않았다. 구현자는 e2e A18 의 HEIC 표본에서 파일을 고른 때부터 자르기 영역이 보일 때까지 걸린 시간을 보고에 적는다. 요청자가 그 시간을 대기 문제로 판단하면 `libheif-js` 의 WASM 판과 직접 만든 Worker 로 바꿀지를 다시 연다.
 - HEIC 의 회전 정보가 디코딩 결과에 반영되는지 확인하지 않았다. JPEG 는 `createImageBitmap` 에 `imageOrientation: 'from-image'` 를 준다. 구현자가 세로로 찍은 표본으로 확인하고, 어긋나면 이 ADR 을 다시 연다.
 - `next/image` 에 `unoptimized` 를 주면 원격 주소 허용 검사를 하지 않는다는 동작은 dev 서버에서 콘솔 오류가 없는지로 구현자가 확인한다.
+
+## 추기 (2026-12-26, 스펙 0028)
+
+화면 고지의 자리는 약관·정책 화면(`/terms`) 맨 아래의 '오픈소스 라이선스' 구역이다. `heic-to` 와 `tus-js-client` 의 이름, 버전, 라이선스, 출처 링크를 보이고, `heic-to` 에는 고치지 않고 배포본을 그대로 쓰며 HEIC 사진을 고를 때만 따로 불러온다고 덧붙인다. 목록은 `app/terms/constants.ts` 의 `OPEN_SOURCE_LICENSE_LIST` 이고 `THIRD_PARTY_NOTICES.md` 와 함께 고친다. 라이선스 원문은 `public/licenses/` 로 옮겨 서비스가 함께 내려주고, 항목마다 [라이선스 원문 보기] 로 연다(2026-12-26 요청자 결정).

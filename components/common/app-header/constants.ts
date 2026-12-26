@@ -1,3 +1,5 @@
+import { ROUTES } from '@/constants/routes';
+
 export const APP_HEADER_TEXT = {
   LOGO: '펼침',
   HOME: '홈',
@@ -13,6 +15,14 @@ export const APP_HEADER_TEXT = {
   MY_INFO: '내 정보',
   LOGOUT: '로그아웃',
 } as const;
+
+// 비로그인도 여는 화면이지만 세션이 있으면 세션 조회를 실행하므로, 닉네임이 올 때까지 헤더의 오른쪽을 비워 둘 수 있다
+export const OPTIONAL_SESSION_ROUTES: readonly string[] = [
+  ROUTES.HOME,
+  ROUTES.TERMS(),
+  ROUTES.SERVICE_NOTICES(),
+  ROUTES.INQUIRIES,
+];
 
 export const APP_HEADER_MENU_CLASS_NAME = {
   content: 'min-w-40 rounded-md border-border-default bg-bg-page p-1',

@@ -117,6 +117,9 @@
   --text-heading-20-bold: 20px;
   --text-heading-20-bold--line-height: 28px;
   --text-heading-20-bold--font-weight: 700;
+  --text-heading-20-medium: 20px;
+  --text-heading-20-medium--line-height: 28px;
+  --text-heading-20-medium--font-weight: 500;
   --text-body-14-regular: 14px;
   --text-body-14-regular--line-height: 21px;
   --text-body-14-regular--font-weight: 400;
@@ -255,6 +258,12 @@
   --text-special-15-bold-18: 15px;
   --text-special-15-bold-18--line-height: 18px;
   --text-special-15-bold-18--font-weight: 700;
+  --text-special-70-extrabold-170: 70px;
+  --text-special-70-extrabold-170--line-height: 170px;
+  --text-special-70-extrabold-170--font-weight: 800;
+  --text-special-140-extrabold-170: 140px;
+  --text-special-140-extrabold-170--line-height: 170px;
+  --text-special-140-extrabold-170--font-weight: 800;
 }
 
 :root {

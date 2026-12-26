@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Response, type TestInfo } from '@playwright/test';
 
-import { expectLoggedIn, logoutThroughScreen as logoutThroughProfileMenu } from './helpers/account';
+import { expectLoggedIn, logoutThroughScreen, openLoginThroughHeader } from './helpers/account';
 import { BACKEND_SKIP_REASON, isBackendLive, isPost } from './helpers/backend';
 import {
   submitFakeSocialProvider,
@@ -132,9 +132,9 @@ async function socialSignupThroughScreen(page: Page, provider: ProviderSegment, 
   await expectLoggedIn(page);
 }
 
-async function logoutThroughScreen(page: Page): Promise<void> {
-  await logoutThroughProfileMenu(page);
-  await waitForHydration(page);
+async function logoutAndOpenLogin(page: Page): Promise<void> {
+  await logoutThroughScreen(page);
+  await openLoginThroughHeader(page);
 }
 
 async function signupWithEmailThroughScreen(page: Page, email: string): Promise<void> {
@@ -185,7 +185,7 @@ test('소셜 로그인 뒤 원래 화면으로 돌아간다', async ({ page }, t
   await socialSignupThroughScreen(page, 'kakao', account);
   await logoutThroughScreen(page);
 
-  await openLogin(page, '/?from=e2e');
+  await openLogin(page, '/login?returnTo=%2F%3Ffrom%3De2e');
   await expect(page).toHaveURL((url) => url.searchParams.get('returnTo') === '/?from=e2e');
   const returnedLogin = await socialLoginThroughScreen(page, 'kakao', 'approve', account);
   expect(returnedLogin.status()).toBe(200);
@@ -193,7 +193,7 @@ test('소셜 로그인 뒤 원래 화면으로 돌아간다', async ({ page }, t
   await expect(page).toHaveURL((url) => url.pathname === '/' && url.search === '?from=e2e');
   await expectLoggedIn(page);
 
-  await logoutThroughScreen(page);
+  await logoutAndOpenLogin(page);
   const homeLogin = await socialLoginThroughScreen(page, 'kakao', 'approve', account);
   expect(await readCode(homeLogin)).toBe(ERROR_CODE.SUCCESS);
   await expect(page).toHaveURL((url) => url.pathname === '/' && url.search === '');
@@ -268,7 +268,7 @@ test('소셜 가입을 마치면 로그인된 채 도착한다', async ({ page }
   await expect(page).toHaveURL((url) => url.pathname === '/');
   await expectLoggedIn(page);
 
-  await logoutThroughScreen(page);
+  await logoutAndOpenLogin(page);
   const visitedPaths: string[] = [];
   page.on('framenavigated', (frame) => {
     if (frame === page.mainFrame()) visitedPaths.push(new URL(frame.url()).pathname);
@@ -288,7 +288,7 @@ test('다른 방법으로 가입한 이메일이면 그 방법을 알려 준다'
   const kakaoAccount = buildSocialAccount(testInfo);
   const naverAccount = { ...buildSocialAccount(testInfo), email: kakaoAccount.email };
   await socialSignupThroughScreen(page, 'kakao', kakaoAccount);
-  await logoutThroughScreen(page);
+  await logoutAndOpenLogin(page);
 
   const openAlert = async () => {
     const naverLogin = await socialLoginThroughScreen(page, 'naver', 'approve', naverAccount);
@@ -341,7 +341,7 @@ test('소셜 로그인 세션도 만료 뒤 새로고침이 복구된다', async
   test.setTimeout(SOCIAL_FLOW_TIMEOUT_MS);
   const account = buildSocialAccount(testInfo);
   await socialSignupThroughScreen(page, 'kakao', account);
-  await logoutThroughScreen(page);
+  await logoutAndOpenLogin(page);
   const socialLogin = await socialLoginThroughScreen(page, 'kakao', 'approve', account);
   expect(await readCode(socialLogin)).toBe(ERROR_CODE.SUCCESS);
   await expectLoggedIn(page);
@@ -360,7 +360,7 @@ test('이메일로 가입한 이메일이면 이메일 로그인으로 안내한
   test.setTimeout(SOCIAL_FLOW_TIMEOUT_MS);
   const account = buildSocialAccount(testInfo);
   await signupWithEmailThroughScreen(page, account.email);
-  await logoutThroughScreen(page);
+  await logoutAndOpenLogin(page);
 
   const kakaoLogin = await socialLoginThroughScreen(page, 'kakao', 'approve', account);
   expect(kakaoLogin.status()).toBe(409);

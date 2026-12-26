@@ -100,7 +100,11 @@ export function LoginContent({ returnTo }: LoginContentProps) {
     loginMutation.mutate(
       { email, password },
       {
-        onSuccess: () => router.replace(returnTo),
+        onSuccess: () => {
+          router.replace(returnTo);
+          // 로그인 전에 returnTo 를 눌러 이 화면으로 돌려보내졌으면 라우터 캐시가 그 이동을 또 여기로 보내므로, 새 쿠키로 다시 받아 풀어 준다
+          router.refresh();
+        },
         onError: (error) => {
           const code = getErrorCode(error);
           if (code !== null && LOGIN_FAILURE_CODES.includes(code)) {
