@@ -2,7 +2,7 @@ import { SectionFailed } from '@/components/common/section-failed/section-failed
 import { useLeftClubRecord } from '@/hooks/queries/record/use-record-queries';
 import { useSession } from '@/hooks/queries/session/use-session-queries';
 import { isUnauthorizedError } from '@/services/auth';
-import { toMemberNickname } from '@/services/club';
+import { CLUB_MEMBER_ROLE_TEXT } from '@/services/club';
 import { isRecordNotFoundError } from '@/services/record';
 
 import type { LeftClubRecordContentProps } from '../types';
@@ -32,7 +32,7 @@ export function LeftClubRecordContent({ clubId, recordId }: LeftClubRecordConten
       <LeftClubRecordView
         leftClubRecord={leftClubRecord}
         accountId={session === undefined ? undefined : Number(session.userId)}
-        nickname={toMemberNickname(session?.nickname ?? null)}
+        nickname={session?.nickname ?? CLUB_MEMBER_ROLE_TEXT.MEMBER}
       />
     </LeftClubRecordFrame>
   );

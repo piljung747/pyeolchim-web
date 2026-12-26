@@ -15,7 +15,14 @@ import {
   useRegisterInviteCode,
 } from '@/hooks/queries/club/use-club-queries';
 import { isUnauthorizedError } from '@/services/auth';
-import { CLUB_ERROR_CODE, getClubClosedMessage, getErrorCode, toTmText, type InviteCodeResponse } from '@/services/club';
+import {
+  CLUB_ERROR_CODE,
+  getClubClosedMessage,
+  getErrorCode,
+  toMemberNickname,
+  toTmText,
+  type InviteCodeResponse,
+} from '@/services/club';
 
 import { INVITE_CODE_MANAGE_DIALOG_TEXT } from '../constants';
 import type { InviteCodeManageDialogProps } from '../types';
@@ -58,10 +65,14 @@ const joinInfo = (partList: (string | null)[]): string =>
   partList.filter((part): part is string => part !== null).join(INVITE_CODE_MANAGE_DIALOG_TEXT.INFO_SEPARATOR);
 
 const toUnusedInfo = ({ registerNickname, expiresInDays }: InviteCodeResponse): string =>
-  joinInfo([INVITE_CODE_MANAGE_DIALOG_TEXT.REGISTER_NICKNAME(registerNickname), expiresInDays === null ? null : INVITE_CODE_MANAGE_DIALOG_TEXT.EXPIRES_IN_DAYS(expiresInDays)]);
+  joinInfo([INVITE_CODE_MANAGE_DIALOG_TEXT.REGISTER_NICKNAME(toMemberNickname(registerNickname)), expiresInDays === null ? null : INVITE_CODE_MANAGE_DIALOG_TEXT.EXPIRES_IN_DAYS(expiresInDays)]);
 
 const toUsedInfo = ({ useNickname, useDtm, registerNickname }: InviteCodeResponse): string =>
-  joinInfo([useNickname, toDtmText(useDtm), INVITE_CODE_MANAGE_DIALOG_TEXT.REGISTER_NICKNAME(registerNickname)]);
+  joinInfo([
+    toMemberNickname(useNickname),
+    toDtmText(useDtm),
+    INVITE_CODE_MANAGE_DIALOG_TEXT.REGISTER_NICKNAME(toMemberNickname(registerNickname)),
+  ]);
 
 const toEndedInfo = ({ inviteCodeStat, endDtm }: InviteCodeResponse): string =>
   joinInfo([inviteCodeStat === 'CANCELLED' ? INVITE_CODE_MANAGE_DIALOG_TEXT.CANCELLED : INVITE_CODE_MANAGE_DIALOG_TEXT.EXPIRED, toDtText(endDtm)]);
@@ -125,8 +136,11 @@ export function InviteCodeManageDialog({
 
   const handleInviteCodeUsedBeforeCancel = (inviteCodeId: number) => {
     const refreshed = queryClient.getQueryData(inviteCodesQueryOptions(clubId).queryKey);
-    const useNickname = refreshed?.usedInviteCodeList.find((code) => code.inviteCodeId === inviteCodeId)?.useNickname;
-    if (useNickname) showToast({ message: INVITE_CODE_MANAGE_DIALOG_TEXT.INVITE_CODE_USED_BEFORE_CANCEL(useNickname) });
+    const usedInviteCode = refreshed?.usedInviteCodeList.find((code) => code.inviteCodeId === inviteCodeId);
+    if (usedInviteCode === undefined) return;
+    showToast({
+      message: INVITE_CODE_MANAGE_DIALOG_TEXT.INVITE_CODE_USED_BEFORE_CANCEL(toMemberNickname(usedInviteCode.useNickname)),
+    });
   };
 
   const handleInviteCodeCancel = (inviteCodeId: number) =>

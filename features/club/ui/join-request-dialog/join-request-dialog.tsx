@@ -5,7 +5,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
-import { JOIN_ANSWER_MAX_LENGTH, joinAnswerSchema, toDtText, toMemberNickname } from '@/services/club';
+import { CLUB_MEMBER_ROLE_TEXT, JOIN_ANSWER_MAX_LENGTH, joinAnswerSchema, toDtText } from '@/services/club';
 
 import { JOIN_REQUEST_DIALOG_TEXT } from '../../constants';
 import { JoinRequestSafetyNotice } from '../join-request-safety-notice/join-request-safety-notice';
@@ -72,7 +72,7 @@ function JoinRequestDialogForm({
         {joinQuestion !== null && (
           <div className={styles.questionGroup}>
             <p className={styles.questionLabel}>
-              {JOIN_REQUEST_DIALOG_TEXT.QUESTION_LABEL(toMemberNickname(leaderNickname))}
+              {JOIN_REQUEST_DIALOG_TEXT.QUESTION_LABEL(leaderNickname ?? CLUB_MEMBER_ROLE_TEXT.MEMBER)}
             </p>
             <p id={questionId} className={styles.question}>
               {joinQuestion}

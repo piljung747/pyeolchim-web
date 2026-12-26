@@ -18,8 +18,12 @@ function toLastPathSegment(uri: string): string | undefined {
   return uri.split(/[?#]/)[0].split('/').filter(Boolean).pop();
 }
 
-// 사진은 여러 장을 이어 올리는 사이에 토큰이 만료될 수 있다
-const REFRESH_RETRY_FILE_PURPOSE_LIST: readonly FilePurpose[] = ['CLUB_PHOTO_ORIGINAL', 'CLUB_PHOTO_PREVIEW'];
+// 사진첩은 여러 장을 이어 올리는 사이에 토큰이 만료될 수 있고, 프로필 사진은 고르면 바로 올라가 다시 누를 [저장] 이 없다
+const REFRESH_RETRY_FILE_PURPOSE_LIST: readonly FilePurpose[] = [
+  'CLUB_PHOTO_ORIGINAL',
+  'CLUB_PHOTO_PREVIEW',
+  'PROFILE_IMAGE',
+];
 
 // 파일 ID 는 업로드 주소의 마지막 마디다. 마지막 PATCH 가 성공했을 때만 uploadClient 가 주소를 돌려준다
 export const uploadFile = async ({
@@ -27,17 +31,20 @@ export const uploadFile = async ({
   filename,
   filePurpose,
   onProgress,
+  openedSessionChangeCount,
 }: {
   file: Blob;
   filename: string;
   filePurpose: FilePurpose;
   onProgress?: (progress: UploadProgress) => void;
+  openedSessionChangeCount?: number;
 }): Promise<string> => {
   const uploadUri = await uploadClient.upload({
     path: FILE_API.TUS,
     file,
     metadata: { filePurpose, filename, filetype: file.type },
     onProgress,
+    openedSessionChangeCount,
     isRetriedAfterRefresh: REFRESH_RETRY_FILE_PURPOSE_LIST.includes(filePurpose),
   });
   const fileId = toLastPathSegment(uploadUri);

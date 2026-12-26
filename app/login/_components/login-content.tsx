@@ -10,6 +10,7 @@ import {
   clearErrorCode,
   clearOtherSignupMethod,
   clearReturnTo,
+  clearSocialLink,
   readErrorCode,
   readOtherSignupMethod,
   saveReturnTo,
@@ -117,6 +118,8 @@ export function LoginContent({ returnTo }: LoginContentProps) {
     setSocialLoginErrorMessage(null);
     setOtherSignupMethod(null);
     saveReturnTo(returnTo);
+    // 내 정보에서 연결하다 만 표시가 남아 있으면 콜백 화면이 이 로그인을 연결로 처리한다
+    clearSocialLink();
     issueSocialAuthorizationMutation.mutate(provider, {
       onSuccess: ({ authorizationUri }) => window.location.assign(authorizationUri),
       onError: () => {

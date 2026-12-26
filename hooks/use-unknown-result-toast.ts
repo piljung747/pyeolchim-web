@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { useToast } from '@/components/common/toast/use-toast';
 
-export const useUnknownResultToast = () => {
+export const useUnknownResultToast = ({ isKept }: { isKept?: boolean } = {}) => {
   const { showToast, hideToast } = useToast();
   const toastIdRef = useRef<number | null>(null);
 
@@ -15,7 +15,7 @@ export const useUnknownResultToast = () => {
   useEffect(() => hideUnknownResultToast, [hideUnknownResultToast]);
 
   const showUnknownResultToast = (onRetry: () => void) => {
-    toastIdRef.current = showToast({ variant: 'unknownResult', onRetry });
+    toastIdRef.current = showToast({ variant: 'unknownResult', onRetry, isKept });
   };
 
   return { showUnknownResultToast, hideUnknownResultToast };

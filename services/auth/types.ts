@@ -67,6 +67,11 @@ export interface SocialLoginRequest {
   error?: string;
 }
 
+export interface SocialUnlinkResponse {
+  // 끊기를 요청했지만 끊지 못한 제공자다. 끊기를 요청하지 않는 네이버와 Google 은 들지 않는다
+  failedUnlinkProviderList: SocialProvider[];
+}
+
 export interface SocialSignupRequiredResponse {
   nickname: string | null;
 }

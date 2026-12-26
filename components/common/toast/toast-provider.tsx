@@ -11,6 +11,7 @@ interface ToastState {
   message: string;
   variant: ToastVariant;
   onRetry?: () => void;
+  isKept?: boolean;
 }
 
 // 아래 고정 바가 있는 화면에서는 토스트가 바의 버튼을 가리지 않게 바(안내 줄이 있으면 92) 위로 올린다.
@@ -21,27 +22,53 @@ const styles = {
     'fixed bottom-10 left-1/2 z-60 flex -translate-x-1/2 flex-col outline-none max-md:[body:has([data-bottom-bar])_&]:bottom-[calc(108px+env(safe-area-inset-bottom))] [body:has([data-bottom-bar=always])_&]:bottom-[calc(108px+env(safe-area-inset-bottom))]',
 };
 
-// 한 번에 하나만 보인다 — 새 토스트가 오면 지금 것을 바꾼다
+// 이어서 보일 안내가 새 토스트에 밀려 사라지지 않게 showToast 는 맨 앞의 것만 바꾸고, 그것이 isKept 면 뒤에 남긴다
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<ToastState | null>(null);
+  const [toastList, setToastList] = useState<ToastState[]>([]);
   const nextIdRef = useRef(0);
 
-  const showToast = useCallback((options: ShowToastOptions) => {
+  const createToast = useCallback((options: ShowToastOptions): ToastState => {
     nextIdRef.current += 1;
     const id = nextIdRef.current;
-    setToast(
-      options.variant === 'unknownResult'
-        ? { id, message: TOAST_TEXT.UNKNOWN_RESULT_MESSAGE, variant: 'unknownResult', onRetry: options.onRetry }
-        : { id, message: options.message, variant: 'default' }
-    );
-    return id;
+    return options.variant === 'unknownResult'
+      ? {
+          id,
+          message: TOAST_TEXT.UNKNOWN_RESULT_MESSAGE,
+          variant: 'unknownResult',
+          onRetry: options.onRetry,
+          isKept: options.isKept,
+        }
+      : { id, message: options.message, variant: 'default' };
   }, []);
+
+  const showToast = useCallback(
+    (options: ShowToastOptions) => {
+      const newToast = createToast(options);
+      // [다시 확인] 이 없으면 풀리지 않는 화면의 결과 모름은 새 토스트가 닫힌 뒤 다시 보인다
+      setToastList((current) => [newToast, ...(current.at(0)?.isKept ? current : current.slice(1))]);
+      return newToast.id;
+    },
+    [createToast]
+  );
+
+  const showNextToast = useCallback(
+    (options: ShowToastOptions) => {
+      const newToast = createToast(options);
+      setToastList((current) => [...current, newToast]);
+      return newToast.id;
+    },
+    [createToast]
+  );
 
   const hideToast = useCallback((id: number) => {
-    setToast((current) => (current?.id === id ? null : current));
+    setToastList((current) => current.filter((currentToast) => currentToast.id !== id));
   }, []);
 
-  const value = useMemo<ToastContextValue>(() => ({ showToast, hideToast }), [showToast, hideToast]);
+  const value = useMemo<ToastContextValue>(
+    () => ({ showToast, showNextToast, hideToast }),
+    [showToast, showNextToast, hideToast]
+  );
+  const toast = toastList.at(0);
 
   return (
     <ToastContext.Provider value={value}>

@@ -251,7 +251,7 @@ export interface InviteCodeResponse {
   inviteCodeId: number;
   inviteCode: string;
   inviteCodeStat: InviteCodeStat;
-  registerNickname: string;
+  registerNickname: string | null;
   expiresInDays: number | null;
   useNickname: string | null;
   useDtm: string | null;
@@ -646,6 +646,7 @@ export interface ClubIntroductionResponse {
   visibility: ClubVisibility;
   registerDtm: string;
   introduction: string | null;
+  // 모임장은 탈퇴할 수 없어서 null 은 닉네임을 조회하지 못한 것이다. toMemberNickname 을 쓰지 않는다
   leaderNickname: string | null;
   representativeImage: ClubImage;
   coverImage: ClubImage;

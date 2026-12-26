@@ -1,3 +1,5 @@
+import { SettingSectionCard } from '@/components/common/setting-section-card/setting-section-card';
+import { SettingSectionRow } from '@/components/common/setting-section-card/setting-section-row';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -6,8 +8,6 @@ import { OPEN_CHAT_URI_MAX_LENGTH } from '@/services/club';
 
 import { CLUB_SETTING_TEXT } from '../constants';
 import type { ChatSectionProps } from '../types';
-import { ClubSettingCard } from './club-setting-card';
-import { ClubSettingRow } from './club-setting-row';
 
 const ID = {
   CHAT_ENABLED_TITLE: 'club-setting-chat-enabled-title',
@@ -38,9 +38,9 @@ export function ChatSection({
   onOpenChatUriSave,
 }: ChatSectionProps) {
   return (
-    <ClubSettingCard title={CLUB_SETTING_TEXT.CHAT_TITLE}>
+    <SettingSectionCard title={CLUB_SETTING_TEXT.CHAT_TITLE}>
       {isLeader && (
-        <ClubSettingRow
+        <SettingSectionRow
           title={CLUB_SETTING_TEXT.CHAT_ENABLED_TITLE}
           titleId={ID.CHAT_ENABLED_TITLE}
           description={CLUB_SETTING_TEXT.CHAT_ENABLED_DESCRIPTION}
@@ -53,7 +53,7 @@ export function ChatSection({
             aria-describedby={ID.CHAT_ENABLED_DESCRIPTION}
             onClick={onChatSwitchClick}
           />
-        </ClubSettingRow>
+        </SettingSectionRow>
       )}
       {chatEnabled && !isClubClosed && <p className={styles.help}>{CLUB_SETTING_TEXT.CHAT_ENABLED_HELP}</p>}
       {!chatEnabled && (
@@ -96,6 +96,6 @@ export function ChatSection({
           </Field>
         </form>
       )}
-    </ClubSettingCard>
+    </SettingSectionCard>
   );
 }

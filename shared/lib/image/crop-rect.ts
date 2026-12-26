@@ -51,6 +51,11 @@ export function toCropRect(state: CropAreaState): CropRect {
   };
 }
 
+export function toCenteredSquareCropRect({ width, height }: { width: number; height: number }): CropRect {
+  const sideLength = Math.min(width, height);
+  return { x: (width - sideLength) / 2, y: (height - sideLength) / 2, width: sideLength, height: sideLength };
+}
+
 export function isSmallImage(cropRect: CropRect, minLongSidePx: number): boolean {
   return Math.max(cropRect.width, cropRect.height) < minLongSidePx;
 }

@@ -4,7 +4,7 @@ import { CrownIcon } from '@/components/common/icons/crown-icon';
 import { StarIcon } from '@/components/common/icons/star-icon';
 import { InitialAvatar } from '@/components/common/initial-avatar/initial-avatar';
 import { cn } from '@/lib/utils';
-import { CLUB_MEMBER_ROLE_TEXT, type ClubMemberRole } from '@/services/club';
+import { CLUB_MEMBER_ROLE_TEXT, WITHDRAWN_MEMBER_NICKNAME, type ClubMemberRole } from '@/services/club';
 
 import type { ChatAvatarProps } from '../types';
 
@@ -36,7 +36,7 @@ const styles = {
 
 export function ChatAvatar({ accountId, nickname, memberRole, variant }: ChatAvatarProps) {
   const variantStyles = CHAT_AVATAR_VARIANT[variant];
-  const roleIcon = memberRole && ROLE_ICON[memberRole];
+  const roleIcon = memberRole && nickname !== WITHDRAWN_MEMBER_NICKNAME && ROLE_ICON[memberRole];
 
   return (
     <span className={styles.root}>

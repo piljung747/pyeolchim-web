@@ -1,4 +1,6 @@
 import { SectionFailed } from '@/components/common/section-failed/section-failed';
+import { SettingSectionCard } from '@/components/common/setting-section-card/setting-section-card';
+import { SettingSectionRow } from '@/components/common/setting-section-card/setting-section-row';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -8,8 +10,6 @@ import { JOIN_QUESTION_MAX_LENGTH } from '@/services/club';
 import { INVITE_CODE_MANAGE_DIALOG_TEXT, INVITE_SHARE_DIALOG_TEXT } from '../../constants';
 import { CLUB_SETTING_TEXT } from '../constants';
 import type { JoinSettingSectionProps } from '../types';
-import { ClubSettingCard } from './club-setting-card';
-import { ClubSettingRow } from './club-setting-row';
 
 const ID = {
   JOIN_APPROVAL_TITLE: 'club-setting-join-approval-title',
@@ -70,8 +70,8 @@ export function JoinSettingSection({
     : CLUB_SETTING_TEXT.UNUSED_INVITE_CODE_COUNT_WITH_GUIDE;
 
   return (
-    <ClubSettingCard title={CLUB_SETTING_TEXT.JOIN_SETTING_TITLE}>
-      <ClubSettingRow
+    <SettingSectionCard title={CLUB_SETTING_TEXT.JOIN_SETTING_TITLE}>
+      <SettingSectionRow
         title={CLUB_SETTING_TEXT.JOIN_APPROVAL_TITLE}
         titleId={ID.JOIN_APPROVAL_TITLE}
         description={
@@ -88,7 +88,7 @@ export function JoinSettingSection({
           aria-describedby={ID.JOIN_APPROVAL_DESCRIPTION}
           onClick={onJoinApprovalSwitchClick}
         />
-      </ClubSettingRow>
+      </SettingSectionRow>
       {joinApprovalEnabled && (
         <form noValidate onSubmit={(event) => event.preventDefault()}>
           <Field>
@@ -203,6 +203,6 @@ export function JoinSettingSection({
           )}
         </div>
       )}
-    </ClubSettingCard>
+    </SettingSectionCard>
   );
 }

@@ -13,6 +13,12 @@ export interface SocialSignupStorageValue {
   nickname: string;
 }
 
+export interface SocialLinkResultStorageValue {
+  provider: SocialProvider;
+  // null 은 성공이다. 응답을 받지 못한 실패는 code 가 없으므로 성공으로 읽히지 않게 빈 문자열로 둔다
+  errorCode: string | null;
+}
+
 type SocialLoginStorageKey = (typeof SOCIAL_LOGIN_STORAGE_KEY)[keyof typeof SOCIAL_LOGIN_STORAGE_KEY];
 
 // 저장소를 막아 둔 브라우저는 접근만으로 예외를 던진다. 값을 못 넘기면 홈 이동·문구 없음으로 물러나는 것이 화면을 멈추는 것보다 낫다
@@ -87,3 +93,25 @@ export const saveErrorCode = (errorCode: string | null) =>
 export const readErrorCode = (): string | null => readItem(SOCIAL_LOGIN_STORAGE_KEY.ERROR_CODE);
 
 export const clearErrorCode = () => clearItem(SOCIAL_LOGIN_STORAGE_KEY.ERROR_CODE);
+
+// 콜백 화면이 로그인과 연결을 가르는 표시다
+export const saveSocialLink = (provider: SocialProvider) => saveItem(SOCIAL_LOGIN_STORAGE_KEY.SOCIAL_LINK, provider);
+
+export const readSocialLink = (): SocialProvider | null => {
+  const provider = readItem(SOCIAL_LOGIN_STORAGE_KEY.SOCIAL_LINK);
+  return isSocialProvider(provider) ? provider : null;
+};
+
+export const clearSocialLink = () => clearItem(SOCIAL_LOGIN_STORAGE_KEY.SOCIAL_LINK);
+
+export const saveSocialLinkResult = (value: SocialLinkResultStorageValue) =>
+  saveItem(SOCIAL_LOGIN_STORAGE_KEY.SOCIAL_LINK_RESULT, JSON.stringify(value));
+
+export const readSocialLinkResult = (): SocialLinkResultStorageValue | null => {
+  const value = readJsonObject(SOCIAL_LOGIN_STORAGE_KEY.SOCIAL_LINK_RESULT);
+  if (!isSocialProvider(value?.provider)) return null;
+  if (value.errorCode !== null && typeof value.errorCode !== 'string') return null;
+  return { provider: value.provider, errorCode: value.errorCode };
+};
+
+export const clearSocialLinkResult = () => clearItem(SOCIAL_LOGIN_STORAGE_KEY.SOCIAL_LINK_RESULT);

@@ -2,8 +2,8 @@
   "tool": "security-check",
   "verdict": "PASS",
   "exit": 0,
-  "generated_at": "2026-12-25T23:16:24+09:00",
-  "revision": "88a8bd5",
+  "generated_at": "2026-12-26T17:31:53+09:00",
+  "revision": "1901c54",
   "modes": [
     "changed"
   ],

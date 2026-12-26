@@ -19,6 +19,7 @@ const API_PATH = {
 
 const SOCIAL_SIGNUP_REQUIRED_CODE = '100014';
 const SHORT_ACCESS_TTL_SECONDS = 60;
+const REQUIRED_AGREEMENT_COUNT = 3;
 
 export interface E2eAccount {
   email: string;
@@ -45,8 +46,24 @@ export async function expectLoggedIn(page: Page, nickname?: string): Promise<voi
   await expect(profile).toBeVisible();
 }
 
+export interface SignupAgreementOptions {
+  isEmailNotificationAgreed?: boolean;
+}
+
+async function agreeSignupTerms(page: Page, isEmailNotificationAgreed: boolean): Promise<void> {
+  if (isEmailNotificationAgreed) return page.getByRole('checkbox', { name: '전체 동의' }).click();
+  const requiredAgreements = page.getByRole('checkbox', { name: /^\[필수\]/ });
+  await expect(requiredAgreements).toHaveCount(REQUIRED_AGREEMENT_COUNT);
+  for (const agreement of await requiredAgreements.all()) await agreement.click();
+  await expect(page.getByRole('checkbox', { name: '[선택] 이메일로 알림 받기', exact: true })).not.toBeChecked();
+}
+
 // 같은 주소로 온 다음 인증 메일을 읽을 때 이 메일을 건너뛰도록 가입 메일의 ID 를 돌려준다
-export async function signupWithEmailThroughScreen(page: Page, account: E2eAccount): Promise<string> {
+export async function signupWithEmailThroughScreen(
+  page: Page,
+  account: E2eAccount,
+  { isEmailNotificationAgreed = true }: SignupAgreementOptions = {}
+): Promise<string> {
   await page.goto('/signup');
   await waitForHydration(page);
   await page.getByLabel('이메일', { exact: true }).fill(account.email);
@@ -60,7 +77,7 @@ export async function signupWithEmailThroughScreen(page: Page, account: E2eAccou
   expect((await confirmResponse).status()).toBe(200);
   await page.getByLabel('비밀번호', { exact: true }).fill(account.password);
   await page.getByLabel('닉네임', { exact: true }).fill(account.nickname);
-  await page.getByRole('checkbox', { name: '전체 동의' }).click();
+  await agreeSignupTerms(page, isEmailNotificationAgreed);
   const signupResponse = page.waitForResponse((response) => isPost(response, API_PATH.SIGNUP));
   await page.getByRole('button', { name: '가입하기', exact: true }).click();
   expect((await signupResponse).status()).toBe(200);
@@ -68,7 +85,15 @@ export async function signupWithEmailThroughScreen(page: Page, account: E2eAccou
   return messageId;
 }
 
-export async function socialSignupWithKakaoThroughScreen(page: Page, email: string, testInfo: TestInfo): Promise<void> {
+export async function socialSignupWithKakaoThroughScreen(
+  page: Page,
+  email: string,
+  testInfo: TestInfo,
+  {
+    providerUserId = `e2e-social-${testInfo.workerIndex}-${Date.now()}`,
+    isEmailNotificationAgreed = true,
+  }: SignupAgreementOptions & { providerUserId?: string } = {}
+): Promise<void> {
   await page.goto('/login');
   await waitForHydration(page);
   const authorizationResponse = page.waitForResponse((response) => isPost(response, API_PATH.KAKAO_AUTHORIZATION));
@@ -76,14 +101,14 @@ export async function socialSignupWithKakaoThroughScreen(page: Page, email: stri
   expect((await authorizationResponse).status()).toBe(200);
   const loginResponse = page.waitForResponse((response) => isPost(response, API_PATH.KAKAO_LOGIN));
   await submitFakeSocialProvider(page, 'approve', {
-    providerUserId: `e2e-social-${testInfo.workerIndex}-${Date.now()}`,
+    providerUserId,
     email,
     name: '소셜이투이',
   });
   expect(((await (await loginResponse).json()) as { code: string }).code).toBe(SOCIAL_SIGNUP_REQUIRED_CODE);
   await expect(page).toHaveURL((url) => url.pathname === '/signup' && url.searchParams.get('variant') === 'social');
   await waitForHydration(page);
-  await page.getByRole('checkbox', { name: '전체 동의' }).click();
+  await agreeSignupTerms(page, isEmailNotificationAgreed);
   const signupResponse = page.waitForResponse((response) => isPost(response, API_PATH.SOCIAL_SIGNUP));
   await page.getByRole('button', { name: '가입하기', exact: true }).click();
   expect((await signupResponse).status()).toBe(200);

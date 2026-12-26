@@ -1,6 +1,7 @@
 import Image from 'next/image';
 
 import { ChipGroup } from '@/components/common/chip-group/chip-group';
+import { SettingSectionCard } from '@/components/common/setting-section-card/setting-section-card';
 import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
@@ -12,7 +13,6 @@ import { INTRODUCTION_MAX_LENGTH, toClubImageProps } from '@/services/club';
 
 import { CLUB_SETTING_TEXT, MEETING_METHOD_OPTION_LIST } from '../constants';
 import type { BasicInfoSectionProps } from '../types';
-import { ClubSettingCard } from './club-setting-card';
 
 const ID = {
   CLUB_NAME: 'club-setting-club-name',
@@ -91,7 +91,7 @@ export function BasicInfoSection({
   };
 
   return (
-    <ClubSettingCard title={CLUB_SETTING_TEXT.BASIC_INFO_TITLE}>
+    <SettingSectionCard title={CLUB_SETTING_TEXT.BASIC_INFO_TITLE}>
       <h3 className={styles.subtitle}>{CLUB_SETTING_TEXT.CLUB_IMAGE_TITLE}</h3>
       <div className={styles.imageRow}>
         {imageList.map(({ fieldKey, clubImage, ratio }) => {
@@ -264,6 +264,6 @@ export function BasicInfoSection({
           </div>
         )}
       </form>
-    </ClubSettingCard>
+    </SettingSectionCard>
   );
 }

@@ -1,10 +1,8 @@
 import {
   COMMON_ERROR_CODE,
-  getSessionChangeCount,
   HttpError,
   httpClient,
   markSessionStarted,
-  setAccessToken,
   type ApiResponse,
   type RequestConfig,
 } from '@/shared/api';
@@ -29,6 +27,7 @@ import type {
   SocialProvider,
   SocialSignupRequest,
   SocialSignupRequiredResponse,
+  SocialUnlinkResponse,
   VerificationCodeConfirmRequest,
   VerificationCodeIssueRequest,
   VerificationCodeIssueResponse,
@@ -39,9 +38,13 @@ export * from './constants';
 export * from './schema';
 export type * from './types';
 export {
-  clearAccessToken,
+  clearSession,
+  finishSessionReplace,
   getHasSession,
   getSessionChangeCount,
+  getSessionStartCount,
+  markSessionReplaced,
+  refreshAccessTokenOnce,
   registerSessionHandlers,
   subscribeHasSession,
 } from '@/shared/api';
@@ -92,21 +95,19 @@ export const resetPassword = async (body: PasswordResetRequest): Promise<void> =
 
 export const signup = async (body: SignupRequest): Promise<LoginResponse> => {
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.SIGNUP, body, WITHOUT_REFRESH);
-  markSessionStarted(response.data.accessToken);
+  markSessionStarted(response.data.accessToken, response.data.sessionId);
   return response.data;
 };
 
 export const login = async (body: LoginRequest): Promise<LoginResponse> => {
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.LOGIN, body, WITHOUT_REFRESH);
-  markSessionStarted(response.data.accessToken);
+  markSessionStarted(response.data.accessToken, response.data.sessionId);
   return response.data;
 };
 
+// 토큰은 여기서 심지 않는다 — 같은 세션인지 견주고 심는 일은 묶인 갱신 통로 한 곳이 맡는다
 export const refreshAccessToken = async (): Promise<LoginResponse> => {
-  const sentSessionChangeCount = getSessionChangeCount();
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.REFRESH, undefined, WITHOUT_REFRESH);
-  // 기다리는 사이 로그인하거나 종료했으면 앞 세션의 토큰이라 심지 않는다
-  if (getSessionChangeCount() === sentSessionChangeCount) setAccessToken(response.data.accessToken);
   return response.data;
 };
 
@@ -124,14 +125,18 @@ const isWebUri = (value: string): boolean => {
 };
 
 // 받은 주소를 그대로 location 에 넣으므로 javascript: 같은 주소가 이 화면에서 실행되지 않게 웹 주소만 받는다
+const requireWebAuthorizationUri = (response: SocialAuthorizationResponse): SocialAuthorizationResponse => {
+  if (!isWebUri(response.authorizationUri)) throw new Error('제공자 인가 주소가 웹 주소가 아니다');
+  return response;
+};
+
 export const issueSocialAuthorization = async (provider: SocialProvider): Promise<SocialAuthorizationResponse> => {
   const response = await httpClient.post<ApiResponse<SocialAuthorizationResponse>>(
     AUTH_API.SOCIAL_AUTHORIZATION(SOCIAL_PROVIDER_SEGMENT[provider]),
     undefined,
     WITHOUT_REFRESH
   );
-  if (!isWebUri(response.data.authorizationUri)) throw new Error('제공자 인가 주소가 웹 주소가 아니다');
-  return response.data;
+  return requireWebAuthorizationUri(response.data);
 };
 
 export const socialLogin = async ({
@@ -143,13 +148,34 @@ export const socialLogin = async ({
     body,
     WITHOUT_REFRESH
   );
-  markSessionStarted(response.data.accessToken);
+  markSessionStarted(response.data.accessToken, response.data.sessionId);
+  return response.data;
+};
+
+export const issueSocialLinkAuthorization = async (provider: SocialProvider): Promise<SocialAuthorizationResponse> => {
+  const response = await httpClient.post<ApiResponse<SocialAuthorizationResponse>>(
+    AUTH_API.SOCIAL_LINK_AUTHORIZATION(SOCIAL_PROVIDER_SEGMENT[provider])
+  );
+  return requireWebAuthorizationUri(response.data);
+};
+
+export const linkSocial = async ({
+  provider,
+  ...body
+}: SocialLoginRequest & { provider: SocialProvider }): Promise<void> => {
+  await httpClient.post<ApiResponse<null>>(AUTH_API.SOCIAL_LINK(SOCIAL_PROVIDER_SEGMENT[provider]), body);
+};
+
+export const unlinkSocial = async (provider: SocialProvider): Promise<SocialUnlinkResponse> => {
+  const response = await httpClient.delete<ApiResponse<SocialUnlinkResponse>>(
+    AUTH_API.SOCIAL_LINK(SOCIAL_PROVIDER_SEGMENT[provider])
+  );
   return response.data;
 };
 
 export const socialSignup = async (body: SocialSignupRequest): Promise<LoginResponse> => {
   const response = await httpClient.post<ApiResponse<LoginResponse>>(AUTH_API.SOCIAL_SIGNUP, body, WITHOUT_REFRESH);
-  markSessionStarted(response.data.accessToken);
+  markSessionStarted(response.data.accessToken, response.data.sessionId);
   return response.data;
 };
 
@@ -180,6 +206,15 @@ export const isSignupRejectedError = (error: unknown): boolean =>
 
 export const isUnauthorizedError = (error: unknown): boolean =>
   error instanceof HttpError && error.status === 401 && error.code === COMMON_ERROR_CODE.UNAUTHORIZED;
+
+export const isLastLoginMethodUnlinkNotAllowedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === AUTH_ERROR_CODE.LAST_LOGIN_METHOD_UNLINK_NOT_ALLOWED;
+
+export const isLeaderWithdrawalNotAllowedError = (error: unknown): boolean =>
+  error instanceof HttpError && error.code === AUTH_ERROR_CODE.LEADER_WITHDRAWAL_NOT_ALLOWED;
+
+export const toProviderUnlinkMessage = (provider: SocialProvider): string =>
+  `${SIGNUP_METHOD_TEXT[provider]} 연결은 ${SIGNUP_METHOD_TEXT[provider]} 설정에서 끊을 수 있어요`;
 
 export const getResendAvailableInSeconds = (error: unknown): number | null => {
   if (!(error instanceof HttpError) || error.code !== AUTH_ERROR_CODE.VERIFICATION_CODE_RESEND_TOO_SOON) return null;

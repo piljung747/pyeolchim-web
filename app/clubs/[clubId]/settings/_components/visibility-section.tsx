@@ -1,10 +1,10 @@
+import { SettingSectionCard } from '@/components/common/setting-section-card/setting-section-card';
 import { FieldError } from '@/components/ui/field';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { cn } from '@/lib/utils';
 
 import { CLUB_SETTING_TEXT, VISIBILITY_OPTION_LIST } from '../constants';
 import type { VisibilitySectionProps } from '../types';
-import { ClubSettingCard } from './club-setting-card';
 
 const ID = {
   TITLE: 'club-setting-visibility-title',
@@ -34,7 +34,7 @@ export function VisibilitySection({
   children,
 }: VisibilitySectionProps) {
   return (
-    <ClubSettingCard title={CLUB_SETTING_TEXT.VISIBILITY_TITLE} titleId={ID.TITLE}>
+    <SettingSectionCard title={CLUB_SETTING_TEXT.VISIBILITY_TITLE} titleId={ID.TITLE}>
       <div className={styles.root}>
         <div className={styles.row}>
           <RadioGroup
@@ -66,6 +66,6 @@ export function VisibilitySection({
           </FieldError>
         )}
       </div>
-    </ClubSettingCard>
+    </SettingSectionCard>
   );
 }

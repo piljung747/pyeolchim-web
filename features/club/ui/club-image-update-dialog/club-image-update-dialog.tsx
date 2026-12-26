@@ -6,7 +6,7 @@ import { useToast } from '@/components/common/toast/use-toast';
 import { COMMON_MESSAGE } from '@/constants/messages';
 import { useUpdateCoverImage, useUpdateRepresentativeImage } from '@/hooks/queries/club/use-club-setting-queries';
 import { useUploadFile } from '@/hooks/queries/file/use-file-queries';
-import { isUnauthorizedError } from '@/services/auth';
+import { getSessionChangeCount, isUnauthorizedError } from '@/services/auth';
 import {
   isClubClosedError,
   isClubMemberRequiredError,
@@ -45,6 +45,8 @@ export function ClubImageUpdateDialog({
   const { mutateAsync: updateCoverImage } = useUpdateCoverImage(clubId);
   const [isSaving, setIsSaving] = useState(false);
   const [uploadFailedCount, setUploadFailedCount] = useState(0);
+  // 자르는 동안 다른 탭에서 계정이 바뀌면 앞 계정의 사진이 새 계정으로 올라간다
+  const [openedSessionChangeCount] = useState(getSessionChangeCount);
   const updateClubImage = fieldKey === 'coverImage' ? updateCoverImage : updateRepresentativeImage;
 
   const handleUploadFail = () => setUploadFailedCount((current) => current + 1);
@@ -87,7 +89,12 @@ export function ClubImageUpdateDialog({
     void saveClubImage(
       async () => ({
         defaultImageId: null,
-        fileId: await uploadFile({ file, filename, filePurpose: CLUB_IMAGE_FIELD_RULE[fieldKey].filePurpose }),
+        fileId: await uploadFile({
+          file,
+          filename,
+          filePurpose: CLUB_IMAGE_FIELD_RULE[fieldKey].filePurpose,
+          openedSessionChangeCount,
+        }),
       }),
       true
     );

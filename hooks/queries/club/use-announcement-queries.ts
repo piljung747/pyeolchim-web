@@ -65,7 +65,9 @@ export const waitForMutation = (queryClient: QueryClient, mutationKey: MutationK
   new Promise((resolve) => {
     const isMutating = (): boolean => queryClient.isMutating({ mutationKey }) > 0;
     if (!isMutating()) return resolve();
-    const unsubscribe = queryClient.getMutationCache().subscribe(() => {
+    const unsubscribe = queryClient.getMutationCache().subscribe((event) => {
+      // 끝나기 전에 빠지는 것은 다른 탭에서 계정이 바뀐 때뿐이다. 이어 가면 앞 화면의 다음 요청이 새 계정으로 나간다
+      if (event.type === 'removed' && event.mutation.state.status === 'pending') return unsubscribe();
       if (isMutating()) return;
       unsubscribe();
       resolve();

@@ -15,19 +15,33 @@ export {
   clearErrorCode,
   clearOtherSignupMethod,
   clearReturnTo,
+  clearSocialLink,
+  clearSocialLinkResult,
   clearSocialSignup,
   readErrorCode,
   readOtherSignupMethod,
   readReturnTo,
+  readSocialLink,
+  readSocialLinkResult,
   readSocialSignup,
   saveErrorCode,
   saveOtherSignupMethod,
   saveReturnTo,
+  saveSocialLink,
+  saveSocialLinkResult,
   saveSocialSignup,
+  type SocialLinkResultStorageValue,
   type SocialSignupStorageValue,
 } from './social-login-storage';
 export { PermissionGuard } from './ui/permission-guard/permission-guard';
 export { SessionGuard } from './ui/session-guard/session-guard';
-export { SessionProvider, useEndSession, useSessionEndCount } from './ui/session-provider/session-provider';
+export {
+  SessionProvider,
+  useEndSession,
+  useEndWithdrawnSession,
+  useHoldSessionEnd,
+  useSessionEndCount,
+  useSessionGuardResetCount,
+} from './ui/session-provider/session-provider';
 export { useHasSession } from './use-has-session';
 export { useReloadOnRestore } from './use-reload-on-restore';

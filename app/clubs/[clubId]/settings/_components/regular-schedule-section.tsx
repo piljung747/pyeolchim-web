@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { SettingSectionCard } from '@/components/common/setting-section-card/setting-section-card';
 import { Button } from '@/components/ui/button';
 import { RegularScheduleFields } from '@/features/club';
 import { isFocusLost } from '@/hooks/use-return-focus';
@@ -7,7 +8,6 @@ import { toRegularScheduleSettingText } from '@/services/club';
 
 import { CLUB_SETTING_TEXT } from '../constants';
 import type { RegularScheduleSectionProps } from '../types';
-import { ClubSettingCard } from './club-setting-card';
 
 const TITLE_ID = 'club-setting-regular-schedule-title';
 
@@ -55,7 +55,7 @@ export function RegularScheduleSection({
 
   if (isEditing) {
     return (
-      <ClubSettingCard title={CLUB_SETTING_TEXT.REGULAR_SCHEDULE_TITLE} titleId={TITLE_ID}>
+      <SettingSectionCard title={CLUB_SETTING_TEXT.REGULAR_SCHEDULE_TITLE} titleId={TITLE_ID}>
         <form ref={formRef} className={styles.form} noValidate onSubmit={(event) => event.preventDefault()}>
           <RegularScheduleFields
             {...form}
@@ -76,12 +76,12 @@ export function RegularScheduleSection({
             </Button>
           </div>
         </form>
-      </ClubSettingCard>
+      </SettingSectionCard>
     );
   }
 
   return (
-    <ClubSettingCard title={CLUB_SETTING_TEXT.REGULAR_SCHEDULE_TITLE} titleId={TITLE_ID}>
+    <SettingSectionCard title={CLUB_SETTING_TEXT.REGULAR_SCHEDULE_TITLE} titleId={TITLE_ID}>
       <div className={styles.row}>
         <p className={styles.rule}>
           {regularSchedule === null
@@ -108,6 +108,6 @@ export function RegularScheduleSection({
           </div>
         )}
       </div>
-    </ClubSettingCard>
+    </SettingSectionCard>
   );
 }

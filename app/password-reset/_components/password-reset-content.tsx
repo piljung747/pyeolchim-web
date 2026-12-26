@@ -18,7 +18,7 @@ import {
   AUTH_ERROR_MESSAGE,
   AUTH_FIELD_ERROR_MESSAGE,
   SIGNUP_METHOD_TEXT,
-  clearAccessToken,
+  clearSession,
   getAuthFieldErrorMessages,
   getEmailRegisteredWithOtherSignupMethod,
   getErrorCode,
@@ -120,7 +120,7 @@ export function PasswordResetContent() {
 
   const isSubmittable = isVerified && isPasswordValid && isPasswordConfirmed && !isPending;
 
-  // 서버가 이 계정의 세션과 두 인증 쿠키를 이미 지웠으므로 메모리에 남은 액세스 토큰만 버린다
+  // 서버가 이 계정의 세션과 두 인증 쿠키를 이미 지웠으므로 메모리에 남은 토큰과 세션 ID 만 버린다
   const handleSubmit = () => {
     if (!isSubmittable || isSubmitStartedRef.current) return;
     isSubmitStartedRef.current = true;
@@ -128,7 +128,7 @@ export function PasswordResetContent() {
       { email, verificationCode, password },
       {
         onSuccess: () => {
-          clearAccessToken();
+          clearSession();
           showToast({ message: PASSWORD_RESET_TEXT.PASSWORD_RESET_SUCCEEDED });
           router.replace(ROUTES.LOGIN);
         },

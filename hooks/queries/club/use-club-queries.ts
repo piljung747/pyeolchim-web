@@ -187,8 +187,12 @@ export const useBookshelf = (clubId: number, query: string) => useQuery(bookshel
 export const useMyClubParticipation = (options: { enabled?: boolean } = {}) =>
   useQuery({ ...myClubParticipationQueryOptions(), enabled: options.enabled ?? true });
 
-export const useMyClubs = (options: RefetchOptions = {}) =>
-  useQuery({ ...myClubsQueryOptions(), refetchInterval: options.refetchInterval });
+export const useMyClubs = (options: RefetchOptions & { refetchOnMount?: 'always' } = {}) =>
+  useQuery({
+    ...myClubsQueryOptions(),
+    refetchInterval: options.refetchInterval,
+    refetchOnMount: options.refetchOnMount,
+  });
 
 export const usePublicClubInvite = (inviteLinkToken: string, options: { enabled?: boolean } = {}) =>
   useQuery({ ...publicClubInviteQueryOptions(inviteLinkToken), enabled: options.enabled ?? true });
