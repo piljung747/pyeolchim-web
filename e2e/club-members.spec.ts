@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, type Response, type TestInfo } from '@playwright/test';
 
-import { expectLoggedIn, submitLogin, submitLogout } from './helpers/account';
+import { expectLoggedIn, openLoginThroughHeader, submitLogin, submitLogout } from './helpers/account';
 import { BACKEND_SKIP_REASON, isBackendLive, isPost } from './helpers/backend';
 import { registerClubsByApi, signupClubTestAccountThroughScreen, type ClubTestAccount } from './helpers/club';
 import {
@@ -1207,8 +1207,6 @@ test('로그인 상태가 바뀌면 막힘 표시가 따라 바뀐다', async ({
     await expectSameDocument(page);
     expect(getPathList.slice(returnIndex), '요청 기록이 로그인 조회를 잡았다').toContain(screen.memberPath);
   };
-  const openLoginThroughHeader = () =>
-    page.getByRole('banner').getByRole('link', { name: TEXT.LOGIN, exact: true }).click();
 
   await test.step('찾기', async () => {
     await page.getByRole('banner').getByRole('link', { name: TEXT.SEARCH, exact: true }).click();
@@ -1224,7 +1222,7 @@ test('로그인 상태가 바뀌면 막힘 표시가 따라 바뀐다', async ({
     await search.expectBlocked();
     await logoutInPlace(search);
     await expectGuestScreen(search, logoutIndex);
-    await returnAfterLogin(search, openLoginThroughHeader);
+    await returnAfterLogin(search, () => openLoginThroughHeader(page));
   });
 
   await test.step('모임 소개', async () => {
@@ -1233,7 +1231,7 @@ test('로그인 상태가 바뀌면 막힘 표시가 따라 바뀐다', async ({
     await introduction.expectBlocked();
     await logoutInPlace(introduction);
     await expectGuestScreen(introduction, logoutIndex);
-    await returnAfterLogin(introduction, openLoginThroughHeader);
+    await returnAfterLogin(introduction, () => openLoginThroughHeader(page));
   });
 
   await test.step('초대 링크', async () => {

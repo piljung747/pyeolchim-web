@@ -7,6 +7,7 @@ import {
   signupWithEmailThroughScreen,
   socialSignupWithKakaoThroughScreen,
   logoutThroughScreen,
+  openLoginThroughHeader,
   submitLogin,
   waitForAccessExpired,
 } from './helpers/account';
@@ -16,6 +17,7 @@ import { joinClubByInviteLinkByApi, signupClubTestAccountsByApi, transferLeaderB
 import { closeClubByApi } from './helpers/club-setting';
 import { expectSameDocument, markDocument } from './helpers/document';
 import { submitFakeSocialProvider, type FakeSocialProviderFormValues } from './helpers/fake-social-provider';
+import { expectHome, expectServiceIntroduction } from './helpers/first-screen';
 import { waitForHydration } from './helpers/hydration';
 import { test } from './helpers/invite';
 import { visibleText } from './helpers/locator';
@@ -117,7 +119,13 @@ const TOAST = {
 
 const PROVIDER_NAME = { kakao: '카카오', naver: '네이버' } as const satisfies Record<ProviderSegment, string>;
 const LOGIN_METHOD_NAME_LIST = ['카카오', '네이버', 'Google', '이메일'] as const;
-const ACCOUNT_MENU_LIST = ['내 정보', '문의하기', '서비스 공지', '약관·정책', '팀 소개'] as const;
+const ACCOUNT_MENU_LIST = [
+  { name: '내 정보', href: '/account' },
+  { name: '문의하기', href: '/inquiries' },
+  { name: '서비스 공지', href: '/service-notices' },
+  { name: '약관·정책', href: '/terms' },
+  { name: '팀 소개', href: '/team' },
+] as const;
 const MOBILE_MENU_LIST = ['홈', '찾기', '모임', '내 기록', '내 정보', '로그아웃'] as const;
 const EMAIL_NOTIFICATION_LIST = ['새 회차', '응답 리마인드', '내 기록에 달린 댓글'] as const;
 
@@ -207,13 +215,18 @@ async function hasSessionMarker(page: Page): Promise<boolean> {
 }
 
 // 세션이 끝난 뒤의 되풀이는 문서를 다시 여는 것과 앱 안에서 옮기는 것 둘 다로 나타난다
-async function expectProtectedScreenSettlesAtLogin(page: Page, path: string): Promise<void> {
-  let documentRequestCount = 0;
+async function expectScreenSettles(
+  page: Page,
+  path: string,
+  expectScreen: (page: Page) => Promise<void>,
+  maxDocumentReqCount: number
+): Promise<void> {
+  let documentReqCount = 0;
   page.on('request', (request) => {
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documentRequestCount += 1;
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documentReqCount += 1;
   });
   await page.goto(path);
-  await expectLoginScreen(page);
+  await expectScreen(page);
 
   let navigationCount = 0;
   page.on('framenavigated', (frame) => {
@@ -221,10 +234,13 @@ async function expectProtectedScreenSettlesAtLogin(page: Page, path: string): Pr
   });
   await page.waitForTimeout(NO_NAVIGATION_WAIT_DURATION_MS);
   // 함께 실패한 다른 요청이 같은 이동을 한 번 더 부를 수 있어 되풀이만 가른다
-  expect(navigationCount, '로그인 화면에 온 뒤에 이동을 되풀이하지 않는다').toBeLessThanOrEqual(1);
-  expect(documentRequestCount, '보호 화면과 로그인 화면까지만 문서를 연다').toBeLessThanOrEqual(2);
-  await expectLoginScreen(page);
+  expect(navigationCount, '도착한 뒤에 이동을 되풀이하지 않는다').toBeLessThanOrEqual(1);
+  expect(documentReqCount, '문서를 되풀이해 열지 않는다').toBeLessThanOrEqual(maxDocumentReqCount);
+  await expectScreen(page);
 }
+
+const expectProtectedScreenSettlesAtLogin = (page: Page, path: string): Promise<void> =>
+  expectScreenSettles(page, path, expectLoginScreen, 2);
 
 async function choosePhoto(page: Page, photoFile: PhotoFile): Promise<void> {
   const fileChooser = page.waitForEvent('filechooser');
@@ -440,8 +456,12 @@ test('프로필 메뉴에서 내 정보가 열린다', async ({ page }, testInfo
   await expectAccountScreen(page);
   await expect(accountScreen.nickname(page)).toHaveValue(account.nickname);
 
-  const menuItems = mainOf(page).getByRole('link', { name: new RegExp(`^(${ACCOUNT_MENU_LIST.join('|')})$`) });
-  await expect(menuItems).toHaveText([...ACCOUNT_MENU_LIST]);
+  const menuNameList = ACCOUNT_MENU_LIST.map(({ name }) => name);
+  const menuItems = mainOf(page).getByRole('link', { name: new RegExp(`^(${menuNameList.join('|')})$`) });
+  await expect(menuItems).toHaveText(menuNameList);
+  for (const [index, { href }] of ACCOUNT_MENU_LIST.entries()) {
+    await expect(menuItems.nth(index)).toHaveAttribute('href', href);
+  }
   await expect(menuItems.first()).toHaveAttribute('aria-current', 'page');
   await expect(page.getByText(TEXT.ADMINISTRATION)).toHaveCount(0);
 });
@@ -598,12 +618,15 @@ test('내 정보에서 로그아웃하면 서비스 소개로 간다', async ({ 
   const loggedOut = page.waitForResponse((response) => isPost(response, API_PATH.LOGOUT));
   await accountScreen.logout(page).click();
   expect((await loggedOut).status(), '로그아웃 응답').toBe(200);
-  await expectLoginScreen(page);
+  await expectServiceIntroduction(page);
   expect(await hasSessionMarker(page)).toBe(false);
 
-  // 앞의 이동이 라우터 캐시에 남으면 로그인에 성공해도 로그인 화면을 떠나지 못한다
+  // 앞의 이동이 라우터 캐시에 남으면 로그인에 성공해도 로그인 화면을 떠나지 못하거나 서비스 소개가 남는다
+  await openLoginThroughHeader(page);
+  await expectLoginScreen(page);
   expect((await submitLogin(page, account)).status(), '로그인 응답').toBe(200);
   await expect(page).toHaveURL(isAt(ROUTE.HOME));
+  await expectHome(page);
   await expectLoggedIn(page, account.nickname);
   await expectSameDocument(page);
 });
@@ -729,9 +752,10 @@ test('탈퇴하면 서비스 소개로 가고 다시 로그인이 필요하다',
   await confirmAndWithdraw(page);
   expect((await withdrawn).status(), '탈퇴 응답').toBe(200);
   await expect(toast(page, TOAST.WITHDRAWN)).toBeVisible();
-  await expectLoginScreen(page);
+  await expectServiceIntroduction(page);
 
-  for (const path of [ROUTE.ACCOUNT, ROUTE.HOME]) await expectProtectedScreenSettlesAtLogin(page, path);
+  await expectProtectedScreenSettlesAtLogin(page, ROUTE.ACCOUNT);
+  await expectScreenSettles(page, ROUTE.HOME, expectServiceIntroduction, 1);
 });
 
 test('탈퇴 응답이 끊기면 다시 확인으로 이어 간다', async ({ openOtherPage }, testInfo) => {
@@ -756,7 +780,7 @@ test('탈퇴 응답이 끊기면 다시 확인으로 이어 간다', async ({ op
     ).toBe(API_PATH.REFRESH);
     await expect(toast(page, TOAST.WITHDRAWN)).toBeVisible();
     await expect(toast(page, TOAST.UNKNOWN_RESULT)).toHaveCount(0);
-    await expectLoginScreen(page);
+    await expectServiceIntroduction(page);
     expectWithdrawalRequests(requestList, ['withdraw', 'result']);
     expect(await hasSessionMarker(page)).toBe(false);
     await expectProtectedScreenSettlesAtLogin(page, ROUTE.ACCOUNT);
@@ -783,7 +807,7 @@ test('탈퇴 응답이 끊기면 다시 확인으로 이어 간다', async ({ op
     await withdrawalScreen.submit(page).click();
     expect((await withdrawn).status(), '다시 낸 탈퇴 응답').toBe(200);
     await expect(toast(page, TOAST.WITHDRAWN)).toBeVisible();
-    await expectLoginScreen(page);
+    await expectServiceIntroduction(page);
     expectWithdrawalRequests(requestList, ['withdraw', 'result', 'result', 'withdraw']);
   });
 });
@@ -847,6 +871,7 @@ test('다른 탭에서 계정이 바뀌면 앞 탭의 탈퇴가 새 계정에 �
 
     // 로그아웃이 앞 세션을 끝내므로 앞 탭의 액세스 토큰은 만료를 기다리지 않아도 401 을 받는다
     await logoutThroughScreen(otherTab);
+    await openLoginThroughHeader(otherTab);
     expect((await submitLogin(otherTab, newAccount.account)).status(), '새 계정의 로그인 응답').toBe(200);
     await expectLoggedIn(otherTab, newAccount.account.nickname);
     return {
@@ -915,6 +940,7 @@ test('다른 탭에서 같은 계정으로 다시 로그인하면 쓰던 화면�
 
   const loginAgainInOtherTab = async () => {
     await logoutThroughScreen(otherTab);
+    await openLoginThroughHeader(otherTab);
     expect((await submitLogin(otherTab, leader.account)).status(), '같은 계정의 로그인 응답').toBe(200);
     await expectLoggedIn(otherTab, leader.account.nickname);
   };
@@ -1091,7 +1117,7 @@ test('모바일 메뉴에서 이동하고 로그아웃한다', async ({ page }, 
   const loggedOut = page.waitForResponse((response) => isPost(response, API_PATH.LOGOUT));
   await menuItems.filter({ hasText: TEXT.LOGOUT }).click();
   expect((await loggedOut).status(), '로그아웃 응답').toBe(200);
-  await expectLoginScreen(page);
+  await expectServiceIntroduction(page);
   await expect(menu, '비로그인이면 메뉴가 없다').toHaveCount(0);
   expect(await hasSessionMarker(page)).toBe(false);
 });
@@ -1124,7 +1150,7 @@ test('끊지 못하는 소셜 연결을 안내한다', async ({ page }, testInfo
   expect(response.status(), '탈퇴 응답').toBe(200);
   const { data } = (await response.json()) as ApiResponse<{ failedUnlinkProviderList: string[] }>;
   expect(data.failedUnlinkProviderList).toEqual(['KAKAO']);
-  await expectLoginScreen(page);
+  await expectServiceIntroduction(page);
 
   await expect
     .poll(async () => (await readToastHistList()).map(({ messageList }) => messageList), {

@@ -1,4 +1,5 @@
 import { ClubSearchCard } from '@/components/common/club-search-card/club-search-card';
+import { Pagination } from '@/components/common/pagination/pagination';
 import { SearchField } from '@/components/common/search-field/search-field';
 import { SectionFailed } from '@/components/common/section-failed/section-failed';
 import { SectionSkeleton } from '@/components/common/section-skeleton/section-skeleton';
@@ -14,7 +15,6 @@ import {
 import type { ClubSearchClubTypeTab, ClubSearchViewProps } from '../types';
 import { ClubSearchEmpty } from './club-search-empty';
 import { ClubSearchFilterBar } from './club-search-filter-bar';
-import { ClubSearchPagination } from './club-search-pagination';
 
 const ALL_CLUB_TYPE_TAB = 'ALL' satisfies ClubSearchClubTypeTab;
 
@@ -113,7 +113,7 @@ export function ClubSearchView({
               {renderList()}
             </div>
             {clubList !== undefined && total > 0 && !isFailed && (
-              <ClubSearchPagination
+              <Pagination
                 page={request.page ?? DEFAULT_CLUB_SEARCH_REQUEST.page}
                 totalPage={totalPage}
                 onPageChange={onPageChange}

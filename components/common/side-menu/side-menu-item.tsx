@@ -1,11 +1,10 @@
 import Link from 'next/link';
 
-import { DisabledLink } from '@/components/common/disabled-link/disabled-link';
 import { cn } from '@/lib/utils';
 
 interface SideMenuItemProps {
   label: string;
-  href?: string;
+  href: string;
   isSelected?: boolean;
 }
 
@@ -15,8 +14,6 @@ const styles = {
 } as const;
 
 export function SideMenuItem({ label, href, isSelected = false }: SideMenuItemProps) {
-  if (href === undefined) return <DisabledLink className={styles.root}>{label}</DisabledLink>;
-
   return (
     <Link
       href={href}

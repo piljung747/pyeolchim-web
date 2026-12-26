@@ -1,6 +1,7 @@
 import { useId } from 'react';
 
-import { FAQ_LIST, HOME_TEXT } from '../constants';
+import { HOME_TEXT } from '../constants';
+import type { FaqSectionProps } from '../types';
 import { FaqItem } from './faq-item';
 
 const styles = {
@@ -9,7 +10,7 @@ const styles = {
   list: 'flex flex-col gap-2',
 };
 
-export function FaqSection() {
+export function FaqSection({ faqList }: FaqSectionProps) {
   const titleId = useId();
 
   return (
@@ -18,7 +19,7 @@ export function FaqSection() {
         {HOME_TEXT.FAQ_TITLE}
       </h2>
       <ul className={styles.list}>
-        {FAQ_LIST.map((faq, index) => (
+        {faqList.map((faq, index) => (
           <li key={faq.question}>
             <FaqItem faq={faq} isInitiallyOpen={index === 0} />
           </li>

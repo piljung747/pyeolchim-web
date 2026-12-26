@@ -17,10 +17,18 @@ export function SideMenu() {
   return (
     <nav aria-label={SIDE_MENU_TEXT.LABEL} className={styles.root}>
       <SideMenuItem label={SIDE_MENU_TEXT.ACCOUNT} href={ROUTES.ACCOUNT} isSelected={pathname === ROUTES.ACCOUNT} />
-      <SideMenuItem label={SIDE_MENU_TEXT.CONTACT} />
-      <SideMenuItem label={SIDE_MENU_TEXT.NOTICE} />
-      <SideMenuItem label={SIDE_MENU_TEXT.TERMS} />
-      <SideMenuItem label={SIDE_MENU_TEXT.TEAM} />
+      <SideMenuItem
+        label={SIDE_MENU_TEXT.INQUIRIES}
+        href={ROUTES.INQUIRIES}
+        isSelected={pathname === ROUTES.INQUIRIES}
+      />
+      <SideMenuItem
+        label={SIDE_MENU_TEXT.SERVICE_NOTICES}
+        href={ROUTES.SERVICE_NOTICES()}
+        isSelected={pathname === ROUTES.SERVICE_NOTICES()}
+      />
+      <SideMenuItem label={SIDE_MENU_TEXT.TERMS} href={ROUTES.TERMS()} isSelected={pathname === ROUTES.TERMS()} />
+      <SideMenuItem label={SIDE_MENU_TEXT.TEAM} href={ROUTES.TEAM} />
     </nav>
   );
 }

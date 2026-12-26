@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { logoutThroughScreen, waitForAccessExpired } from './helpers/account';
+import { logoutThroughScreen, openLoginThroughHeader, waitForAccessExpired } from './helpers/account';
 import { BACKEND_SKIP_REASON, isBackendLive, isPost } from './helpers/backend';
 import { registerClubThroughScreen, registerClubsByApi, signupClubTestAccountThroughScreen } from './helpers/club';
 import { waitForHydration } from './helpers/hydration';
@@ -169,7 +169,7 @@ test('같은 탭에서 계정을 바꾸면 내 모임이 새 계정 것으로 �
 
   // 앞 계정의 쿼리 캐시가 남는 경로라야 해서 로그아웃 · 로그인 · 이동을 모두 페이지를 새로 열지 않고 잇는다
   await logoutThroughScreen(page);
-  await waitForHydration(page);
+  await openLoginThroughHeader(page);
   await page.getByLabel('이메일', { exact: true }).fill(nextTestAccount.account.email);
   await page.getByLabel('비밀번호', { exact: true }).fill(nextTestAccount.account.password);
   const login = page.waitForResponse((response) => isPost(response, API_PATH.LOGIN));

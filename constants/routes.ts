@@ -1,5 +1,6 @@
 import type { SocialProviderSegment } from '@/services/auth/types';
 import type { RecordType } from '@/services/record/types';
+import type { TermsType } from '@/services/terms/types';
 
 export interface VoteCandidateRouteParams {
   voteId: number;
@@ -14,7 +15,12 @@ export interface PhotosRouteParams {
   photoId?: number;
 }
 
-const toPhotosQuery = (params: PhotosRouteParams): string => {
+export interface ServiceNoticesRouteParams {
+  page?: number;
+  serviceNoticeId?: number;
+}
+
+const toRouteQuery = (params: PhotosRouteParams | ServiceNoticesRouteParams): string => {
   const query = new URLSearchParams(
     Object.entries(params).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]]))
   ).toString();
@@ -64,7 +70,12 @@ export const ROUTES = {
   CHAT: (clubId: number) => `/clubs/${clubId}/chat`,
   MANAGER_CHAT: (clubId: number) => `/clubs/${clubId}/manager-chat`,
   // meetingId 는 그 회차의 묶음을, photoId 는 그 사진을 연다
-  PHOTOS: (clubId: number, params: PhotosRouteParams = {}) => `/clubs/${clubId}/photos${toPhotosQuery(params)}`,
+  PHOTOS: (clubId: number, params: PhotosRouteParams = {}) => `/clubs/${clubId}/photos${toRouteQuery(params)}`,
+  TERMS: (termsType?: TermsType) => `/terms${termsType === undefined ? '' : `?termsType=${termsType}`}`,
+  // serviceNoticeId 는 그 공지가 있는 쪽을 열고 그 줄을 펼친다
+  SERVICE_NOTICES: (params: ServiceNoticesRouteParams = {}) => `/service-notices${toRouteQuery(params)}`,
+  INQUIRIES: '/inquiries',
+  TEAM: '/team',
 } as const;
 
 // 동적 세그먼트가 붙는 라우트 묶음을 앞부분으로 가른다

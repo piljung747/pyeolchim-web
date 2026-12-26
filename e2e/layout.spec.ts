@@ -1,29 +1,34 @@
-import { expect, test, type Frame, type Locator, type Page, type Response, type TestInfo } from '@playwright/test';
+import { expect, test, type Page, type Response, type TestInfo } from '@playwright/test';
 
 import { expectLoggedIn } from './helpers/account';
+import { expectServiceIntroduction } from './helpers/first-screen';
 import { MAILPIT_SKIP_REASON, isMailpitConfigured, readVerificationMail } from './helpers/mailpit';
+import { SEED_SKIP_REASON, readSeedAccount } from './helpers/seed-account';
 
 const BACKEND_SKIP_REASON = '페어 백엔드 필요 (E2E_BACKEND=live 아님)';
-const SEED_SKIP_REASON = '시드 계정 없음 (E2E_USER_EMAIL · E2E_USER_PASSWORD 미설정)';
 const SESSION_PATH = '/v1/session/me';
 const LOGIN_PATH = '/v1/auth/login';
 const ISSUE_PATH = '/v1/auth/email-verifications';
 const CONFIRM_PATH = '/v1/auth/email-verifications/confirm';
 const SIGNUP_PATH = '/v1/auth/signup';
-const NO_NAVIGATION_WAIT_DURATION_MS = 500;
 const REQ_FAILED = '잠시 문제가 생겼어요. 다시 시도해 주세요';
 const SIGNUP_SUCCEEDED = '가입했어요. 환영해요';
 const OFFLINE_MESSAGE = '인터넷 연결이 끊겼어요. 연결되면 다시 불러올게요';
-const FOOTER_LINKS = ['이용약관', '개인정보 처리방침', '서비스 공지', '문의', '팀 소개'] as const;
+const FOOTER_LINKS = [
+  { name: '이용약관', href: '/terms?termsType=TERMS_OF_SERVICE', title: '약관·정책' },
+  { name: '개인정보 처리방침', href: '/terms?termsType=PRIVACY_POLICY', title: '약관·정책' },
+  { name: '서비스 공지', href: '/service-notices', title: '서비스 공지' },
+  { name: '문의', href: '/inquiries', title: '문의하기' },
+  { name: '팀 소개', href: '/team', title: 'aisk team' },
+] as const;
+const SIGNUP_VIEW_LINK_HREF_LIST = [
+  '/terms?termsType=TERMS_OF_SERVICE',
+  '/terms?termsType=TERMS_OF_SERVICE',
+  '/terms?termsType=PRIVACY_POLICY',
+] as const;
 
 function isBackendLive(): boolean {
   return process.env.E2E_BACKEND === 'live';
-}
-
-function readSeedAccount(): { email: string; password: string } | null {
-  const email = process.env.E2E_USER_EMAIL;
-  const password = process.env.E2E_USER_PASSWORD;
-  return email && password ? { email, password } : null;
 }
 
 function getSeedPartSkipReason(): string | null {
@@ -65,28 +70,6 @@ async function loginAsSeed(page: Page, seed: { email: string; password: string }
   const { data } = (await (await sessionResponse).json()) as { data: { nickname: string } };
   await expect(page).toHaveURL((url) => url.pathname === '/');
   return { nickname: data.nickname };
-}
-
-// 클릭 직후의 주소는 아직 옛 주소라서, 클라이언트 이동까지 잡히도록 잠시 기다리는 동안 문서 이동이 없었는지 본다
-async function expectNoNavigationOnClick(page: Page, target: Locator): Promise<void> {
-  const before = page.url();
-  let navigated = false;
-  const onNavigated = (frame: Frame) => {
-    if (frame === page.mainFrame()) navigated = true;
-  };
-  page.on('framenavigated', onNavigated);
-  await target.click({ force: true });
-  await page.waitForTimeout(NO_NAVIGATION_WAIT_DURATION_MS);
-  page.off('framenavigated', onNavigated);
-  expect(navigated).toBe(false);
-  expect(page.url()).toBe(before);
-}
-
-async function expectDisabledLink(page: Page, link: Locator): Promise<void> {
-  await expect(link).toBeVisible();
-  await expect(link).toHaveAttribute('aria-disabled', 'true');
-  await expect(link).not.toHaveAttribute('href', /.*/);
-  await expectNoNavigationOnClick(page, link);
 }
 
 test('헤더가 로그인 상태를 보인다', async ({ page }, testInfo) => {
@@ -143,7 +126,7 @@ test('푸터가 화면 아래에 보인다', async ({ page }) => {
     await page.goto(path);
     await waitForHydration(page);
     const footer = page.getByRole('contentinfo');
-    for (const name of FOOTER_LINKS) {
+    for (const { name } of FOOTER_LINKS) {
       await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
     }
     await expect(footer.getByText('상호 펼침 · 대표 홍길동 · 사업자등록번호 000-00-00000 (샘플)')).toBeVisible();
@@ -241,24 +224,29 @@ test('없는 주소는 페이지를 찾을 수 없다고 한다', async ({ page 
   const homeRequest = page.waitForRequest((request) => new URL(request.url()).pathname === '/');
   await goHome.click();
   await homeRequest;
-  // 비로그인이라 홈('/')이 로그인 화면으로 보낸다
-  await expect(page).toHaveURL((url) => url.pathname === '/login' && url.searchParams.get('returnTo') === '/');
+  await expectServiceIntroduction(page);
 });
 
-test('아직 없는 화면으로 가는 링크는 비활성이다', async ({ page }, testInfo) => {
+test('푸터와 가입 화면과 헤더의 링크가 맞는 주소를 연다', async ({ page }, testInfo) => {
   await page.goto('/login');
   await waitForHydration(page);
   const footer = page.getByRole('contentinfo');
-  for (const name of FOOTER_LINKS) {
-    await expectDisabledLink(page, footer.getByRole('link', { name, exact: true }));
+  for (const { name, href, title } of FOOTER_LINKS) {
+    const link = footer.getByRole('link', { name, exact: true });
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link).not.toHaveAttribute('aria-disabled', 'true');
+    await link.click();
+    await expect(page).toHaveURL((url) => `${url.pathname}${url.search}` === href);
+    await expect(page.getByRole('main').getByRole('heading', { name: title, level: 1, exact: true })).toBeVisible();
   }
 
   await page.goto('/signup');
   await waitForHydration(page);
   const viewLinks = page.getByRole('main').getByRole('link', { name: '보기' });
-  await expect(viewLinks).toHaveCount(3);
-  for (const link of await viewLinks.all()) {
-    await expectDisabledLink(page, link);
+  await expect(viewLinks).toHaveCount(SIGNUP_VIEW_LINK_HREF_LIST.length);
+  for (const [index, href] of SIGNUP_VIEW_LINK_HREF_LIST.entries()) {
+    await expect(viewLinks.nth(index)).toHaveAttribute('href', href);
+    await expect(viewLinks.nth(index)).not.toHaveAttribute('aria-disabled', 'true');
   }
 
   const missing = getSeedPartSkipReason();

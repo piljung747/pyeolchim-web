@@ -1,4 +1,5 @@
 import type { SignupAgreementKey, SignupAgreements } from '@/services/auth';
+import type { TermsType } from '@/services/terms/types';
 
 export const SIGNUP_TEXT = {
   TITLE: '가입하기',
@@ -25,11 +26,16 @@ export const SIGNUP_TEXT = {
   SIGNUP_SUCCEEDED: '가입했어요. 환영해요',
 } as const;
 
-export const SIGNUP_AGREEMENT_ITEMS: readonly { key: SignupAgreementKey; label: string; hasViewLink: boolean }[] = [
-  { key: 'ageOver14Agreed', label: SIGNUP_TEXT.AGE_OVER_14_AGREED_LABEL, hasViewLink: true },
-  { key: 'termsAgreed', label: SIGNUP_TEXT.TERMS_AGREED_LABEL, hasViewLink: true },
-  { key: 'privacyAgreed', label: SIGNUP_TEXT.PRIVACY_AGREED_LABEL, hasViewLink: true },
-  { key: 'emailNotificationAgreed', label: SIGNUP_TEXT.EMAIL_NOTIFICATION_AGREED_LABEL, hasViewLink: false },
+// termsType 은 [보기] 가 여는 약관이고, null 이면 [보기] 가 없다
+export const SIGNUP_AGREEMENT_ITEMS: readonly {
+  key: SignupAgreementKey;
+  label: string;
+  termsType: TermsType | null;
+}[] = [
+  { key: 'ageOver14Agreed', label: SIGNUP_TEXT.AGE_OVER_14_AGREED_LABEL, termsType: 'TERMS_OF_SERVICE' },
+  { key: 'termsAgreed', label: SIGNUP_TEXT.TERMS_AGREED_LABEL, termsType: 'TERMS_OF_SERVICE' },
+  { key: 'privacyAgreed', label: SIGNUP_TEXT.PRIVACY_AGREED_LABEL, termsType: 'PRIVACY_POLICY' },
+  { key: 'emailNotificationAgreed', label: SIGNUP_TEXT.EMAIL_NOTIFICATION_AGREED_LABEL, termsType: null },
 ];
 
 export const INITIAL_SIGNUP_AGREEMENTS: SignupAgreements = {

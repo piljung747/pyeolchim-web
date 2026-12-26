@@ -4,11 +4,13 @@ import type { MyRsvpMutationOptions } from '@/hooks/queries/club/use-meeting-que
 import type { ChatUnreadCountResponse } from '@/services/chat';
 import type {
   ClubSearchItemResponse,
+  ClubType,
   MyClubResponse,
   MyMeetingListResponse,
   MyMeetingResponse,
   MyPreparingMeetingResponse,
 } from '@/services/club';
+import type { ImportantServiceNotice } from '@/services/service-notice';
 
 export type UpcomingMeetingViewType = 'list' | 'calendar';
 
@@ -17,15 +19,36 @@ export interface Faq {
   answer: string;
 }
 
+export interface ExampleClub {
+  clubName: string;
+  clubType: ClubType;
+  defaultImageId: number;
+  bookTitle: string;
+  scheduleRegionText: string;
+  memberCount: number;
+  maxMemberCount: number;
+}
+
+export interface UsageStep {
+  title: string;
+  description: string;
+}
+
 export interface HomeViewProps {
+  importantServiceNotice: ImportantServiceNotice | null;
   myClubList: MyClubResponse[] | undefined;
   chatUnreadCountList: ChatUnreadCountResponse[];
   myMeetings: MyMeetingListResponse | undefined;
   recommendedClubList: ClubSearchItemResponse[] | undefined;
   isFailed: boolean;
   myRsvpMutationOptions: MyRsvpMutationOptions;
+  onServiceNoticeClose: (serviceNoticeId: number) => void;
   onRetry: () => void;
   onInviteCodeJoinClick: () => void;
+}
+
+export interface HomeBannerProps {
+  titleRef?: RefObject<HTMLHeadingElement | null>;
 }
 
 export interface HomeEmptyProps {
@@ -86,9 +109,26 @@ export interface HomeClubCardProps {
   unreadCountList: readonly number[];
 }
 
+export interface ServiceNoticeBannerProps {
+  importantServiceNotice: ImportantServiceNotice;
+  onClose: () => void;
+}
+
+export interface ExampleClubCardProps {
+  exampleClub: ExampleClub;
+}
+
+export interface FaqSectionProps {
+  faqList: readonly Faq[];
+}
+
 export interface FaqItemProps {
   faq: Faq;
   isInitiallyOpen: boolean;
+}
+
+export interface FirstScreenContentProps {
+  hasSessionMarker: boolean;
 }
 
 export interface NotFoundViewProps {

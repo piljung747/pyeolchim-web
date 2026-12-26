@@ -11,6 +11,7 @@ const X_MARK_ICON_VARIANT = {
   recordFormMobileHeader: { size: 24, strokeWidth: '2', path: 'M7 7L17 17M17 7L7 17' },
   voteCandidateField: { size: 20, strokeWidth: '1.6', path: 'M6 6L14 14M14 6L6 14' },
   selectedPhoto: { size: 14, strokeWidth: '1.6', path: 'M4 4L10 10M10 4L4 10' },
+  serviceNoticeBanner: { size: 18, strokeWidth: '1.5', path: 'M5.25 5.25L12.75 12.75M12.75 5.25L5.25 12.75' },
   photoViewDialog: { size: 28, strokeWidth: '2', path: 'M8 8L20 20M20 8L8 20' },
 } as const;
 

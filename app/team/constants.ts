@@ -1,0 +1,16 @@
+export const TEAM_TEXT = {
+  PAGE_TITLE: '팀 소개',
+  NAME: 'aisk team',
+  BADGE_FUNNY: 'Funny',
+  BADGE_MEMBER: '사람 + AI 여럿',
+  BADGE_COFFEE: '커피 ∞잔',
+  DESCRIPTION_FIRST_LINE: '독서모임 운영 서비스',
+  DESCRIPTION_SECOND_LINE: '펼침을 만든 팀이에요',
+  SLOGAN_FILE_NAME: 'slogan.txt',
+  SLOGAN_PROMPT: '>',
+  SLOGAN_FIRST_LINE: 'AI told me to.',
+  SLOGAN_SECOND_LINE: 'I just hit Enter.',
+  ENTER_KEY: 'Enter',
+  ENTER_KEY_CAPTION: '우리 팀의 주요 업무',
+  VERSION: '펼침 v0.3',
+} as const;

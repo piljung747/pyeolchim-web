@@ -42,6 +42,9 @@ interface SessionContextValue {
   isSessionScreenCleared: boolean;
 }
 
+// 홈은 주소가 서비스 소개와 같아 보호 화면 목록에 없지만, 세션이 끝나면 보호 화면처럼 떠나야 한다
+const isHomeOrProtectedRoute = (pathname: string): boolean => pathname === ROUTES.HOME || isProtectedRoute(pathname);
+
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -68,18 +71,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!isSessionScreenCleared) finishSessionReplace();
   }, [isSessionScreenCleared]);
 
+  // 종료하며 바로 지우면 아직 떠 있는 앞 계정의 화면이 쓰던 조회가 남아, 다른 탭의 새 계정으로 이어질 때 그 화면에 보인다. 화면이 치워진 뒤에 지운다
+  // 관찰자가 붙은 쿼리까지 지우면 공개 화면이 다시 그려질 때 같은 조회가 나가 401 과 리프레시가 되풀이된다
+  useEffect(() => {
+    if (sessionEndCount > 0) queryClient.removeQueries({ type: 'inactive' });
+  }, [sessionEndCount, queryClient]);
+
   const endSession = useCallback((sessionEndHref: string = ROUTES.LOGIN) => {
     isSessionEndedRef.current = true;
     // 횟수를 캐시 삭제보다 먼저 올려야 세션 게이트가 지운 직후 같은 조회를 다시 내보내지 않는다.
     setSessionEndCount((count) => count + 1);
     clearSession();
     queryClient.removeQueries({ queryKey: queryKeys.session.all });
-    // 관찰자가 붙은 쿼리까지 지우면 공개 화면이 다시 그려질 때 같은 조회가 나가 401 과 리프레시가 되풀이된다
-    queryClient.removeQueries({ type: 'inactive' });
-    if (!isProtectedRoute(pathnameRef.current)) return;
+    if (!isHomeOrProtectedRoute(pathnameRef.current)) return;
     // 하드 리로드는 쿠키가 남았을 때 middleware 와 다시 만나 새로고침 루프가 되므로 소프트 이동으로만 보낸다
-    // 보호 화면으로 보내면 middleware 가 돌려보낸 결과가 라우터 캐시에 남아, 같은 탭에서 다시 로그인해도 로그인 화면을 떠나지 못한다
-    router.replace(isProtectedRoute(sessionEndHref) ? ROUTES.LOGIN : sessionEndHref);
+    // 도착지가 지금 주소면 옮길 곳이 없어, 지워진 세션 마커로 화면을 다시 받아야 홈이 서비스 소개로 바뀐다
+    if (pathnameRef.current === sessionEndHref) router.refresh();
+    else router.replace(sessionEndHref);
   }, [queryClient, router]);
 
   const resetSessionGuard = useCallback(() => {
@@ -103,7 +111,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [endSession, queryClient, resetSessionGuard]);
 
   const replaceSession = useCallback((): void => {
-    if (isEndingWithdrawnSessionRef.current && !isProtectedRoute(pathnameRef.current)) {
+    if (isEndingWithdrawnSessionRef.current && !isHomeOrProtectedRoute(pathnameRef.current)) {
       resetSessionGuard();
       return;
     }
@@ -119,7 +127,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // 이동과 한 트랜지션이라야, 홈 대신 다른 링크나 뒤로 가기로 끝나도 그 화면이 그려질 때 함께 풀린다
     startTransition(() => {
       setIsSessionScreenCleared(false);
-      // 로그인 화면을 거치면 middleware 가 홈으로 돌려보낸 결과가 라우터 캐시에 남아 다음 로그아웃이 로그인 화면으로 가지 못할 수 있다
+      // 로그인 화면을 거치면 middleware 가 홈으로 돌려보낸 결과가 라우터 캐시에 남아, 로그아웃한 뒤 로그인 화면으로 가는 이동이 또 홈으로 간다
       if (pathnameRef.current !== ROUTES.HOME) router.replace(ROUTES.HOME);
     });
   }, [queryClient, resetSessionGuard, router]);
@@ -152,7 +160,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       try {
         const refreshed = await refreshAccessTokenOnce().catch(() => null);
         if (isAlreadyEnded()) return;
-        if (refreshed === false) endSession();
+        if (refreshed === false) endSession(ROUTES.HOME);
         else endUnknownSession();
       } finally {
         isEndingWithdrawnSessionRef.current = false;
